@@ -47,20 +47,44 @@ export default function RoomRack({
     return 'Level 01 (Beachfront / Overwater)'
   }
 
-  const getStatusText = (status) => {
+  const getStatusBadge = (status) => {
     switch (status) {
       case 'AVAILABLE':
-        return <span className="font-bold text-emerald-950">Available Ready</span>
+        return (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-900 border border-emerald-200/80 whitespace-nowrap">
+            Available Ready
+          </span>
+        )
       case 'OCCUPIED':
-        return <span className="font-bold text-slate-900">Occupied</span>
+        return (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-[10px] font-bold uppercase tracking-wider bg-slate-900 text-[#FAF8F5] whitespace-nowrap shadow-2xs">
+            Occupied
+          </span>
+        )
       case 'CLEANING':
-        return <span className="font-semibold text-amber-900">Cleaning in Progress</span>
+        return (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-900 border border-blue-200 whitespace-nowrap">
+            Cleaning Active
+          </span>
+        )
       case 'DIRTY':
-        return <span className="font-semibold text-rose-900">Needs Cleaning</span>
+        return (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-900 border border-rose-200 whitespace-nowrap">
+            Needs Cleaning
+          </span>
+        )
       case 'MAINTENANCE':
-        return <span className="text-slate-500 font-semibold">Maintenance Hold</span>
+        return (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+            Maintenance Hold
+          </span>
+        )
       default:
-        return <span className="text-slate-700">{status}</span>
+        return (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 whitespace-nowrap">
+            {status}
+          </span>
+        )
     }
   }
 
@@ -156,13 +180,13 @@ export default function RoomRack({
               <table className="w-full text-left text-xs font-mono">
                 <thead className="bg-[#FAF8F5] border-b border-slate-200/80 text-[10px] text-slate-500 uppercase tracking-wider">
                   <tr>
-                    <th className="py-3 px-5">Suite #</th>
-                    <th className="py-3 px-4">Residence Title &amp; Tier</th>
-                    <th className="py-3 px-4">Level / Floor</th>
-                    <th className="py-3 px-4">Nightly Rate</th>
-                    <th className="py-3 px-4">Room Status</th>
-                    <th className="py-3 px-4">Assigned Guest</th>
-                    <th className="py-3 px-5 text-right">Quick Action</th>
+                    <th className="py-3 px-3.5 whitespace-nowrap">Suite #</th>
+                    <th className="py-3 px-3">Residence Title &amp; Tier</th>
+                    <th className="py-3 px-3 whitespace-nowrap">Location / Floor</th>
+                    <th className="py-3 px-3 whitespace-nowrap">Nightly Rate</th>
+                    <th className="py-3 px-3 whitespace-nowrap">Status</th>
+                    <th className="py-3 px-3">Assigned Guest</th>
+                    <th className="py-3 px-3.5 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -171,73 +195,124 @@ export default function RoomRack({
                     const isAvailable = room.status === 'AVAILABLE'
 
                     return (
-                      <tr key={room.roomNumber} className="hover:bg-[#FAF8F5]/50 transition-colors">
-                        <td className="py-3.5 px-5 font-bold text-sm text-slate-900">
-                          {room.roomNumber}
+                      <tr key={room.roomNumber} className="hover:bg-[#FAF8F5]/60 transition-colors group">
+                        {/* 1. Suite # Monolithic Badge (Zero Line Breaking) */}
+                        <td className="py-3.5 px-3.5 whitespace-nowrap">
+                          <div className="inline-flex items-center justify-center px-2.5 py-1 bg-[#FAF8F5] border border-slate-200/90 rounded-[2px] text-slate-950 font-bold text-xs tracking-wider shadow-2xs group-hover:border-slate-400 group-hover:bg-white transition-all">
+                            {room.roomNumber}
+                          </div>
                         </td>
-                        <td className="py-3.5 px-4">
-                          <strong className="font-serif-grand text-sm text-slate-900 block font-bold">
+
+                        {/* 2. Residence Title & Subtext */}
+                        <td className="py-3.5 px-3 min-w-[170px]">
+                          <strong className="font-extrabold text-sm text-slate-950 block tracking-tight leading-tight">
                             {room.name}
                           </strong>
-                          <span className="text-[10px] text-slate-400 uppercase tracking-wider block">
+                          <span className="text-[10px] text-slate-400 uppercase tracking-wider block mt-0.5">
                             {room.tier || 'Luxury Suite'} &bull; {room.city || (room.locationId === 'hunza' ? 'Hunza' : room.locationId === 'lahore' ? 'Lahore' : room.locationId === 'murree' ? 'Murree' : 'Sindh Coast')}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-500">
-                          {getFloorLabel(room.roomNumber, room)}
+
+                        {/* 3. Location / Floor */}
+                        <td className="py-3.5 px-3 whitespace-nowrap">
+                          <span className="text-xs text-slate-700 font-medium block whitespace-nowrap">
+                            {getFloorLabel(room.roomNumber, room)}
+                          </span>
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-slate-900">
-                          PKR {room.nightlyRate?.toLocaleString()}
+
+                        {/* 4. Nightly Rate (Single Line Tabular) */}
+                        <td className="py-3.5 px-3 whitespace-nowrap">
+                          <div className="text-sm font-extrabold text-slate-950 leading-none whitespace-nowrap">
+                            PKR {room.nightlyRate?.toLocaleString()}
+                          </div>
+                          <span className="text-[10px] text-slate-400 uppercase tracking-wider block mt-0.5 whitespace-nowrap">
+                            / Night
+                          </span>
                         </td>
-                        <td className="py-3.5 px-4">
-                          {getStatusText(room.status)}
+
+                        {/* 5. Static Architectural Status (Zero Blinking) */}
+                        <td className="py-3.5 px-3 whitespace-nowrap">
+                          {getStatusBadge(room.status)}
                         </td>
-                        <td className="py-3.5 px-4 text-slate-700">
+
+                        {/* 6. Assigned Guest & Folio */}
+                        <td className="py-3.5 px-3 min-w-[160px]">
                           {isOccupied && (
-                            <div>
-                              <strong className="text-slate-900">{room.guest}</strong>
-                              <span className="text-slate-500 block text-[11px]">
-                                Due: PKR {room.balanceDue?.toLocaleString()}
-                              </span>
+                            <div className="flex items-center gap-2">
+                              <div className="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-[9px] font-extrabold text-slate-800 shrink-0">
+                                {room.guest?.substring(0, 2).toUpperCase() || 'GT'}
+                              </div>
+                              <div className="leading-tight">
+                                <strong className="text-xs text-slate-900 font-bold block truncate max-w-[110px]">
+                                  {room.guest}
+                                </strong>
+                                <span className="text-[10px] font-bold text-amber-950 block mt-0.5 whitespace-nowrap">
+                                  Due: PKR {room.balanceDue?.toLocaleString()}
+                                </span>
+                              </div>
                             </div>
                           )}
                           {isAvailable && (
-                            <span className="text-emerald-950 font-medium">
-                              Inspected &amp; Clean &bull; Ready for Check-In
-                            </span>
+                            <div className="leading-tight">
+                              <span className="text-xs text-emerald-950 font-medium block whitespace-nowrap">
+                                Inspected &amp; Sanitized
+                              </span>
+                              <span className="text-[10px] text-slate-400 block mt-0.5 whitespace-nowrap">
+                                Ready for Check-In
+                              </span>
+                            </div>
                           )}
                           {room.status === 'CLEANING' && (
-                            <span className="text-amber-900">
-                              Cleaning Active &bull; {room.assignedCleaner || 'Attendant Assigned'}
-                            </span>
+                            <div className="leading-tight">
+                              <span className="text-xs text-blue-950 font-medium block whitespace-nowrap">
+                                Turnaround Active
+                              </span>
+                              <span className="text-[10px] text-slate-400 block mt-0.5 whitespace-nowrap truncate max-w-[130px]">
+                                {room.assignedCleaner || 'Attendant Assigned'}
+                              </span>
+                            </div>
                           )}
                           {room.status === 'DIRTY' && (
-                            <span className="text-rose-900">
-                              Needs Cleaning &bull; Awaiting Housekeeping
-                            </span>
+                            <div className="leading-tight">
+                              <span className="text-xs text-rose-950 font-medium block whitespace-nowrap">
+                                Needs Turnover
+                              </span>
+                              <span className="text-[10px] text-slate-400 block mt-0.5 whitespace-nowrap">
+                                Awaiting Housekeeping
+                              </span>
+                            </div>
                           )}
                           {room.status === 'MAINTENANCE' && (
-                            <span className="text-slate-500">
-                              Engineering Work Order &bull; WO-891
-                            </span>
+                            <div className="leading-tight">
+                              <span className="text-xs text-slate-700 font-medium block whitespace-nowrap">
+                                Engineering Hold
+                              </span>
+                              <span className="text-[10px] text-slate-400 block mt-0.5 whitespace-nowrap">
+                                WO-891 Active
+                              </span>
+                            </div>
                           )}
                         </td>
-                        <td className="py-3.5 px-5 text-right">
+
+                        {/* 7. Quick Actions */}
+                        <td className="py-3.5 px-3.5 text-right whitespace-nowrap">
                           {isOccupied && (
-                            <div className="inline-flex gap-2">
+                            <div className="inline-flex items-center gap-1.5 justify-end">
                               <button
                                 type="button"
                                 onClick={() => onOpenFolio(room)}
-                                className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-mono uppercase font-bold rounded-[2px] transition-colors cursor-pointer min-h-[38px]"
+                                className="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 hover:border-slate-300 text-[10px] font-mono uppercase font-bold rounded-[2px] transition-all cursor-pointer min-h-[34px] flex items-center gap-1 shadow-2xs hover:shadow-xs active:scale-[0.98]"
                               >
-                                + Charge
+                                <span className="text-xs text-slate-400 leading-none">+</span>
+                                <span>Charge</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => onOpenInvoice(room)}
-                                className="px-3.5 py-1 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] text-[11px] font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer shadow-2xs min-h-[38px] flex items-center"
+                                className="px-3.5 py-1 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] text-[10px] font-mono uppercase font-bold tracking-wider rounded-[2px] transition-all cursor-pointer shadow-xs hover:shadow-md active:scale-[0.98] min-h-[34px] flex items-center gap-1.5"
                               >
-                                Settle Bill &rarr;
+                                <span>Settle Bill</span>
+                                <span className="text-xs leading-none text-[#D4AF37]">&rarr;</span>
                               </button>
                             </div>
                           )}
@@ -245,14 +320,15 @@ export default function RoomRack({
                             <button
                               type="button"
                               onClick={() => onOpenCheckIn(room)}
-                              className="px-4 py-1.5 bg-emerald-900 hover:bg-emerald-950 text-white text-[11px] font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer shadow-2xs min-h-[38px] flex items-center"
+                              className="px-3.5 py-1 bg-emerald-900 hover:bg-emerald-950 text-white text-[10px] font-mono uppercase font-bold tracking-wider rounded-[2px] transition-all cursor-pointer shadow-xs hover:shadow-md active:scale-[0.98] min-h-[34px] inline-flex items-center gap-1.5"
                             >
-                              Check-In &rarr;
+                              <span>Check-In Guest</span>
+                              <span className="text-xs leading-none">&rarr;</span>
                             </button>
                           )}
                           {!isOccupied && !isAvailable && (
                             <span
-                              className={`inline-block px-2.5 py-1 text-[11px] font-mono uppercase font-bold tracking-wider rounded-[2px] ${
+                              className={`inline-block px-2.5 py-1 text-[10px] font-mono uppercase font-bold tracking-wider rounded-[2px] ${
                                 room.status === 'CLEANING'
                                   ? 'bg-blue-50 text-blue-900 border border-blue-200'
                                   : room.status === 'DIRTY'
@@ -294,7 +370,7 @@ export default function RoomRack({
                         </span>
                       </div>
                       <div className="text-right text-[11px] font-mono">
-                        {getStatusText(room.status)}
+                        {getStatusBadge(room.status)}
                       </div>
                     </div>
 
