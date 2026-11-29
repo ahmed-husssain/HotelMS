@@ -212,9 +212,8 @@ export default function LoginPage() {
             </div>
           )}
           {successMsg && (
-            <div className="p-3 bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs font-mono rounded-xl md:rounded-[2px] flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-600" />
-              <span>{successMsg}</span>
+            <div className="p-3 bg-slate-100 border border-slate-300 text-slate-900 text-xs font-mono rounded-xl md:rounded-[2px]">
+              {successMsg}
             </div>
           )}
 

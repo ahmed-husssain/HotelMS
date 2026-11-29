@@ -279,27 +279,27 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
             </span>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700">
               <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                <span className="text-slate-400 font-mono text-[10px]">&mdash;</span>
                 <span>Executive airport luxury chauffeur</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                <span className="text-slate-400 font-mono text-[10px]">&mdash;</span>
                 <span>Daily terrace organic orchard breakfast</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                <span className="text-slate-400 font-mono text-[10px]">&mdash;</span>
                 <span>Bang &amp; Olufsen bespoke acoustic audio</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                <span className="text-slate-400 font-mono text-[10px]">&mdash;</span>
                 <span>Subterranean valet &amp; EV recharge</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                <span className="text-slate-400 font-mono text-[10px]">&mdash;</span>
                 <span>Cedar spa steam &amp; bath amenities</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                <span className="text-slate-400 font-mono text-[10px]">&mdash;</span>
                 <span>24/7 dedicated private suite host</span>
               </li>
             </ul>

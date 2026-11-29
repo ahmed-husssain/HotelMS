@@ -336,7 +336,7 @@ export default function ResidenceSpread({ residence, index, onReserve, onOpenSpe
         <ul className="space-y-1.5 sm:space-y-2 pt-0.5 sm:pt-1 text-xs text-slate-600 font-medium">
           {residence.amenities.slice(0, 2).map((amenity, i) => (
             <li key={i} className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-800/60 shrink-0" />
+              <span className="text-slate-400 font-mono text-[10px]">&mdash;</span>
               <span>{amenity}</span>
             </li>
           ))}
