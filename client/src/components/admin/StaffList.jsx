@@ -1,5 +1,91 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useToast } from '../../context/ToastContext'
+
+const ROLE_OPTIONS = [
+  { value: 'receptionist', label: 'Front Desk Receptionist' },
+  { value: 'housekeeping', label: 'Housekeeping Specialist' },
+  { value: 'admin', label: 'Operations General Manager' },
+]
+
+const SHIFT_OPTIONS = [
+  { value: 'Morning Shift (08:00 - 16:00)', label: 'Morning Shift (08:00 - 16:00)' },
+  { value: 'Evening Shift (16:00 - 00:00)', label: 'Evening Shift (16:00 - 00:00)' },
+  { value: 'Night Shift (00:00 - 08:00)', label: 'Night Shift (00:00 - 08:00)' },
+  { value: 'Rotating Duty', label: 'Rotating Duty' },
+]
+
+function StaffSelectDropdown({ label, value, onChange, options }) {
+  const [isOpen, setIsOpen] = useState(false)
+  const dropdownRef = useRef(null)
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setIsOpen(false)
+      }
+    }
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+      document.addEventListener('touchstart', handleClickOutside)
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('touchstart', handleClickOutside)
+    }
+  }, [isOpen])
+
+  const activeOption = options.find((o) => o.value === value) || options[0]
+
+  return (
+    <div ref={dropdownRef} className="relative w-full">
+      {label && (
+        <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
+          {label}
+        </label>
+      )}
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs cursor-pointer flex items-center justify-between gap-2 min-h-[42px] text-left"
+      >
+        <span className="truncate text-xs font-mono font-medium">{activeOption?.label || value}</span>
+        <svg
+          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-slate-900' : ''}`}
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+        </svg>
+      </button>
+
+      {isOpen && (
+        <div className="absolute z-50 left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-white border border-slate-200 rounded-[3px] shadow-xl w-full divide-y divide-slate-100">
+          {options.map((opt) => {
+            const isSelected = opt.value === value
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => {
+                  onChange(opt.value)
+                  setIsOpen(false)
+                }}
+                className={`w-full px-3.5 py-2.5 text-left text-xs font-mono flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  isSelected ? 'bg-slate-100 text-slate-950 font-bold' : 'text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <span className="truncate">{opt.label}</span>
+                {isSelected && (
+                  <span className="text-emerald-700 font-bold text-xs shrink-0">✓</span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export default function StaffList({
   staffAccounts = [],
@@ -430,18 +516,12 @@ export default function StaffList({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
-                  <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
-                    Staff Role
-                  </label>
-                  <select
+                  <StaffSelectDropdown
+                    label="Staff Role"
                     value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs cursor-pointer truncate"
-                  >
-                    <option value="receptionist">Front Desk Receptionist</option>
-                    <option value="housekeeping">Housekeeping Specialist</option>
-                    <option value="admin">Operations General Manager</option>
-                  </select>
+                    onChange={setRole}
+                    options={ROLE_OPTIONS}
+                  />
                 </div>
 
                 <div>
@@ -460,19 +540,12 @@ export default function StaffList({
               </div>
 
               <div>
-                <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
-                  Assigned Duty Shift
-                </label>
-                <select
+                <StaffSelectDropdown
+                  label="Assigned Duty Shift"
                   value={shiftStatus}
-                  onChange={(e) => setShiftStatus(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs cursor-pointer truncate"
-                >
-                  <option value="Morning Shift (08:00 - 16:00)">Morning Shift (08:00 - 16:00)</option>
-                  <option value="Evening Shift (16:00 - 00:00)">Evening Shift (16:00 - 00:00)</option>
-                  <option value="Night Shift (00:00 - 08:00)">Night Shift (00:00 - 08:00)</option>
-                  <option value="Rotating Duty">Rotating Duty</option>
-                </select>
+                  onChange={setShiftStatus}
+                  options={SHIFT_OPTIONS}
+                />
               </div>
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
@@ -561,18 +634,12 @@ export default function StaffList({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
-                  <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
-                    Staff Role
-                  </label>
-                  <select
+                  <StaffSelectDropdown
+                    label="Staff Role"
                     value={editRole}
-                    onChange={(e) => setEditRole(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs cursor-pointer truncate"
-                  >
-                    <option value="receptionist">Front Desk Receptionist</option>
-                    <option value="housekeeping">Housekeeping Specialist</option>
-                    <option value="admin">Operations General Manager</option>
-                  </select>
+                    onChange={setEditRole}
+                    options={ROLE_OPTIONS}
+                  />
                 </div>
 
                 <div>
@@ -591,19 +658,12 @@ export default function StaffList({
               </div>
 
               <div>
-                <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
-                  Assigned Duty Shift
-                </label>
-                <select
+                <StaffSelectDropdown
+                  label="Assigned Duty Shift"
                   value={editShift}
-                  onChange={(e) => setEditShift(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs cursor-pointer truncate"
-                >
-                  <option value="Morning Shift (08:00 - 16:00)">Morning Shift (08:00 - 16:00)</option>
-                  <option value="Evening Shift (16:00 - 00:00)">Evening Shift (16:00 - 00:00)</option>
-                  <option value="Night Shift (00:00 - 08:00)">Night Shift (00:00 - 08:00)</option>
-                  <option value="Rotating Duty">Rotating Duty</option>
-                </select>
+                  onChange={setEditShift}
+                  options={SHIFT_OPTIONS}
+                />
               </div>
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">

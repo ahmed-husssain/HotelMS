@@ -1,4 +1,85 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
+
+const CATEGORY_OPTIONS = [
+  { value: 'HVAC / Climate', label: 'HVAC / Climate' },
+  { value: 'Plumbing', label: 'Plumbing' },
+  { value: 'Electrical', label: 'Electrical' },
+  { value: 'Audio / Visual', label: 'Audio / Visual' },
+  { value: 'Carpentry / Stone', label: 'Carpentry / Stone' },
+]
+
+function TicketSelectDropdown({ label, value, onChange, options }) {
+  const [isOpen, setIsOpen] = useState(false)
+  const dropdownRef = useRef(null)
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setIsOpen(false)
+      }
+    }
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+      document.addEventListener('touchstart', handleClickOutside)
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('touchstart', handleClickOutside)
+    }
+  }, [isOpen])
+
+  const activeOption = options.find((o) => o.value === value) || options[0]
+
+  return (
+    <div ref={dropdownRef} className="relative w-full">
+      {label && (
+        <label className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold block mb-1">
+          {label}
+        </label>
+      )}
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs cursor-pointer flex items-center justify-between gap-2 min-h-[38px] text-left"
+      >
+        <span className="truncate text-xs font-mono">{activeOption?.label || value}</span>
+        <svg
+          className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-slate-900' : ''}`}
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+        </svg>
+      </button>
+
+      {isOpen && (
+        <div className="absolute z-50 left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-[3px] shadow-xl w-full divide-y divide-slate-100">
+          {options.map((opt) => {
+            const isSelected = opt.value === value
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => {
+                  onChange(opt.value)
+                  setIsOpen(false)
+                }}
+                className={`w-full px-3 py-2 text-left text-xs font-mono flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  isSelected ? 'bg-slate-100 text-slate-950 font-bold' : 'text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <span className="truncate">{opt.label}</span>
+                {isSelected && (
+                  <span className="text-emerald-700 font-bold text-xs shrink-0">✓</span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export default function NewTicketModal({ isOpen, onClose, rooms = [], onSubmitTicket, initialRoomNumber = '' }) {
   const [roomNumber, setRoomNumber] = useState(initialRoomNumber || (rooms[0]?.roomNumber || 'Suite 301'))
@@ -109,39 +190,26 @@ export default function NewTicketModal({ isOpen, onClose, rooms = [], onSubmitTi
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs font-mono">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold block mb-1">
-                Suite Affected:
-              </label>
-              <select
+              <TicketSelectDropdown
+                label="Suite Affected:"
                 value={roomNumber}
-                onChange={(e) => setRoomNumber(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
-              >
-                {rooms.map((r) => (
-                  <option key={r.roomNumber} value={r.roomNumber}>
-                    {r.roomNumber} ({r.name})
-                  </option>
-                ))}
-              </select>
+                onChange={setRoomNumber}
+                options={rooms.map((r) => ({
+                  value: r.roomNumber,
+                  label: `${r.roomNumber} (${r.name})`,
+                }))}
+              />
             </div>
 
             <div>
-              <label className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold block mb-1">
-                Category:
-              </label>
-              <select
+              <TicketSelectDropdown
+                label="Category:"
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
-              >
-                <option value="HVAC / Climate">HVAC / Climate</option>
-                <option value="Plumbing">Plumbing</option>
-                <option value="Electrical">Electrical</option>
-                <option value="Audio / Visual">Audio / Visual</option>
-                <option value="Carpentry / Stone">Carpentry / Stone</option>
-              </select>
+                onChange={setCategory}
+                options={CATEGORY_OPTIONS}
+              />
             </div>
           </div>
 
