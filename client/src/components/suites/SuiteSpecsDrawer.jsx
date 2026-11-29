@@ -216,6 +216,11 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
               height="450"
               loading="eager"
               decoding="async"
+              onError={(e) => {
+                if (e.currentTarget.src !== residence.gallery?.[0]?.url) {
+                  e.currentTarget.src = residence.gallery?.[0]?.url || '/assets/hero-drone-poster.webp'
+                }
+              }}
               className="w-full h-full object-cover filter brightness-[0.95]"
             />
             <div className="absolute bottom-2.5 left-2.5 px-3 py-1 bg-black/80 backdrop-blur-xs rounded-[2px] text-[10px] font-mono text-[#FFF0CA] uppercase tracking-wider">

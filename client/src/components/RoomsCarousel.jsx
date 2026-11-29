@@ -27,21 +27,41 @@ function CasaMomoSlideArrow({ left = false }) {
 }
 
 /**
- * CarouselSlide — High-Performance JIT Slide with LQIP Blur-Up & Loading Feedback
+ * CarouselSlide — High-Performance JIT Slide with LQIP Blur-Up & Graceful Error Recovery
  */
 function CarouselSlide({ photo, residenceName, isEager, shouldLoad = true }) {
   const [isLoaded, setIsLoaded] = useState(false)
+  const [hasError, setHasError] = useState(false)
+  const [imgSrc, setImgSrc] = useState(() => getOptimizedImageUrl(photo.url, { width: 1400 }))
   const imgRef = useRef(null)
 
-  const optimizedSrc = getOptimizedImageUrl(photo.url, { width: 1400 })
   const responsiveSrcSet = getResponsiveSrcSet(photo.url, [600, 1000, 1400, 1920])
   const lqipSrc = getOptimizedImageUrl(photo.url, { lqip: true })
 
+  // 1. Instant cache recognition & graceful safety timeout
   useEffect(() => {
-    if (imgRef.current && imgRef.current.complete) {
+    if (imgRef.current && (imgRef.current.complete || imgRef.current.naturalWidth > 0)) {
+      setIsLoaded(true)
+      return
+    }
+
+    // Safety timeout: dismiss loading overlay after 1.8s so it never freezes
+    const timer = setTimeout(() => {
+      setIsLoaded(true)
+    }, 1800)
+
+    return () => clearTimeout(timer)
+  }, [imgSrc])
+
+  // Handle image load error: fallback to raw URL first, then dismiss loading
+  const handleImageError = () => {
+    if (imgSrc !== photo.url) {
+      setImgSrc(photo.url)
+    } else {
+      setHasError(true)
       setIsLoaded(true)
     }
-  }, [optimizedSrc])
+  }
 
   return (
     <div className="flex-[0_0_100%] min-w-0 relative w-full h-full overflow-hidden bg-slate-900 select-none">
@@ -66,12 +86,12 @@ function CarouselSlide({ photo, residenceName, isEager, shouldLoad = true }) {
         </div>
       )}
 
-      {/* 3. Deferred High-Res Image with Responsive SrcSet */}
+      {/* 3. Deferred High-Res Image with Responsive SrcSet and Error Recovery */}
       {shouldLoad && (
         <img
           ref={imgRef}
-          src={optimizedSrc}
-          srcSet={responsiveSrcSet}
+          src={imgSrc}
+          srcSet={hasError ? undefined : responsiveSrcSet}
           sizes="(max-width: 768px) 100vw, (max-width: 1280px) 95vw, 1280px"
           alt={`${residenceName} - ${photo.title}`}
           width="1400"
@@ -80,6 +100,7 @@ function CarouselSlide({ photo, residenceName, isEager, shouldLoad = true }) {
           fetchPriority={isEager ? 'high' : 'auto'}
           decoding="async"
           onLoad={() => setIsLoaded(true)}
+          onError={handleImageError}
           className={`relative z-[5] w-full h-full object-cover object-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.015] ${
             isLoaded ? 'opacity-100' : 'opacity-0'
           }`}
@@ -121,13 +142,14 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
         const meetsThreshold = entry.isIntersecting && entry.intersectionRatio >= 0.7
         setIsVisible70(meetsThreshold)
 
-        // Initialize Embla engine once card enters near-viewport
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+        // Initialize Embla engine and prefetch gallery once card enters near-viewport
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
           setShouldInitCarousel(true)
+          setIsEngaged(true)
         }
       },
       {
-        threshold: [0, 0.35, 0.7, 1.0],
+        threshold: [0, 0.2, 0.7, 1.0],
       }
     )
 
@@ -135,13 +157,10 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
     return () => observer.disconnect()
   }, [])
 
-  // Idle prefetch: When card is 70% visible for 1s, quietly load remaining slides
+  // Idle prefetch: When card is visible, prefetch remaining slides
   useEffect(() => {
     if (!isVisible70 || isEngaged) return
-    const timer = setTimeout(() => {
-      setIsEngaged(true)
-    }, 1000)
-    return () => clearTimeout(timer)
+    setIsEngaged(true)
   }, [isVisible70, isEngaged])
 
   // 3. Magnetic Focus Handler:
