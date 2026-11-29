@@ -25,6 +25,7 @@ export default function BranchSelectDropdown({
   mobileFullWidth = false,
   unit = 'Rooms',
   ariaLabel = 'Filter by Property',
+  align = 'left',
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef(null)
@@ -96,13 +97,13 @@ export default function BranchSelectDropdown({
         aria-expanded={isOpen}
         aria-controls={listboxId}
         aria-label={ariaLabel}
-        className={`group inline-flex items-center justify-between gap-1.5 sm:gap-2.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-400 rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-mono transition-colors cursor-pointer shadow-xs focus:outline-none focus:ring-1 focus:ring-slate-900 min-h-[36px] sm:min-h-[40px] max-w-full min-w-0 ${
+        className={`group inline-flex items-center justify-between gap-2 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-400 rounded-xl px-3 py-2 text-xs font-mono transition-colors cursor-pointer shadow-xs focus:outline-none focus:ring-1 focus:ring-slate-900 min-h-[40px] ${
           mobileFullWidth ? 'w-full sm:w-auto' : ''
         } ${isOpen ? 'ring-1 ring-slate-900 border-slate-900' : ''}`}
       >
         <span className="font-bold text-slate-900 truncate min-w-0 flex-1 text-left">
           {selectedBranch.label}{' '}
-          <span className="font-normal text-slate-500 hidden xs:inline">
+          <span className="font-normal text-slate-500 font-mono">
             ({selectedBranch.rooms} {unit})
           </span>
         </span>
@@ -129,7 +130,9 @@ export default function BranchSelectDropdown({
           role="listbox"
           tabIndex={-1}
           aria-label={ariaLabel}
-          className="absolute left-0 mt-1.5 w-64 max-w-[calc(100vw-32px)] bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-50 overflow-hidden"
+          className={`absolute ${
+            align === 'right' ? 'right-0' : 'left-0'
+          } mt-1.5 w-64 max-w-[calc(100vw-32px)] bg-white border border-slate-200/90 rounded-xl shadow-xl py-1 z-50 overflow-hidden`}
         >
           {BRANCHES.map((branch) => {
             const isSelected = branch.id === value
@@ -140,16 +143,16 @@ export default function BranchSelectDropdown({
                 role="option"
                 aria-selected={isSelected}
                 onClick={() => handleSelect(branch.id)}
-                className={`w-full text-left px-3 py-2 text-xs font-mono flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                className={`w-full text-left px-3.5 py-2.5 text-xs font-mono flex items-center justify-between gap-3 transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-slate-900 text-white font-bold'
+                    ? 'bg-slate-900 text-[#FFF0CA] font-bold'
                     : 'text-slate-800 hover:bg-slate-100 font-medium'
                 }`}
               >
-                <span>{branch.label}</span>
+                <span className="truncate">{branch.label}</span>
                 <span
-                  className={`text-[11px] font-mono ${
-                    isSelected ? 'text-slate-300' : 'text-slate-500'
+                  className={`text-[11px] font-mono shrink-0 ${
+                    isSelected ? 'text-amber-300' : 'text-slate-400'
                   }`}
                 >
                   ({branch.rooms} {unit})

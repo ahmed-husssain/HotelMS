@@ -336,14 +336,12 @@ export default function FrontDeskPage() {
             </button>
           </div>
 
-          {/* Branch Select Filter Dropdown (Moved from Header to Workspace Toolbar) */}
-          <div className="shrink-0 flex items-center gap-2 self-start sm:self-center">
-            <span className="hidden lg:inline text-[11px] font-mono text-slate-400 uppercase font-bold tracking-wider">
-              Filter Branch:
-            </span>
+          {/* Branch Select Filter Dropdown (Right-aligned, zero overflow) */}
+          <div className="shrink-0 flex items-center self-start sm:self-center">
             <BranchSelectDropdown
               value={selectedLocation}
               onChange={setSelectedLocation}
+              align="right"
               ariaLabel="Filter Front Desk by Property"
             />
           </div>
