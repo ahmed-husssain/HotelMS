@@ -163,8 +163,7 @@ Balance: PKR ${(balanceDue || 0).toLocaleString()}`
       >
         {/* Top Header Bar: Clean, compact on mobile with touch-friendly 44px close button */}
         <div className="no-print bg-[#0F172A] text-white px-4 sm:px-6 py-3 flex items-center justify-between border-b border-slate-800 print:hidden shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+          <div className="min-w-0">
             <span className="text-xs font-semibold tracking-wider uppercase text-slate-200 truncate">
               {docTitle}
             </span>
