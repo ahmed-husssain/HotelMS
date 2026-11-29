@@ -155,7 +155,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen min-h-dvh bg-[#0E1201] text-slate-800 p-3 sm:p-5 md:p-8 pb-12 sm:pb-8 flex flex-col justify-start md:justify-center overflow-y-auto selection:bg-slate-700 selection:text-white">
+    <div className="min-h-screen min-h-dvh bg-[#FAF8F5] md:bg-[#0E1201] text-slate-800 p-0 sm:p-5 md:p-8 pb-0 sm:pb-8 flex flex-col justify-start md:justify-center overflow-y-auto selection:bg-slate-700 selection:text-white">
       
       {/* Top Desktop Brand Bar (Hidden on Mobile: Mobile uses the Aperture Header) */}
       <header className="hidden md:flex max-w-5xl w-full mx-auto mb-3 sm:mb-4 items-center justify-between shrink-0">
@@ -171,7 +171,7 @@ export default function RegisterPage() {
       </header>
 
       {/* Main Luxury Split Card */}
-      <main className="w-full max-w-5xl mx-auto bg-[#FAF8F5] sm:border sm:border-slate-300/80 sm:shadow-2xl sm:rounded-[3px] overflow-hidden flex flex-col md:grid md:grid-cols-12">
+      <main className="w-full max-w-5xl mx-auto bg-[#FAF8F5] flex-1 md:flex-initial sm:border sm:border-slate-300/80 sm:shadow-2xl sm:rounded-[3px] overflow-hidden flex flex-col md:grid md:grid-cols-12 min-h-full">
         
         {/* 1. MOBILE TOP APERTURE (< md) */}
         <div className="md:hidden relative w-full h-[140px] shrink-0 overflow-hidden bg-[#0E1201]">
@@ -220,7 +220,7 @@ export default function RegisterPage() {
         </aside>
 
         {/* 3. RIGHT FORM PANEL — Clean Minimalist Registration Form */}
-        <section className="md:col-span-7 p-6 sm:p-8 md:p-10 lg:p-12 flex flex-col justify-center bg-[#FAF8F5] space-y-4">
+        <section className="md:col-span-7 p-6 sm:p-8 md:p-10 lg:p-12 flex flex-col justify-center flex-1 md:flex-initial bg-[#FAF8F5] space-y-4 pb-10 sm:pb-8">
           
           <div>
             <h1 className="font-serif-grand text-3xl sm:text-4xl text-slate-900 font-bold tracking-tight">
