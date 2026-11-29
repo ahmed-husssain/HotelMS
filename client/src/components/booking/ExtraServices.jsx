@@ -4,19 +4,16 @@ export const CONCIERGE_ADDONS = [
   {
     id: 'airport_transfer',
     title: 'Airport Pick & Drop Service',
-    description: 'Chauffeured luxury SUV from Karachi Jinnah International Airport',
     price: 8000,
   },
   {
     id: 'breakfast',
     title: 'Daily Gourmet Breakfast Buffet',
-    description: 'Artisanal coastal breakfast served on the oceanfront terrace',
     price: 5000,
   },
   {
     id: 'spa_pass',
     title: 'Thermal Spa & Hydrotherapy Pass',
-    description: 'Unlimited access to private steam suites, plunge pools, and cedar sauna',
     price: 6500,
   },
 ]
@@ -60,9 +57,6 @@ export default function ExtraServices({ selectedAddons, toggleAddon }) {
                 <div>
                   <span className="text-xs sm:text-sm font-semibold text-slate-900 block">
                     {addon.title}
-                  </span>
-                  <span className="text-[11px] text-slate-500 leading-tight block mt-0.5">
-                    {addon.description}
                   </span>
                 </div>
               </div>

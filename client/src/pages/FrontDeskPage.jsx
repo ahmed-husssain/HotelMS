@@ -538,7 +538,6 @@ export default function FrontDeskPage() {
         isOpen={isInvoiceOpen}
         onClose={() => setIsInvoiceOpen(false)}
         selectedRoom={selectedRoom}
-        taxRate={systemSettings.taxRate}
         onConfirmCheckout={(roomNumber, options) =>
           checkOutGuest(roomNumber, {
             ...options,

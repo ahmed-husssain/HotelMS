@@ -76,7 +76,6 @@ export default function PaymentVerifyPage() {
             total: booking.pricingSnapshot.totalAmount,
             advance: booking.pricingSnapshot.advancePaid || booking.pricingSnapshot.advanceAmount,
             balance: booking.pricingSnapshot.balanceDue,
-            sindhTax: booking.pricingSnapshot.taxAmount,
             receiptNumber: payment?.receiptNumber || `RCP-${Date.now()}`,
             safepayRef: payment?.safepayReference || trackerToken,
             paymentMethod: payment?.paymentMethod || 'SAFEPAY_ONLINE',

@@ -632,8 +632,6 @@ export default function GuestPortalPage() {
     const roomSubtotal = roomRate * currentBooking.nights
     const servicesTotal = orderedServices.reduce((sum, item) => sum + item.price, 0)
     const netSubtotal = roomSubtotal + servicesTotal
-    // Transparent All-Inclusive Luxury Tariff: 0% Tax (Issue 15)
-    const sindhTax = 0
     const totalStayAmount = netSubtotal
     const advancePaid = Math.round((roomSubtotal + currentBooking.initialServices.reduce((s, i) => s + i.price, 0)) * 0.3)
     const balanceDue = Math.max(0, totalStayAmount - advancePaid)
@@ -641,7 +639,6 @@ export default function GuestPortalPage() {
     return {
       roomSubtotal,
       servicesTotal,
-      sindhTax,
       totalStayAmount,
       advancePaid,
       balanceDue,

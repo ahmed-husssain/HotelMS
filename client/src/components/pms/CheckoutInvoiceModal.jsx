@@ -5,7 +5,6 @@ export default function CheckoutInvoiceModal({
   isOpen,
   onClose,
   selectedRoom,
-  taxRate = 0,
   onConfirmCheckout,
 }) {
   const [paymentMethod, setPaymentMethod] = useState('CASH')
@@ -73,8 +72,6 @@ export default function CheckoutInvoiceModal({
   const roomSubtotal = (selectedRoom.nightlyRate || 0) * (selectedRoom.nights || 1)
   const incidentalsTotal = (selectedRoom.incidentals || []).reduce((s, i) => s + (i.amount || i.price || 0), 0)
   const subtotal = roomSubtotal + incidentalsTotal
-  // Transparent All-Inclusive Luxury Tariff: 0% Tax (Issue 15)
-  const tax = 0
   const grandTotal = subtotal
   const paidAdvance = selectedRoom.advancePaid || 0
   const balanceDue = Math.max(0, grandTotal - paidAdvance)
@@ -247,9 +244,9 @@ export default function CheckoutInvoiceModal({
               <span>PKR {balanceDue.toLocaleString()}</span>
             </div>
 
-            {/* Official Tax Invoice Footer on Print */}
+            {/* Official Invoice Footer on Print */}
             <div className="hidden print:block pt-4 border-t border-slate-200 text-[10px] text-slate-500 text-center">
-              Official Tax Invoice &amp; Settlement Voucher &bull; Stayza Hospitality &bull; Sindh Hospitality Tax (13% Included) &bull; NTN: 894102-4
+              Official Invoice &amp; Settlement Voucher &bull; Stayza Hospitality &bull; NTN: 894102-4
             </div>
           </div>
         </div>

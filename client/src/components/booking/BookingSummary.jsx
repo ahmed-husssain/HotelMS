@@ -14,7 +14,6 @@ export default function BookingSummary({
   nights,
   suiteSubtotal,
   addonTotal = 0,
-  sindhTax,
   totalValuation,
   advanceDeposit,
   remainingBalance,
@@ -22,7 +21,6 @@ export default function BookingSummary({
   isAvailable = true,
   checkInDate,
   checkOutDate,
-  taxRate = 0,
   depositRate = 30,
 }) {
   const heroImage =
@@ -83,13 +81,6 @@ export default function BookingSummary({
           </div>
         )}
 
-        {taxRate > 0 && sindhTax > 0 && (
-          <div className="flex justify-between text-slate-600">
-            <span>Provincial Sales Tax ({taxRate}%)</span>
-            <span className="font-mono text-slate-900 font-semibold">PKR {sindhTax.toLocaleString()}</span>
-          </div>
-        )}
-
         <div className="flex justify-between text-sm font-bold text-slate-900 pt-2.5 border-t border-slate-200">
           <span>Total Stay Charges</span>
           <span className="font-mono">PKR {totalValuation.toLocaleString()}</span>
@@ -146,7 +137,7 @@ export default function BookingSummary({
         {/* 7. Reassurance Badges */}
         <div className="pt-2 text-center text-[10px] font-mono text-slate-400 space-y-1">
           <div>&bull; Free cancellation up to 48 hours prior to arrival</div>
-          <div>&bull; 256-Bit SSL Encrypted &bull; Official Tax Invoice Attached</div>
+          <div>&bull; 256-Bit SSL Encrypted &bull; Official Reservation Receipt Attached</div>
         </div>
       </div>
     </div>

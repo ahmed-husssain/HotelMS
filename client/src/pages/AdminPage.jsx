@@ -118,7 +118,7 @@ export default function AdminPage() {
             { id: 'STAFF', label: `Hotel Staff Team (${staffAccounts?.length || 0})` },
             { id: 'GUESTS', label: 'Guest Profiles & Stays' },
             { id: 'RESIDENCES', label: 'Room Rates & Availability' },
-            { id: 'SETTINGS', label: 'Hotel Policies & Taxes' },
+            { id: 'SETTINGS', label: 'Hotel Policies & Settings' },
             { id: 'AUDIT', label: 'System History & Logs' },
           ].map((tab) => {
             const isActive = activeTab === tab.id

@@ -216,10 +216,7 @@ export default function BookingPage() {
 
   const suiteSubtotal = selectedResidence.nightlyRate * nights
   const netSubtotal = suiteSubtotal + addonTotal
-  // Transparent All-Inclusive Luxury Pricing: 0% Tax (Issue 15)
-  const taxRate = 0
   const depositRate = systemSettings?.depositRate || 30
-  const sindhTax = 0
   const totalValuation = netSubtotal
   const advanceDeposit = Math.round(totalValuation * (depositRate / 100))
   const remainingBalance = totalValuation - advanceDeposit
@@ -293,7 +290,6 @@ export default function BookingPage() {
         residence: selectedResidence,
         nights,
         guestDossier,
-        sindhTax,
       }
 
       try {
@@ -520,7 +516,6 @@ export default function BookingPage() {
               nights={nights}
               suiteSubtotal={suiteSubtotal}
               addonTotal={addonTotal}
-              sindhTax={sindhTax}
               totalValuation={totalValuation}
               advanceDeposit={advanceDeposit}
               remainingBalance={remainingBalance}
@@ -528,7 +523,6 @@ export default function BookingPage() {
               isAvailable={isAvailable}
               checkInDate={checkInDate}
               checkOutDate={checkOutDate}
-              taxRate={taxRate}
               depositRate={depositRate}
             />
           </div>

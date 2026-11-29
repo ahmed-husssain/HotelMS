@@ -72,15 +72,13 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
   const addonsTotal = (booking.selectedAddons || []).reduce((sum, item) => sum + (item.price || 0), 0)
   const diningTotal = (booking.diningOrders || []).reduce((sum, item) => sum + (item.price || 0), 0)
   const netSubtotal = suiteSubtotal + addonsTotal + diningTotal
-  // Transparent All-Inclusive Luxury Tariff: 0% Tax (Issue 15)
-  const sindhTax = 0
   const totalAmount = netSubtotal
   const advancePaid = booking.advance || Math.round(totalAmount * 0.3)
   const balanceDue = isFinal ? 0 : Math.max(0, totalAmount - advancePaid)
 
   const bookingRef = String(booking.bookingRef || 'ST-301-6077')
   const invoiceNum = isFinal ? `INV-2026-${bookingRef.slice(-4)}` : `RCP-2026-${bookingRef.slice(-4)}`
-  const docTitle = isFinal ? 'Official Tax Invoice' : 'Advance Deposit Receipt'
+  const docTitle = isFinal ? 'Official Reservation Invoice' : 'Advance Deposit Receipt'
 
   const handlePrint = () => {
     window.print()

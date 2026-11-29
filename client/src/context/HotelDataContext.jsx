@@ -1046,12 +1046,11 @@ export function HotelDataProvider({ children }) {
               time: 'Just Now',
             },
           ]
-          const tax = 0
           return {
             ...r,
             status: 'OCCUPIED',
             incidentals: updatedIncidentals,
-            balanceDue: (r.balanceDue || 0) + amount + tax,
+            balanceDue: (r.balanceDue || 0) + amount,
           }
         }
         return r
@@ -1369,7 +1368,7 @@ export function HotelDataProvider({ children }) {
     addAuditLog(
       'SYSTEM_SETTINGS_UPDATE',
       'SETTINGS',
-      `Updated tax rate to ${newSettings.taxRate}% and deposit requirement to ${newSettings.depositRate}%.`,
+      `Updated deposit requirement to ${newSettings.depositRate}%.`,
       actorName
     )
   }

@@ -48,8 +48,7 @@ function calculatePricing(baseNightlyRate, checkInDate, checkOutDate) {
   const nightlyRate = Math.max(0, Math.round(baseNightlyRate))
   const subtotal = nightlyRate * numberOfNights
 
-  // 5. All-Inclusive Luxury Tariff (0% additional provincial tax surcharge)
-  // Transparent luxury pricing: The quoted nightly rate is all-inclusive.
+  // 5. Direct Room Pricing: Total amount strictly equals room accommodation subtotal.
   const taxPercent = 0
   const taxAmount = 0
   const totalAmount = subtotal

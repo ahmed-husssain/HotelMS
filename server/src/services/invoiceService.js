@@ -134,11 +134,6 @@ function buildPDFDocument(booking, payments = []) {
   doc.fontSize(9).font('Helvetica').fillColor(mutedColor).text('Services Subtotal:', sumX, currentY)
   doc.font('Helvetica-Bold').fillColor(primaryColor).text(`PKR ${subtotal.toLocaleString()}`, sumX, currentY, { align: 'right', width: sumW })
 
-  // All-Inclusive Transparent Tax Line
-  currentY += 16
-  doc.font('Helvetica').fillColor(mutedColor).text(taxAmount > 0 ? 'Provincial Sales Tax:' : 'Provincial Tax (0% Inclusive):', sumX, currentY)
-  doc.font('Helvetica-Bold').fillColor(primaryColor).text(`PKR ${taxAmount.toLocaleString()}`, sumX, currentY, { align: 'right', width: sumW })
-
   // Total Amount Box
   currentY += 18
   doc.rect(sumX - 10, currentY - 4, sumW + 20, 24).fillAndStroke('#F1F5F9', '#CBD5E1')

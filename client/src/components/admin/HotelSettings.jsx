@@ -6,7 +6,6 @@ export default function HotelSettings({
   onSaveSettings,
 }) {
   const { showToast } = useToast()
-  const [taxRate, setTaxRate] = useState(systemSettings?.taxRate ?? 0)
   const [depositRate, setDepositRate] = useState(systemSettings?.depositRate || 30)
   const [checkInTime, setCheckInTime] = useState(systemSettings?.checkInTime || '14:00')
   const [checkOutTime, setCheckOutTime] = useState(systemSettings?.checkOutTime || '11:00')
@@ -18,7 +17,6 @@ export default function HotelSettings({
 
   // Handle Restore Defaults
   const handleRestoreDefaults = () => {
-    setTaxRate(0)
     setDepositRate(30)
     setCheckInTime('14:00')
     setCheckOutTime('11:00')
@@ -28,14 +26,14 @@ export default function HotelSettings({
     showToast({
       type: 'info',
       title: 'Defaults Restored',
-      message: 'Transparent luxury pricing (0% tax) & policy presets loaded.',
+      message: 'Default policy presets loaded.',
     })
   }
 
   const handleSubmit = (e) => {
     e.preventDefault()
     onSaveSettings({
-      taxRate: Number(taxRate),
+      taxRate: 0,
       depositRate: Number(depositRate),
       checkInTime,
       checkOutTime,
@@ -45,15 +43,14 @@ export default function HotelSettings({
     showToast({
       type: 'success',
       title: 'Hotel Policies Saved',
-      message: `Tax rate set to ${taxRate}% and online deposit split set to ${depositRate}%.`,
+      message: `Online deposit split set to ${depositRate}%.`,
     })
     setTimeout(() => setSavedNotice(false), 3000)
   }
 
   // Dynamic preview calculations based on current inputs
   const sampleSuitePrice = 100000
-  const sampleTaxAmount = Math.round(sampleSuitePrice * (Number(taxRate) / 100))
-  const sampleTotal = sampleSuitePrice + sampleTaxAmount
+  const sampleTotal = sampleSuitePrice
   const sampleAdvance = Math.round(sampleTotal * (Number(depositRate) / 100))
   const sampleBalance = sampleTotal - sampleAdvance
 
@@ -69,10 +66,10 @@ export default function HotelSettings({
             </span>
           </div>
           <h3 className="font-serif-grand text-2xl text-slate-900 mt-1">
-            Hotel Policies &amp; Tax Controls
+            Hotel Policies &amp; Reservation Settings
           </h3>
           <p className="text-xs font-mono text-slate-500 mt-0.5">
-            Configure provincial hospitality taxes, Safepay advance splits, check-in schedules, and guest terms
+            Configure Safepay advance splits, check-in schedules, and guest terms
           </p>
         </div>
 
@@ -93,60 +90,9 @@ export default function HotelSettings({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-8 text-xs font-mono">
-        {/* 2. Educational Setting Cards Grid */}
+        {/* 2. Setting Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* CARD 1: Sindh Sales Tax Rate */}
-          <div className="p-5 bg-slate-50 border border-slate-200 rounded-[2px] space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-                Provincial Taxation
-              </span>
-              <span className="px-2 py-0.5 bg-emerald-100 text-emerald-950 text-[10px] font-bold rounded">
-                All-Inclusive Standard: 0%
-              </span>
-            </div>
-
-            <h4 className="font-serif-grand text-lg text-slate-900">
-              Provincial Tax Rate (Transparent Tariff)
-            </h4>
-
-            <p className="text-slate-600 text-[11px] leading-relaxed">
-              Transparent luxury pricing default is 0% (taxes absorbed in room tariff), or configure custom provincial sales tax percentage.
-            </p>
-
-            <div className="pt-2">
-              <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
-                Tax Percentage Rate (%)
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  type="number"
-                  required
-                  min="0"
-                  max="100"
-                  step="0.1"
-                  value={taxRate}
-                  onChange={(e) => setTaxRate(e.target.value)}
-                  className="w-32 px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-bold text-sm focus:outline-none focus:border-slate-900"
-                />
-                <span className="text-slate-500 text-sm font-bold">%</span>
-              </div>
-            </div>
-
-            {/* Real-time Math Preview */}
-            <div className="p-3 bg-white border border-slate-200 rounded-[2px] text-[11px] text-slate-600 space-y-1">
-              <strong className="text-slate-900 block text-[10px] uppercase tracking-wider">
-                Live Calculation Example:
-              </strong>
-              <div>Base Suite Rate: PKR {sampleSuitePrice.toLocaleString()}</div>
-              <div>+ {taxRate}% Tax: <strong className="text-emerald-900">PKR {sampleTaxAmount.toLocaleString()}</strong></div>
-              <div className="font-bold text-slate-900 pt-0.5 border-t border-slate-100">
-                Total Billed to Guest: PKR {sampleTotal.toLocaleString()}
-              </div>
-            </div>
-          </div>
-
-          {/* CARD 2: Online Advance Deposit Split */}
+          {/* CARD 1: Online Advance Deposit Split */}
           <div className="p-5 bg-slate-50 border border-slate-200 rounded-[2px] space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
