@@ -105,8 +105,8 @@ export default function AddChargeModal({ isOpen, onClose, selectedRoom, onAddInc
         </div>
 
         <div className="text-xs font-mono text-slate-600 flex items-center justify-between bg-white px-3 py-2 rounded-[2px] border border-slate-200/80">
-          <span>Guest: <strong className="text-slate-900">{selectedRoom.guest}</strong></span>
-          <span className="text-slate-500">Bill #: <strong className="text-slate-900">{selectedRoom.folioNumber}</strong></span>
+          <span>Guest: <strong className="text-slate-900">{selectedRoom.guest || 'In-House Guest'}</strong></span>
+          <span className="text-slate-500">Bill #: <strong className="text-slate-900">{selectedRoom.folioNumber || selectedRoom.bookingRef || `INV-${selectedRoom.roomNumber?.replace(/\D/g, '') || '101'}-9041`}</strong></span>
         </div>
 
         {/* Quick Catalog: 2-Column Responsive Compact Grid (Zero Scroll) */}
@@ -120,10 +120,10 @@ export default function AddChargeModal({ isOpen, onClose, selectedRoom, onAddInc
                 key={item.title}
                 type="button"
                 onClick={() => handlePostCatalog(item)}
-                className="p-2 bg-white border border-slate-200 hover:border-slate-900 rounded-[2px] text-xs font-mono flex justify-between items-center transition-all cursor-pointer text-left hover:bg-slate-50 shadow-2xs group"
+                className="p-2 bg-white border border-slate-200 hover:border-slate-900 rounded-[2px] text-[11px] font-mono flex justify-between items-center transition-all cursor-pointer text-left hover:bg-slate-50 shadow-2xs group"
               >
-                <span className="text-slate-900 truncate pr-1 group-hover:text-black">{item.title}</span>
-                <span className="font-bold text-slate-700 whitespace-nowrap text-[11px]">+PKR {item.price.toLocaleString()}</span>
+                <span className="text-slate-900 pr-1 group-hover:text-black leading-tight">{item.title}</span>
+                <span className="font-bold text-slate-700 whitespace-nowrap text-[10px] shrink-0">+PKR {item.price.toLocaleString()}</span>
               </button>
             ))}
           </div>
