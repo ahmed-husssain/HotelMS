@@ -58,8 +58,8 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
   const locMap = {
     'sindh-coast': 'Sindh Coast',
     hunza: 'Hunza Valley',
-    lahore: 'Lahore Estate',
-    murree: 'Murree Pines',
+    lahore: 'Lahore',
+    murree: 'Murree',
   }
   const branchLabel = locMap[residence?.locationId] || residence?.locationName || 'Stayza Sanctuary'
   const locationAddress = residence?.city || (residence?.locationId === 'hunza' ? 'Karimabad, Hunza Valley, Gilgit-Baltistan' : 'Sindh Coast, Pakistan')

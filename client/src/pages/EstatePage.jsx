@@ -520,9 +520,6 @@ export default function EstatePage() {
             <h2 className="font-serif-grand text-3xl sm:text-5xl text-slate-900 font-light leading-tight">
               The Harvest Pavilion
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-              Open-air seaside dining with fresh morning catch landed directly on our beach and organic produce harvested from our estate garden beds.
-            </p>
           </div>
 
           {/* Full-Width Casa Momo Scale-Grow Dining Photo */}
@@ -536,21 +533,30 @@ export default function EstatePage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-6 font-mono text-xs">
-            <div className="p-6 bg-white border border-slate-200 rounded-[2px] space-y-2 hover:border-slate-400 hover:shadow-xs transition-all duration-300">
-              <span className="text-slate-400 uppercase text-[10px] block">BREAKFAST</span>
-              <strong className="text-slate-900 text-sm block">07:00 &ndash; 11:00</strong>
-              <p className="text-slate-600 font-sans-clean text-xs">Fresh pastries, local fruit, and hand-brewed pour-overs beside the tide.</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 pt-6">
+            <div className="p-6 sm:p-7 bg-white border border-slate-200 rounded-lg space-y-3 hover:border-slate-400 hover:shadow-xs transition-all duration-300">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 block font-semibold">BREAKFAST</span>
+              <h3 className="font-serif-grand text-xl sm:text-2xl text-slate-900 font-light">The Morning Terrace</h3>
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-mono">
+                <span className="font-bold text-slate-900">07:00 &ndash; 11:00</span>
+                <span className="text-slate-500">Oceanfront Bakery</span>
+              </div>
             </div>
-            <div className="p-6 bg-white border border-slate-200 rounded-[2px] space-y-2 hover:border-slate-400 hover:shadow-xs transition-all duration-300">
-              <span className="text-slate-400 uppercase text-[10px] block">COASTAL DINNER</span>
-              <strong className="text-slate-900 text-sm block">18:00 &ndash; 23:00</strong>
-              <p className="text-slate-600 font-sans-clean text-xs">Wood-fired red snapper, wild sea bass, and herbs picked that morning.</p>
+            <div className="p-6 sm:p-7 bg-white border border-slate-200 rounded-lg space-y-3 hover:border-slate-400 hover:shadow-xs transition-all duration-300">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 block font-semibold">COASTAL DINNER</span>
+              <h3 className="font-serif-grand text-xl sm:text-2xl text-slate-900 font-light">Seaside Wood-Fired Grill</h3>
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-mono">
+                <span className="font-bold text-slate-900">18:00 &ndash; 23:00</span>
+                <span className="text-slate-500">Catch of the Day</span>
+              </div>
             </div>
-            <div className="p-6 bg-white border border-slate-200 rounded-[2px] space-y-2 hover:border-slate-400 hover:shadow-xs transition-all duration-300">
-              <span className="text-slate-400 uppercase text-[10px] block">PRIVATE CHEF</span>
-              <strong className="text-slate-900 text-sm block">In-Suite Service</strong>
-              <p className="text-slate-600 font-sans-clean text-xs">Custom multi-course dinners prepared directly on your private terrace.</p>
+            <div className="p-6 sm:p-7 bg-white border border-slate-200 rounded-lg space-y-3 hover:border-slate-400 hover:shadow-xs transition-all duration-300">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 block font-semibold">PRIVATE CHEF</span>
+              <h3 className="font-serif-grand text-xl sm:text-2xl text-slate-900 font-light">In-Suite Multi-Course</h3>
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-mono">
+                <span className="font-bold text-slate-900">On Demand</span>
+                <span className="text-slate-500">Terrace Service</span>
+              </div>
             </div>
           </div>
 
@@ -571,9 +577,6 @@ export default function EstatePage() {
             <h2 className="font-serif-grand text-3xl sm:text-5xl text-slate-900 font-light leading-tight">
               Mineral Hot Springs &amp; Cedar Saunas.
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-              Naturally heated geothermal saline pools carved directly into the coastal rock terrace, elevated above the breaking ocean surf.
-            </p>
           </div>
 
           {/* Full-Width Casa Momo Scale-Grow Spa Photo */}
@@ -587,24 +590,27 @@ export default function EstatePage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 pt-4">
-            <div className="p-6 bg-[#FAF8F5] border border-slate-200 rounded-[2px] space-y-2 hover:border-slate-400 hover:shadow-xs transition-all duration-300">
-              <strong className="text-slate-900 block font-mono text-xs uppercase">38°C Thermal Plunge Baths</strong>
-              <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                Geothermal mineral water pools rich in sea magnesium, positioned on cliff terraces directly above the waves.
-              </p>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 pt-4">
+            <div className="p-6 sm:p-7 bg-[#FAF8F5] border border-slate-200 rounded-lg space-y-3 hover:border-slate-400 hover:shadow-xs transition-all duration-300">
+              <div className="text-2xl sm:text-3xl font-mono font-bold text-slate-900">38°C</div>
+              <h3 className="font-serif-grand text-xl sm:text-2xl text-slate-900 font-light">Thermal Plunge Baths</h3>
+              <div className="pt-2 border-t border-slate-200/60 text-xs font-mono text-slate-500">
+                Geothermal Saline &bull; Clifftop Terrace
+              </div>
             </div>
-            <div className="p-6 bg-[#FAF8F5] border border-slate-200 rounded-[2px] space-y-2 hover:border-slate-400 hover:shadow-xs transition-all duration-300">
-              <strong className="text-slate-900 block font-mono text-xs uppercase">Panoramic Cedar Saunas</strong>
-              <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                Weathered timber dry saunas infused with wild coastal thyme, overlooking the vast ocean horizon.
-              </p>
+            <div className="p-6 sm:p-7 bg-[#FAF8F5] border border-slate-200 rounded-lg space-y-3 hover:border-slate-400 hover:shadow-xs transition-all duration-300">
+              <div className="text-2xl sm:text-3xl font-mono font-bold text-slate-900">100%</div>
+              <h3 className="font-serif-grand text-xl sm:text-2xl text-slate-900 font-light">Panoramic Cedar Saunas</h3>
+              <div className="pt-2 border-t border-slate-200/60 text-xs font-mono text-slate-500">
+                Wild Coastal Thyme &bull; Ocean Horizon
+              </div>
             </div>
-            <div className="p-6 bg-[#FAF8F5] border border-slate-200 rounded-[2px] space-y-2 hover:border-slate-400 hover:shadow-xs transition-all duration-300">
-              <strong className="text-slate-900 block font-mono text-xs uppercase">Holistic Marine Treatments</strong>
-              <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                Rejuvenating sea salt scrubs and organic body treatments curated by resident holistic therapists.
-              </p>
+            <div className="p-6 sm:p-7 bg-[#FAF8F5] border border-slate-200 rounded-lg space-y-3 hover:border-slate-400 hover:shadow-xs transition-all duration-300">
+              <div className="text-2xl sm:text-3xl font-mono font-bold text-slate-900">Pure</div>
+              <h3 className="font-serif-grand text-xl sm:text-2xl text-slate-900 font-light">Marine Body Therapies</h3>
+              <div className="pt-2 border-t border-slate-200/60 text-xs font-mono text-slate-500">
+                Organic Sea Salt &bull; Private Cabanas
+              </div>
             </div>
           </div>
 
@@ -625,9 +631,6 @@ export default function EstatePage() {
             <h2 className="font-serif-grand text-3xl sm:text-5xl text-slate-900 font-light leading-tight">
               Underground Valet &amp; Zero Hotel Lobbies.
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-              True luxury is peace and quiet. When you arrive at the estate, your vehicle enters an underground travertine portal. A private elevator takes you straight into your suite, where check-in takes place in complete comfort without lobbies or waiting.
-            </p>
             
             <div className="space-y-3 pt-2 text-xs font-mono">
               <div className="p-4 bg-white border border-slate-200 rounded-[2px] flex items-center gap-3 hover:border-slate-400 hover:bg-slate-50 transition-all duration-300">
@@ -669,9 +672,6 @@ export default function EstatePage() {
           <h2 className="font-serif-grand text-3xl sm:text-6xl font-light tracking-tight text-white leading-tight">
             Reserve Your Stay on the Coast.
           </h2>
-          <p className="text-xs sm:text-base text-slate-300 max-w-xl mx-auto leading-relaxed font-normal">
-            Experience the peace of our cliffside residences, geothermal mineral springs, and coastal dining. Secure your suite with a 30% advance deposit.
-          </p>
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4 text-xs font-mono">
             <Link
               to="/suites"

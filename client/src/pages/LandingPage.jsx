@@ -67,9 +67,6 @@ export default function LandingPage() {
               Featured Suites &amp; Villas
             </h2>
           </div>
-          <span className="text-xs text-slate-600 tracking-[0.15em] uppercase font-medium">
-            Featured Ocean Suites &bull; Complete Seclusion &amp; Ocean Views
-          </span>
         </div>
 
         {/* Render Exactly 3 Signature Residences with Alternating Editorial Layout & Inset Parallax */}
@@ -111,45 +108,36 @@ export default function LandingPage() {
           <div className="md:hidden space-y-6">
             
             {/* Card 01 */}
-            <div className="pb-5 border-b border-[#E5DFD5]">
-              <div className="flex items-center justify-between text-slate-400 font-mono text-[9px] uppercase tracking-[0.2em] mb-1.5">
+            <div className="pb-4 border-b border-[#E5DFD5]">
+              <div className="flex items-center justify-between text-slate-400 font-mono text-[9px] uppercase tracking-[0.2em] mb-1">
                 <span className="font-semibold text-slate-600">01 &bull; Wellness</span>
                 <span>Clifftop Tides</span>
               </div>
               <h3 className="font-serif-grand text-xl text-slate-900 font-normal">
                 Cedar Spa &amp; Hot Springs
               </h3>
-              <p className="text-xs text-[#57534E] mt-2 leading-relaxed font-light">
-                Warm mineral hot tubs and outdoor cedar baths positioned right above the ocean tides.
-              </p>
             </div>
 
             {/* Card 02 */}
-            <div className="pb-5 border-b border-[#E5DFD5]">
-              <div className="flex items-center justify-between text-slate-400 font-mono text-[9px] uppercase tracking-[0.2em] mb-1.5">
+            <div className="pb-4 border-b border-[#E5DFD5]">
+              <div className="flex items-center justify-between text-slate-400 font-mono text-[9px] uppercase tracking-[0.2em] mb-1">
                 <span className="font-semibold text-slate-600">02 &bull; Dining</span>
                 <span>Farm &bull; Sea</span>
               </div>
               <h3 className="font-serif-grand text-xl text-slate-900 font-normal">
                 The Harvest Pavilion
               </h3>
-              <p className="text-xs text-[#57534E] mt-2 leading-relaxed font-light">
-                Fresh farm-to-table dining prepared daily with organic vegetables from our garden and fresh local seafood.
-              </p>
             </div>
 
             {/* Card 03 */}
             <div className="pb-2">
-              <div className="flex items-center justify-between text-slate-400 font-mono text-[9px] uppercase tracking-[0.2em] mb-1.5">
+              <div className="flex items-center justify-between text-slate-400 font-mono text-[9px] uppercase tracking-[0.2em] mb-1">
                 <span className="font-semibold text-slate-600">03 &bull; Seclusion</span>
                 <span>Direct In-Suite</span>
               </div>
               <h3 className="font-serif-grand text-xl text-slate-900 font-normal">
                 Private Underground Valet
               </h3>
-              <p className="text-xs text-[#57534E] mt-2 leading-relaxed font-light">
-                Quiet, private arrivals through underground parking with private elevator access directly to your suite. No shared corridors or busy lobbies.
-              </p>
             </div>
 
             {/* Mobile Pill CTA */}
@@ -165,42 +153,33 @@ export default function LandingPage() {
 
           </div>
 
-          {/* Desktop View (hidden md:grid) — 100% Untouched */}
+          {/* Desktop View (hidden md:grid) */}
           <div className="hidden md:grid md:grid-cols-3 gap-8 sm:gap-12 text-slate-600">
-            <div className="space-y-3">
+            <div className="space-y-2">
               <span className="text-[10px] tracking-[0.25em] font-bold text-slate-500 uppercase">
                 Wellness &amp; Springs
               </span>
               <h3 className="font-serif-grand text-2xl text-slate-900 font-normal">
                 Cedar Spa &amp; Hot Springs
               </h3>
-              <p className="text-xs leading-relaxed">
-                Warm mineral hot tubs and outdoor cedar baths positioned right above the ocean tides.
-              </p>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               <span className="text-[10px] tracking-[0.25em] font-bold text-slate-500 uppercase">
                 Coastal Dining
               </span>
               <h3 className="font-serif-grand text-2xl text-slate-900 font-normal">
                 The Harvest Pavilion
               </h3>
-              <p className="text-xs leading-relaxed">
-                Fresh farm-to-table dining prepared daily with organic vegetables from our garden and fresh local seafood.
-              </p>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2">
               <span className="text-[10px] tracking-[0.25em] font-bold text-slate-500 uppercase">
                 Private Arrival
               </span>
               <h3 className="font-serif-grand text-2xl text-slate-900 font-normal">
                 Private Underground Valet
               </h3>
-              <p className="text-xs leading-relaxed">
-                Quiet, private arrivals through underground parking with private elevator access directly to your suite. No shared corridors or busy lobbies.
-              </p>
             </div>
           </div>
 

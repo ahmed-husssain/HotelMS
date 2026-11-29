@@ -289,41 +289,38 @@ export default function StaffList({
       <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 className="font-serif-grand text-xl text-slate-900">Hotel Staff Team</h3>
-          <p className="text-xs font-mono text-slate-500 mt-0.5">
-            Staff Roles &amp; Permissions &bull; Receptionists, Housekeeping, Operations
-          </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
           <input
             type="text"
             placeholder="Search staff by name, email, or role..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-[2px] text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-900 w-full sm:w-64"
+            className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900 w-full sm:w-64 min-h-[36px] shadow-2xs"
           />
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-950 text-[#FFF0CA] text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer shrink-0 text-center"
+            className="px-4 py-2 bg-slate-900 hover:bg-slate-950 text-[#FFF0CA] text-xs font-mono uppercase font-bold tracking-wider rounded-lg transition-colors cursor-pointer shrink-0 text-center min-h-[36px] shadow-2xs"
           >
             + Add Staff Member
           </button>
         </div>
       </div>
 
-      {/* 2. Staff Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs font-mono">
+      {/* 2. Staff Table with zero scrollbars */}
+      <div className="overflow-x-auto scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <table className="w-full min-w-[780px] text-left text-xs font-mono">
           <thead className="bg-slate-50 border-b border-slate-200/80 text-[10px] text-slate-500 uppercase tracking-wider">
             <tr>
-              <th className="py-3 px-5">Staff Member</th>
-              <th className="py-3 px-4">Work Email</th>
-              <th className="py-3 px-4">Assigned Role</th>
-              <th className="py-3 px-4">Phone / Ext</th>
-              <th className="py-3 px-4">Duty Shift</th>
-              <th className="py-3 px-4">Status</th>
-              <th className="py-3 px-5 text-right">Actions</th>
+              <th className="py-3 px-5 whitespace-nowrap">Staff Member</th>
+              <th className="py-3 px-4 whitespace-nowrap">Work Email</th>
+              <th className="py-3 px-4 whitespace-nowrap">Assigned Role</th>
+              <th className="py-3 px-4 whitespace-nowrap">Phone / Ext</th>
+              <th className="py-3 px-4 whitespace-nowrap">Duty Shift</th>
+              <th className="py-3 px-4 whitespace-nowrap">Status</th>
+              <th className="py-3 px-5 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -432,7 +429,6 @@ export default function StaffList({
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
                 <h3 className="font-serif-grand text-xl text-slate-900">Add Hotel Staff Member</h3>
-                <p className="text-[11px] font-mono text-slate-500">Create new staff credentials with role permissions</p>
               </div>
               <button
                 type="button"
@@ -586,7 +582,6 @@ export default function StaffList({
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
                 <h3 className="font-serif-grand text-xl text-slate-900">Edit Staff Member</h3>
-                <p className="text-[11px] font-mono text-slate-500">Update employee profile, shift, or role assignment</p>
               </div>
               <button
                 type="button"

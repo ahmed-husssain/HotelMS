@@ -35,34 +35,38 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-slate-900 font-sans-clean antialiased selection:bg-emerald-100 selection:text-emerald-950 overflow-x-hidden w-full max-w-full">
       {/* 1. TOP EXECUTIVE HEADER */}
-      {/* Desktop & Laptop View (md:flex) — Kept exactly as current */}
-      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-slate-200/60 px-4 sm:px-8 lg:px-12 py-3.5 hidden md:flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      {/* Desktop & Laptop View (md:flex) — Responsive with zero text collision */}
+      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-slate-200/60 px-4 sm:px-6 lg:px-12 py-3 hidden md:flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0 shrink">
           <Link
             to="/"
-            className="group inline-flex items-center gap-1.5 text-xs font-mono tracking-wider text-slate-600 hover:text-slate-950 uppercase transition-colors"
+            className="group inline-flex items-center gap-1.5 text-xs font-mono tracking-wider text-slate-600 hover:text-slate-950 uppercase transition-colors shrink-0"
           >
             <span>&larr;</span>
-            <span className="hidden sm:inline">Hotel Overview</span>
+            <span className="hidden lg:inline">Hotel Overview</span>
           </Link>
           <span className="text-slate-300">|</span>
-          <div className="flex items-center gap-2 text-xs font-mono text-slate-800 font-bold uppercase tracking-wider">
-            <span>General Manager &bull; Executive Operations</span>
+          <div className="flex items-center gap-2 text-xs font-mono text-slate-800 font-bold uppercase tracking-wider truncate">
+            <span>General Manager</span>
+            <span className="hidden xl:inline text-slate-400 font-normal">&bull; Executive Operations</span>
           </div>
         </div>
 
-        <BrandLogo variant="wordmark" theme="dark" size="sm" />
+        <div className="shrink-0">
+          <BrandLogo variant="wordmark" theme="dark" size="sm" />
+        </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <Link
             to="/reception"
-            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors"
+            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-mono uppercase font-bold tracking-wider rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-2xs"
           >
             Reception &rarr;
           </Link>
 
-          <div className="flex items-center gap-2 pl-3 border-l border-slate-300 text-xs font-mono">
-            <span className="text-slate-500">{currentUser?.name || 'Karim Mansoor'} (GM)</span>
+          <div className="flex items-center gap-2 pl-3 border-l border-slate-300 text-xs font-mono shrink-0">
+            <span className="text-slate-500 hidden lg:inline">{currentUser?.name || 'Karim Mansoor'} (GM)</span>
+            <span className="text-slate-500 lg:hidden font-bold">GM</span>
             <button
               type="button"
               onClick={logout}
@@ -93,7 +97,7 @@ export default function AdminPage() {
         <div className="flex items-center gap-2 shrink-0">
           <Link
             to="/reception"
-            className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors"
+            className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-mono uppercase font-bold tracking-wider rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             Reception &rarr;
           </Link>
@@ -110,7 +114,7 @@ export default function AdminPage() {
       {/* 2. MAIN EXECUTIVE WORKSPACE */}
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-8 lg:px-12 py-8 space-y-8 overflow-x-hidden">
         {/* Navigation Tabs (Option B: Luxury Pill Tabs with Zero Scrollbar) */}
-        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] text-xs font-mono pb-2 border-b border-slate-200/80">
+        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none no-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] text-xs font-mono pb-2 border-b border-slate-200/80">
           {[
             { id: 'ANALYTICS', label: 'Revenue & Performance' },
             { id: 'STAFF', label: `Hotel Staff Team (${staffAccounts?.length || 0})` },

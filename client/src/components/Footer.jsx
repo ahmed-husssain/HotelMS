@@ -76,10 +76,6 @@ export default function Footer() {
               <span className="text-[9px] font-mono text-slate-400 uppercase tracking-wider">Quarterly Releases</span>
             </div>
 
-            <p className="text-[11px] text-[#57534E] font-light leading-relaxed">
-              Seasonal suite openings, culinary residencies &amp; private villa access.
-            </p>
-
             {isSubmitted ? (
               <div className="text-xs font-mono text-slate-800 py-1">
                 <span>Thank you — you have been added to our private guest list.</span>
@@ -246,10 +242,6 @@ export default function Footer() {
           <div className="space-y-3">
             <BrandLogo variant="full" theme="dark" size="sm" showSubtitle={true} to="/" />
 
-            <p className="text-xs text-[#44403C] leading-relaxed max-w-xs font-light">
-              Luxury oceanfront suites and residences with bespoke hospitality.
-            </p>
-
             <div className="pt-2 flex flex-col gap-1 text-xs font-mono">
               <a href="tel:+922138900000" className="inline-flex items-center min-h-[28px] py-1 font-semibold text-[#121619] hover:text-amber-800 transition-colors">
                 +92 21 3890 0000
@@ -364,9 +356,6 @@ export default function Footer() {
                   <span className="font-medium group-hover:text-amber-800 transition-colors">Staff &amp; Guest Sign In</span>
                   <span className="font-mono text-xs text-[#57534E] group-hover:translate-x-1 transition-transform group-hover:text-[#121619]">&rarr;</span>
                 </div>
-                <span className="text-[10px] font-mono text-[#57534E] block mt-0.5">
-                  Automatic Role Detection
-                </span>
               </Link>
 
               <Link
@@ -379,9 +368,6 @@ export default function Footer() {
                   </span>
                   <span className="font-mono text-xs text-[#57534E] group-hover:translate-x-1 transition-transform">&rarr;</span>
                 </div>
-                <span className="text-[9px] font-mono text-[#57534E] block mt-0.5">
-                  Front Desk, Housekeeping &amp; General Manager
-                </span>
               </Link>
             </div>
           </div>

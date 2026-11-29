@@ -72,9 +72,6 @@ export default function SuppliesInventory({
           <h3 className="font-serif-grand text-xl text-slate-900">
             Hotel Supplies &amp; Linens Inventory
           </h3>
-          <p className="text-xs font-mono text-slate-500 mt-0.5">
-            Cleaning supplies and guest amenities in stock.
-          </p>
         </div>
 
         <div className="inline-flex p-1 bg-slate-100 rounded-[2px] border border-slate-200 text-xs font-mono">

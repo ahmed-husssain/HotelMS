@@ -155,10 +155,6 @@ export default function SafepayCheckoutModal({
             </div>
           </div>
 
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Your suite is reserved for the next 5 minutes. You will now be redirected to Safepay to securely pay your 30% advance deposit.
-          </p>
-
           {/* Primary Action Button */}
           <div className="space-y-3 pt-2">
             <button

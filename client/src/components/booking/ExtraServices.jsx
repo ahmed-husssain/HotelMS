@@ -30,9 +30,6 @@ export default function ExtraServices({ selectedAddons, toggleAddon }) {
             Optional Concierge Upgrades
           </h2>
         </div>
-        <span className="text-[11px] font-mono text-slate-400">
-          Can also be added at check-in
-        </span>
       </div>
 
       <div className="space-y-3">

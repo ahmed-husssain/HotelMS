@@ -90,9 +90,9 @@ export default function RoomRack({
 
   return (
     <div className="space-y-6">
-      {/* Hairline Status Filter Bar (Strictly Zero Icons, Pure Text Buttons) */}
+      {/* Hairline Status Filter Bar (Strictly Zero Icons, Pure Text Buttons, Zero Scrollbars) */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 pb-3">
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none text-xs font-mono py-0.5">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-xs font-mono py-0.5">
           <button
             type="button"
             onClick={() => setActiveFilter('ALL')}
@@ -167,9 +167,6 @@ export default function RoomRack({
                 {rooms.length} Residences
               </span>
             </div>
-            <p className="text-xs font-mono text-slate-500 mt-1 leading-relaxed">
-              Live physical room statuses, housekeeping clearances, and occupancy.
-            </p>
           </div>
           <span className="px-2.5 py-1 bg-white border border-slate-200/90 rounded-[2px] text-xs font-mono font-medium text-slate-600 whitespace-nowrap shrink-0 shadow-2xs self-start sm:self-auto">
             Floor-by-Floor Hierarchy

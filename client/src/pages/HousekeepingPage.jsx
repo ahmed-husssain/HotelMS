@@ -123,9 +123,6 @@ export default function HousekeepingPage() {
             <h1 className="font-serif-grand text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
               Housekeeping Floor Plan
             </h1>
-            <p className="text-sm text-slate-600 mt-1 max-w-xl font-sans-clean">
-              Floor-by-floor room status for daily cleaning, stayover service, and supervisor quality approval.
-            </p>
           </div>
 
           {/* 4 Clean Metric Cards (Space Grotesk, Zero Icons, Plain English) */}

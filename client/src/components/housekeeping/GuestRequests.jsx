@@ -16,9 +16,6 @@ export default function GuestRequests({ requests = [], onMarkDelivered }) {
       <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="font-serif-grand text-xl font-bold text-slate-900">In-Stay Guest Requests</h3>
-          <p className="text-xs font-mono text-slate-500 mt-0.5">
-            Live service orders requested by staying guests via the guest portal
-          </p>
         </div>
         <span className="px-3 py-1 bg-amber-50 border border-amber-300 text-amber-900 text-xs font-mono font-bold uppercase rounded-[2px] self-start sm:self-auto">
           {pendingCount} Pending Delivery

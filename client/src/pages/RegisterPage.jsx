@@ -220,9 +220,6 @@ export default function RegisterPage() {
             <h1 className="font-serif-grand text-2xl sm:text-3xl md:text-4xl text-slate-900 font-bold tracking-tight">
               Create Account
             </h1>
-            <p className="text-xs text-slate-500 font-mono mt-1">
-              Join Stayza to manage your reservations and in-suite services.
-            </p>
           </div>
 
           {/* Backend API Error Banner */}

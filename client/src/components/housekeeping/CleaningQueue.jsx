@@ -223,7 +223,7 @@ export default function CleaningQueue({
                                 {room.name || room.tier || 'Luxury Suite'}
                               </span>
                               <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
-                                {room.city || (room.locationId === 'hunza' ? 'Hunza Valley' : room.locationId === 'lahore' ? 'Old Lahore' : room.locationId === 'murree' ? 'Murree Pines' : 'Sindh Coast')}
+                                {room.city || (room.locationId === 'hunza' ? 'Hunza Valley' : room.locationId === 'lahore' ? 'Lahore' : room.locationId === 'murree' ? 'Murree' : 'Sindh Coast')}
                               </span>
                             </div>
                             <span className={`inline-block text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 border rounded-[2px] shrink-0 ${statusClasses}`}>

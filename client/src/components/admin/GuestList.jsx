@@ -149,24 +149,21 @@ export default function GuestList() {
       <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 className="font-serif-grand text-xl text-slate-900">Guest Profiles &amp; Stays</h3>
-          <p className="text-xs font-mono text-slate-500 mt-0.5">
-            Profiles, stay history, verified CNIC, preferences, and lifetime spend
-          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
           <input
             type="text"
             placeholder="Search by name, email, phone, code..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-[2px] text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-900 w-full sm:w-64"
+            className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900 w-full sm:w-64 min-h-[36px] shadow-2xs"
           />
 
           <select
             value={tierFilter}
             onChange={(e) => setTierFilter(e.target.value)}
-            className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-[2px] text-xs font-mono text-slate-800"
+            className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 min-h-[36px] shadow-2xs cursor-pointer"
           >
             <option value="ALL">All Tiers</option>
             <option value="PLATINUM">Platinum VIP</option>
@@ -179,29 +176,29 @@ export default function GuestList() {
             type="button"
             onClick={loadGuests}
             disabled={loading}
-            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+            className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-mono uppercase font-bold tracking-wider rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-50 min-h-[36px]"
           >
             <span>{loading ? '...' : '↻ Refresh'}</span>
           </button>
 
-          <span className="px-3 py-1 bg-slate-100 text-slate-700 text-xs font-mono font-bold rounded-full whitespace-nowrap">
+          <span className="px-3 py-1.5 bg-slate-100 text-slate-700 text-xs font-mono font-bold rounded-lg whitespace-nowrap min-h-[36px] flex items-center">
             {filteredGuests.length} / {guests.length} Profiles
           </span>
         </div>
       </div>
 
-      {/* 2. Guest Directory Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs font-mono">
+      {/* 2. Guest Directory Table with zero scrollbars */}
+      <div className="overflow-x-auto scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <table className="w-full min-w-[780px] text-left text-xs font-mono">
           <thead className="bg-slate-50 border-b border-slate-200/80 text-[10px] text-slate-500 uppercase tracking-wider">
             <tr>
-              <th className="py-3 px-5">Guest Name</th>
-              <th className="py-3 px-4">Contact Details</th>
-              <th className="py-3 px-4">Loyalty Tier</th>
-              <th className="py-3 px-4">Total Visits</th>
-              <th className="py-3 px-4">Total Spent</th>
-              <th className="py-3 px-4">Current / Active Suite</th>
-              <th className="py-3 px-5 text-right">Profile</th>
+              <th className="py-3 px-5 whitespace-nowrap">Guest Name</th>
+              <th className="py-3 px-4 whitespace-nowrap">Contact Details</th>
+              <th className="py-3 px-4 whitespace-nowrap">Loyalty Tier</th>
+              <th className="py-3 px-4 whitespace-nowrap">Total Visits</th>
+              <th className="py-3 px-4 whitespace-nowrap">Total Spent</th>
+              <th className="py-3 px-4 whitespace-nowrap">Current / Active Suite</th>
+              <th className="py-3 px-5 text-right whitespace-nowrap">Profile</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">

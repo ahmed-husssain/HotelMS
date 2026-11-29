@@ -67,9 +67,6 @@ export default function HotelSettings({
           <h3 className="font-serif-grand text-2xl text-slate-900 mt-1">
             Hotel Policies &amp; Reservation Settings
           </h3>
-          <p className="text-xs font-mono text-slate-500 mt-0.5">
-            Configure Safepay advance splits, check-in schedules, and guest terms
-          </p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -105,10 +102,6 @@ export default function HotelSettings({
             <h4 className="font-serif-grand text-lg text-slate-900">
               Online Advance Deposit Requirement
             </h4>
-
-            <p className="text-slate-600 text-[11px] leading-relaxed">
-              The portion of the reservation total that guests pay online via Safepay to lock in their suite. The remaining balance is collected upon arrival at the Front Desk.
-            </p>
 
             <div className="pt-2">
               <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
@@ -157,10 +150,6 @@ export default function HotelSettings({
               Standard Operating Hours
             </h4>
 
-            <p className="text-slate-600 text-[11px] leading-relaxed">
-              Standard arrival and departure hours. The 3-hour window between check-out and check-in gives housekeeping time to clean and sanitize suites.
-            </p>
-
             <div className="grid grid-cols-2 gap-4 pt-2">
               <div>
                 <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
@@ -201,10 +190,6 @@ export default function HotelSettings({
             <h4 className="font-serif-grand text-lg text-slate-900">
               Cancellation &amp; Refund Terms
             </h4>
-
-            <p className="text-slate-600 text-[11px] leading-relaxed">
-              Policy text displayed to guests during the booking checkout flow and printed on verified PDF receipts.
-            </p>
 
             <div className="pt-2">
               <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">

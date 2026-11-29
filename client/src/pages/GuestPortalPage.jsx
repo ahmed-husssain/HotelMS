@@ -1595,15 +1595,6 @@ export default function GuestPortalPage() {
                       </div>
                     </button>
                   </div>
-
-                  <div className={`p-2.5 rounded-xl border text-[11px] flex items-center gap-2 ${
-                    guestTheme === 'dark' ? 'bg-slate-900/60 border-slate-800 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-600'
-                  }`}>
-                    <svg className="w-3.5 h-3.5 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                    <span>Saved locally. Staff consoles and public pages remain unaffected.</span>
-                  </div>
                 </div>
               )}
 
@@ -2621,9 +2612,6 @@ export default function GuestPortalPage() {
                     Curated Coastal Menu
                   </h2>
                 </div>
-                <span className="text-xs font-mono text-slate-500">
-                  Served in {currentBooking.roomNumber || 'Suite 301'} &bull; Added to your room bill
-                </span>
               </div>
 
               {/* In-Stay Active Dining Tracker Bar */}
@@ -2718,12 +2706,8 @@ export default function GuestPortalPage() {
                         </div>
                       </div>
 
-                      {/* Content Description & Action */}
-                      <div className="p-4 sm:p-5 flex flex-col justify-between flex-1 space-y-4">
-                        <p className="font-sans-clean text-xs text-[#A89E90] leading-relaxed line-clamp-2">
-                          {item.description}
-                        </p>
-
+                      {/* Action */}
+                      <div className="p-4 sm:p-5 flex flex-col justify-end flex-1">
                         <button
                           type="button"
                           onClick={() => handleRequestService(item)}
@@ -2823,12 +2807,8 @@ export default function GuestPortalPage() {
                         </div>
                       </div>
 
-                      {/* Content Description & Action */}
-                      <div className="p-4 sm:p-5 flex flex-col justify-between flex-1 space-y-4">
-                        <p className="font-sans-clean text-xs text-[#A89E90] leading-relaxed line-clamp-2">
-                          {item.description}
-                        </p>
-
+                      {/* Action */}
+                      <div className="p-4 sm:p-5 flex flex-col justify-end flex-1">
                         <button
                           type="button"
                           onClick={() => handleRequestService(item)}
@@ -2928,12 +2908,8 @@ export default function GuestPortalPage() {
                         </div>
                       </div>
 
-                      {/* Content Description & Action */}
-                      <div className="p-4 sm:p-5 flex flex-col justify-between flex-1 space-y-4">
-                        <p className="font-sans-clean text-xs text-[#A89E90] leading-relaxed line-clamp-2">
-                          {item.description}
-                        </p>
-
+                      {/* Action */}
+                      <div className="p-4 sm:p-5 flex flex-col justify-end flex-1">
                         <button
                           type="button"
                           onClick={() => handleRequestService(item)}
@@ -3107,9 +3083,8 @@ export default function GuestPortalPage() {
                 </div>
 
                 {reviewSubmitted ? (
-                  <div className="p-5 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl text-center space-y-1">
+                  <div className="p-4 bg-slate-100 border border-slate-200 text-slate-900 rounded-xl text-center">
                     <span className="font-serif-grand text-lg block">Thank You, {currentBooking.guestName}</span>
-                    <p className="text-xs">Your rating and feedback have been shared directly with the General Manager.</p>
                   </div>
                 ) : (
                   <form

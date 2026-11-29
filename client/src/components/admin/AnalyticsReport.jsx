@@ -17,6 +17,7 @@ export default function AnalyticsReport({ rooms = [] }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selectedBranch, setSelectedBranch] = useState('all')
+  const [roomStatusFilter, setRoomStatusFilter] = useState('ALL')
 
   useEffect(() => {
     let isMounted = true
@@ -42,6 +43,21 @@ export default function AnalyticsReport({ rooms = [] }) {
     if (!selectedBranch || selectedBranch === 'all') return rooms
     return (rooms || []).filter((r) => (r.locationId || 'sindh-coast') === selectedBranch)
   }, [rooms, selectedBranch])
+
+  // Filter rooms by room status inside the grid rack
+  const displayedRooms = useMemo(() => {
+    if (roomStatusFilter === 'ALL') return filteredRooms
+    if (roomStatusFilter === 'AVAILABLE') {
+      return (filteredRooms || []).filter((r) => r.status === 'AVAILABLE' || r.status === 'INSPECTED' || r.status === 'READY')
+    }
+    if (roomStatusFilter === 'OCCUPIED') {
+      return (filteredRooms || []).filter((r) => r.status === 'OCCUPIED')
+    }
+    if (roomStatusFilter === 'DIRTY') {
+      return (filteredRooms || []).filter((r) => r.status === 'DIRTY' || r.status === 'CLEANING')
+    }
+    return filteredRooms
+  }, [filteredRooms, roomStatusFilter])
 
   // Active branch metadata
   const activeBranchMeta = useMemo(() => {
@@ -210,9 +226,9 @@ export default function AnalyticsReport({ rooms = [] }) {
           })}
         </div>
 
-        {/* Mobile View (<640px): Smooth Horizontal Swipe Ribbon */}
+        {/* Mobile View (<640px): Smooth Horizontal Swipe Ribbon with zero scrollbar */}
         <div className="sm:hidden">
-          <div className="flex overflow-x-auto gap-2 pb-1 snap-x no-scrollbar">
+          <div className="flex overflow-x-auto gap-2 pb-1 snap-x scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
               onClick={() => setSelectedBranch('all')}
@@ -256,11 +272,6 @@ export default function AnalyticsReport({ rooms = [] }) {
           <h3 className="font-display text-xl sm:text-2xl text-slate-950 font-bold tracking-tight">
             {selectedBranch === 'all' ? 'All Branches Overview' : `${activeBranchMeta.name} Overview`}
           </h3>
-          <p className="text-xs sm:text-sm text-slate-500 font-sans leading-relaxed">
-            {selectedBranch === 'all'
-              ? 'Real-time summary of guests, bookings, and revenue across all 18 suites in Pakistan.'
-              : activeBranchMeta.desc}
-          </p>
         </div>
 
         {/* Right: Clean Minimal Numbers with Vertical Hairline Divider */}
@@ -483,60 +494,121 @@ export default function AnalyticsReport({ rooms = [] }) {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 font-mono text-xs">
-          {filteredRooms.map((room) => {
+        {/* Quick Status Filter Tabs with zero scrollbars */}
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-xs font-mono pb-1">
+          <button
+            type="button"
+            onClick={() => setRoomStatusFilter('ALL')}
+            className={`px-3 py-1 rounded-lg font-bold uppercase text-[10px] tracking-wider transition-colors shrink-0 cursor-pointer ${
+              roomStatusFilter === 'ALL'
+                ? 'bg-slate-900 text-[#FFF0CA] shadow-2xs'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            All ({filteredRooms.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setRoomStatusFilter('AVAILABLE')}
+            className={`px-3 py-1 rounded-lg font-bold uppercase text-[10px] tracking-wider transition-colors shrink-0 cursor-pointer ${
+              roomStatusFilter === 'AVAILABLE'
+                ? 'bg-emerald-950 text-emerald-50 shadow-2xs'
+                : 'bg-emerald-50 text-emerald-900 hover:bg-emerald-100 border border-emerald-200/60'
+            }`}
+          >
+            Ready ({occupancy.availableCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => setRoomStatusFilter('OCCUPIED')}
+            className={`px-3 py-1 rounded-lg font-bold uppercase text-[10px] tracking-wider transition-colors shrink-0 cursor-pointer ${
+              roomStatusFilter === 'OCCUPIED'
+                ? 'bg-amber-950 text-amber-50 shadow-2xs'
+                : 'bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200/60'
+            }`}
+          >
+            Occupied ({occupancy.occupiedCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => setRoomStatusFilter('DIRTY')}
+            className={`px-3 py-1 rounded-lg font-bold uppercase text-[10px] tracking-wider transition-colors shrink-0 cursor-pointer ${
+              roomStatusFilter === 'DIRTY'
+                ? 'bg-rose-950 text-rose-50 shadow-2xs'
+                : 'bg-rose-50 text-rose-900 hover:bg-rose-100 border border-rose-200/60'
+            }`}
+          >
+            Cleaning ({occupancy.dirtyCount})
+          </button>
+        </div>
+
+        {/* Spacious Suite Status Cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3 font-mono text-xs">
+          {displayedRooms.map((room) => {
             const isOcc = room.status === 'OCCUPIED'
             const isDirty = room.status === 'DIRTY' || room.status === 'CLEANING'
             const isMaint = room.status === 'MAINTENANCE'
+            const statusLabel = isOcc ? 'Occupied' : isDirty ? 'Cleaning' : isMaint ? 'Maint' : 'Ready'
+            const badgeClass = isOcc
+              ? 'bg-amber-50 text-amber-900 border-amber-200/70'
+              : isDirty
+              ? 'bg-rose-50 text-rose-900 border-rose-200/70'
+              : isMaint
+              ? 'bg-slate-100 text-slate-700 border-slate-200'
+              : 'bg-emerald-50 text-emerald-950 border-emerald-200/70'
+
             return (
               <div
                 key={room.roomNumber}
-                className={`p-3 rounded-xl border flex flex-col justify-between ${
-                  isOcc
-                    ? 'bg-amber-50/70 border-amber-200/90 text-amber-950'
-                    : isDirty
-                    ? 'bg-red-50/70 border-red-200/90 text-red-950'
-                    : isMaint
-                    ? 'bg-slate-100 border-slate-300 text-slate-700'
-                    : 'bg-emerald-50/70 border-emerald-200/90 text-emerald-950'
-                }`}
+                className="bg-white border border-slate-200/80 rounded-xl p-3 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between space-y-2"
               >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="font-syne font-bold text-sm">{room.roomNumber}</span>
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      isOcc ? 'bg-amber-600' : isDirty ? 'bg-red-600' : isMaint ? 'bg-slate-500' : 'bg-emerald-600'
-                    }`}
-                  />
+                <div className="flex items-start justify-between gap-1">
+                  <span className="font-syne font-bold text-sm text-slate-900">{room.roomNumber}</span>
+                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border whitespace-nowrap ${badgeClass}`}>
+                    {statusLabel}
+                  </span>
                 </div>
-                <span className="text-[11px] font-sans text-slate-700 truncate block">
-                  {room.name || `Suite ${room.roomNumber}`}
-                </span>
-                <span className="text-[9px] font-mono uppercase tracking-wider font-bold mt-1.5 opacity-80">
-                  {room.status}
-                </span>
+                <div>
+                  <span className="text-[11px] font-sans text-slate-700 truncate block font-medium">
+                    {room.name || `Suite ${room.roomNumber}`}
+                  </span>
+                  <span className="text-[9px] font-mono text-slate-400 block truncate mt-0.5">
+                    {room.city || (room.locationId === 'hunza' ? 'Hunza' : room.locationId === 'lahore' ? 'Lahore' : room.locationId === 'murree' ? 'Murree' : 'Coast')}
+                  </span>
+                </div>
               </div>
             )
           })}
+          {displayedRooms.length === 0 && (
+            <div className="col-span-full py-8 text-center text-xs font-mono text-slate-400">
+              No suites currently match this status filter.
+            </div>
+          )}
         </div>
       </div>
 
       {/* 5. METRIC 5: INCIDENTAL FOLIO UPSELL & TOP CONCIERGE SERVICES */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Top Services Ranking */}
-        <div className="lg:col-span-7 p-6 bg-white border border-slate-200/90 rounded-[2px] shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        {/* Left: Top Services Ranking (Quiet Luxury Light Theme) */}
+        <div className="lg:col-span-7 p-5 sm:p-6 bg-white border border-slate-200/90 rounded-2xl shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <h4 className="font-serif-grand text-lg text-slate-900">
-                Extra Services &amp; Orders (Dining, Spa &amp; Rides)
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] font-bold text-slate-400 block">
+                Concierge &amp; In-Stay Orders
+              </span>
+              <h4 className="font-serif-grand text-lg text-slate-900 mt-0.5">
+                Extra Services &amp; Guest Orders
               </h4>
               <p className="text-xs font-mono text-slate-500 mt-0.5">
-                Highest-grossing services ordered by guests (Dining, Spa, Helicopter Transfer)
+                Top grossing dining, yachting, and helipad transfers ordered by guests
               </p>
             </div>
-            <span className="px-2.5 py-1 bg-amber-50 border border-amber-200 text-amber-950 font-mono text-xs font-bold rounded">
-              PKR {incidentals.totalIncidentalRevenue.toLocaleString()} Total
-            </span>
+            <div className="bg-slate-50 border border-slate-200/90 px-3 py-1.5 rounded-xl self-start sm:self-auto shrink-0 shadow-2xs">
+              <span className="text-[9px] font-mono uppercase text-slate-400 block font-semibold">Total Extra Gross</span>
+              <span className="font-mono text-xs font-bold text-slate-900 tracking-tight">
+                PKR {incidentals.totalIncidentalRevenue.toLocaleString()}
+              </span>
+            </div>
           </div>
 
           {incidentals.topServices && incidentals.topServices.length > 0 ? (
@@ -546,18 +618,37 @@ export default function AnalyticsReport({ rooms = [] }) {
                 const pct = Math.round((svc.revenue / maxRev) * 100)
 
                 return (
-                  <div key={svc.title} className="space-y-1">
-                    <div className="flex justify-between text-xs font-mono">
-                      <span className="font-bold text-slate-900">
-                        #{idx + 1} {svc.title}
-                      </span>
-                      <span className="font-bold text-slate-700">
-                        PKR {svc.revenue.toLocaleString()}
-                      </span>
+                  <div
+                    key={svc.title}
+                    className="bg-slate-50/60 border border-slate-200/80 rounded-xl p-3 sm:p-3.5 space-y-2.5 transition-colors hover:border-slate-300"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-6 h-6 rounded-lg bg-slate-900 text-[#FFF0CA] font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <div className="min-w-0">
+                          <h5 className="font-medium text-xs text-slate-900 truncate">
+                            {svc.title}
+                          </h5>
+                          <span className="text-[10px] font-mono text-slate-400 block truncate">
+                            In-stay Guest Order
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="font-mono text-xs font-bold text-slate-900 block">
+                          PKR {svc.revenue.toLocaleString()}
+                        </span>
+                        <span className="text-[9px] font-mono text-slate-500 font-medium">
+                          {pct}% of top
+                        </span>
+                      </div>
                     </div>
-                    <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    {/* Refined slim hairline progress bar */}
+                    <div className="w-full h-1 bg-slate-200/70 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-slate-900 rounded-full transition-all duration-500"
+                        className="h-full bg-slate-800 rounded-full transition-all duration-500"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -576,16 +667,12 @@ export default function AnalyticsReport({ rooms = [] }) {
         <div className="lg:col-span-5 p-6 bg-white border border-slate-200/90 rounded-[2px] shadow-xs space-y-4">
           <div className="border-b border-slate-100 pb-3">
             <h4 className="font-serif-grand text-lg text-slate-900">Payment Channel Distribution</h4>
-            <p className="text-xs font-mono text-slate-500 mt-0.5">
-              Breakdown of funds collected via Safepay vs Front Desk
-            </p>
           </div>
 
           <div className="space-y-3 text-xs font-mono">
             <div className="p-3 bg-slate-50 border border-slate-100 rounded-[2px] flex items-center justify-between">
               <div>
                 <span className="text-slate-900 font-bold block">Safepay Online (30% Advance)</span>
-                <span className="text-[10px] text-slate-500">Automated Webhook Guaranteed</span>
               </div>
               <strong className="text-emerald-900 font-bold">
                 PKR {(channels.safepayOnline || 0).toLocaleString()}
@@ -595,7 +682,6 @@ export default function AnalyticsReport({ rooms = [] }) {
             <div className="p-3 bg-slate-50 border border-slate-100 rounded-[2px] flex items-center justify-between">
               <div>
                 <span className="text-slate-900 font-bold block">Cash at Front Desk</span>
-                <span className="text-[10px] text-slate-500">Physical Register Drawer</span>
               </div>
               <strong className="text-slate-900 font-bold">
                 PKR {(channels.deskCash || 0).toLocaleString()}
@@ -605,7 +691,6 @@ export default function AnalyticsReport({ rooms = [] }) {
             <div className="p-3 bg-slate-50 border border-slate-100 rounded-[2px] flex items-center justify-between">
               <div>
                 <span className="text-slate-900 font-bold block">Front Desk Card Machine</span>
-                <span className="text-[10px] text-slate-500">Credit / Debit Card Payments</span>
               </div>
               <strong className="text-slate-900 font-bold">
                 PKR {(channels.deskCard || 0).toLocaleString()}

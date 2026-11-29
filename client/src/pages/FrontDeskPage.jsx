@@ -290,12 +290,12 @@ export default function FrontDeskPage() {
 
         {/* Tab Controls & Property Filter Toolbar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
-          {/* Tab Buttons */}
-          <div className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto scrollbar-none pb-1 sm:pb-0">
+          {/* Tab Buttons with zero scrollbars */}
+          <div className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-1 sm:pb-0">
             <button
               type="button"
               onClick={() => setActiveTab('QUEUE')}
-              className={`px-3.5 sm:px-4 py-2.5 text-xs font-mono uppercase font-bold tracking-wider rounded-xl cursor-pointer transition-all whitespace-nowrap min-h-[44px] flex items-center shadow-xs active:scale-98 ${
+              className={`px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs font-mono uppercase font-bold tracking-wider rounded-xl cursor-pointer transition-all whitespace-nowrap min-h-[38px] sm:min-h-[44px] flex items-center shadow-xs active:scale-98 ${
                 activeTab === 'QUEUE'
                   ? 'bg-slate-900 text-[#FFF0CA]'
                   : 'bg-white hover:bg-slate-50 border border-slate-200 text-slate-700'
@@ -306,7 +306,7 @@ export default function FrontDeskPage() {
             <button
               type="button"
               onClick={() => setActiveTab('RACK')}
-              className={`px-3.5 sm:px-4 py-2.5 text-xs font-mono uppercase font-bold tracking-wider rounded-xl cursor-pointer transition-all whitespace-nowrap min-h-[44px] flex items-center shadow-xs active:scale-98 ${
+              className={`px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs font-mono uppercase font-bold tracking-wider rounded-xl cursor-pointer transition-all whitespace-nowrap min-h-[38px] sm:min-h-[44px] flex items-center shadow-xs active:scale-98 ${
                 activeTab === 'RACK'
                   ? 'bg-slate-900 text-[#FFF0CA]'
                   : 'bg-white hover:bg-slate-50 border border-slate-200 text-slate-700'
@@ -317,7 +317,7 @@ export default function FrontDeskPage() {
             <button
               type="button"
               onClick={() => setActiveTab('ORDERS')}
-              className={`px-3.5 sm:px-4 py-2.5 text-xs font-mono uppercase font-bold tracking-wider rounded-xl cursor-pointer transition-all whitespace-nowrap min-h-[44px] flex items-center gap-2 shadow-xs active:scale-98 ${
+              className={`px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs font-mono uppercase font-bold tracking-wider rounded-xl cursor-pointer transition-all whitespace-nowrap min-h-[38px] sm:min-h-[44px] flex items-center gap-2 shadow-xs active:scale-98 ${
                 activeTab === 'ORDERS'
                   ? 'bg-slate-900 text-[#FFF0CA]'
                   : 'bg-white hover:bg-slate-50 border border-slate-200 text-slate-700'
@@ -325,7 +325,9 @@ export default function FrontDeskPage() {
             >
               <span>Guest Orders &amp; Room Service</span>
               {pendingOrdersCount > 0 ? (
-                <span className="w-5 h-5 rounded-full bg-amber-500 text-slate-950 text-[10px] flex items-center justify-center font-bold">
+                <span className={`w-5 h-5 rounded-full text-[10px] flex items-center justify-center font-bold ${
+                  activeTab === 'ORDERS' ? 'bg-[#FFF0CA] text-slate-950' : 'bg-slate-900 text-[#FFF0CA]'
+                }`}>
                   {pendingOrdersCount}
                 </span>
               ) : (
@@ -385,11 +387,8 @@ export default function FrontDeskPage() {
             </div>
 
             {guestRequests.length === 0 ? (
-              <div className="py-12 text-center text-slate-500 font-mono text-xs space-y-1">
+              <div className="py-12 text-center text-slate-500 font-mono text-xs">
                 <p className="font-bold text-slate-700">No active room service orders</p>
-                <p className="text-[11px] text-slate-400">
-                  Guest dining and concierge requests ordered via the digital guest portal will appear here in real time.
-                </p>
               </div>
             ) : (
               <div className="space-y-3">

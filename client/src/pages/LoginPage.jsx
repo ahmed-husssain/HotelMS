@@ -200,9 +200,6 @@ export default function LoginPage() {
             <h1 className="font-serif-grand text-2xl sm:text-3xl md:text-4xl text-slate-900 font-bold tracking-tight">
               Sign In to Your Stay
             </h1>
-            <p className="text-xs text-slate-500 font-mono mt-1 leading-relaxed">
-              Access your reservations, in-suite controls, and hotel services.
-            </p>
           </div>
 
           {/* Feedback Banners */}

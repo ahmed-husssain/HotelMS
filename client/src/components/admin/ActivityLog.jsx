@@ -118,24 +118,21 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
       <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 className="font-serif-grand text-xl text-slate-900">System History &amp; Audit Trail</h3>
-          <p className="text-xs font-mono text-slate-500 mt-0.5">
-            Immutable chronological record of logins, reservations, front desk check-ins, and price changes
-          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <input
             type="text"
             placeholder="Search by user, action, or details..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-[2px] text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-900 w-48 sm:w-60"
+            className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900 w-full sm:w-60 min-h-[36px] shadow-2xs"
           />
 
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-[2px] text-xs font-mono text-slate-800"
+            className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 min-h-[36px] shadow-2xs cursor-pointer"
           >
             <option value="ALL">All Categories</option>
             <option value="SECURITY">Security &amp; Logins</option>
@@ -149,7 +146,7 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
             type="button"
             onClick={loadLogs}
             disabled={loading}
-            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+            className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-mono uppercase font-bold tracking-wider rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-50 min-h-[36px]"
           >
             <span>{loading ? '...' : '↻ Refresh'}</span>
           </button>
@@ -157,22 +154,22 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
           <button
             type="button"
             onClick={handleExportCSV}
-            className="px-4 py-1.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer flex items-center gap-1.5"
+            className="px-4 py-2 bg-slate-900 hover:bg-slate-950 text-[#FFF0CA] text-xs font-mono uppercase font-bold tracking-wider rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 min-h-[36px] shadow-2xs"
           >
             <span>Export CSV ↓</span>
           </button>
         </div>
       </div>
 
-      {/* 2. Audit Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs font-mono">
+      {/* 2. Audit Table with zero scrollbars */}
+      <div className="overflow-x-auto scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <table className="w-full min-w-[780px] text-left text-xs font-mono">
           <thead className="bg-slate-50 border-b border-slate-200/80 text-[10px] text-slate-500 uppercase tracking-wider">
             <tr>
-              <th className="py-3 px-5">Log ID</th>
-              <th className="py-3 px-4">Date &amp; Time (PKT)</th>
-              <th className="py-3 px-4">Performed By</th>
-              <th className="py-3 px-4">Action Event</th>
+              <th className="py-3 px-5 whitespace-nowrap">Log ID</th>
+              <th className="py-3 px-4 whitespace-nowrap">Date &amp; Time (PKT)</th>
+              <th className="py-3 px-4 whitespace-nowrap">Performed By</th>
+              <th className="py-3 px-4 whitespace-nowrap">Action Event</th>
               <th className="py-3 px-4">Category</th>
               <th className="py-3 px-5">Operational Details</th>
             </tr>

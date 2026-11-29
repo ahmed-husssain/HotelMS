@@ -86,16 +86,6 @@ export default function ConfirmationPage() {
             </span>
           </div>
 
-          {/* Clean Front Desk Arrival Note */}
-          <div className="py-2.5 px-3 bg-amber-50/70 border border-amber-200/80 rounded-[2px] flex items-center gap-2.5 text-xs text-amber-950">
-            <svg className="w-4 h-4 text-amber-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M21 2l-2 2m-1.5 1.5L16 7l-2-2m-3.5 3.5a5 5 0 1 0-7.07 7.07 5 5 0 0 0 7.07-7.07z" />
-            </svg>
-            <p className="text-[11px] sm:text-xs text-slate-700 leading-snug">
-              Show this code at the Front Desk upon arrival to collect your physical RFID keycard.
-            </p>
-          </div>
-
           {/* Residence Details */}
           <div className="space-y-0.5">
             <span className="text-[11px] font-mono tracking-wider font-bold text-emerald-900 uppercase block">

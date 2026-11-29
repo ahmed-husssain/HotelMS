@@ -19,8 +19,8 @@ const { LOCATIONS } = require('../config/locations')
  * - 18 Curated Luxury Suites (Zero duplicate photography):
  *   - Sindh Coast (5 Suites): SC-301, SC-302, SC-204, SC-102, SC-401
  *   - Hunza Valley (5 Suites): HZ-101, HZ-102, HZ-201, HZ-202, HZ-301
- *   - Lahore Estate (4 Suites): LH-101, LH-102, LH-201, LH-202
- *   - Murree Pines (4 Suites): MR-101, MR-102, MR-201, MR-202
+ *   - Lahore (4 Suites): LH-101, LH-102, LH-201, LH-202
+ *   - Murree (4 Suites): MR-101, MR-102, MR-201, MR-202
  * - 1 Active In-House Stay for Suite SC-301 (Dr. Tariq Khan) with incidentals & Safepay deposit
  * - Audit logs for system history
  * 
@@ -468,7 +468,7 @@ const seedDatabase = async () => {
         name: 'The Heritage Suite',
         tier: 'CLASSIC HERITAGE RESIDENCE',
         locationId: 'lahore',
-        city: 'Old Lahore, Punjab',
+        city: 'Lahore',
         roomType: 'suite',
         floor: 1,
         dimensions: '175 m²',
@@ -500,7 +500,7 @@ const seedDatabase = async () => {
         name: 'The Emerald Penthouse',
         tier: 'ART DECO GRAND PENTHOUSE',
         locationId: 'lahore',
-        city: 'Old Lahore, Punjab',
+        city: 'Lahore',
         roomType: 'penthouse',
         floor: 1,
         dimensions: '245 m²',
@@ -532,7 +532,7 @@ const seedDatabase = async () => {
         name: 'The Presidential Spa Suite',
         tier: 'PRESIDENTIAL WELLNESS RESIDENCE',
         locationId: 'lahore',
-        city: 'Old Lahore, Punjab',
+        city: 'Lahore',
         roomType: 'penthouse',
         floor: 2,
         dimensions: '310 m²',
@@ -564,7 +564,7 @@ const seedDatabase = async () => {
         name: 'The Grand Family Suite',
         tier: 'TWO-BEDROOM FAMILY RESIDENCE',
         locationId: 'lahore',
-        city: 'Old Lahore, Punjab',
+        city: 'Lahore',
         roomType: 'villa',
         floor: 2,
         dimensions: '225 m²',
@@ -600,7 +600,7 @@ const seedDatabase = async () => {
         name: 'The Cedar Villa',
         tier: 'TIMBER & STONE SANCTUARY',
         locationId: 'murree',
-        city: 'Bhurban, Murree',
+        city: 'Murree',
         roomType: 'villa',
         floor: 1,
         dimensions: '180 m²',
@@ -632,7 +632,7 @@ const seedDatabase = async () => {
         name: 'The Parkview Suite',
         tier: 'FOREST TERRACE RESIDENCE',
         locationId: 'murree',
-        city: 'Bhurban, Murree',
+        city: 'Murree',
         roomType: 'villa',
         floor: 1,
         dimensions: '185 m²',
@@ -664,7 +664,7 @@ const seedDatabase = async () => {
         name: 'The Sky Loft Suite',
         tier: 'ARCHITECTURAL LOFT PENTHOUSE',
         locationId: 'murree',
-        city: 'Bhurban, Murree',
+        city: 'Murree',
         roomType: 'penthouse',
         floor: 2,
         dimensions: '235 m²',
@@ -696,7 +696,7 @@ const seedDatabase = async () => {
         name: 'The Skyline Suite',
         tier: 'HORIZON STUDY PENTHOUSE',
         locationId: 'murree',
-        city: 'Bhurban, Murree',
+        city: 'Murree',
         roomType: 'penthouse',
         floor: 2,
         dimensions: '205 m²',
@@ -932,8 +932,8 @@ const seedDatabase = async () => {
     console.log('Properties Seeded:')
     console.log('1. Sindh Coast:    5 Suites (SC-301, SC-302, SC-204, SC-102, SC-401)')
     console.log('2. Hunza Valley:   5 Suites (HZ-101, HZ-102, HZ-201, HZ-202, HZ-301)')
-    console.log('3. Lahore Estate:  4 Suites (LH-101, LH-102, LH-201, LH-202)')
-    console.log('4. Murree Pines:   4 Suites (MR-101, MR-102, MR-201, MR-202)')
+    console.log('3. Lahore:        4 Suites (LH-101, LH-102, LH-201, LH-202)')
+    console.log('4. Murree:        4 Suites (MR-101, MR-102, MR-201, MR-202)')
     console.log('------------------------------------------------------')
     console.log('Demo Credentials for Evaluation & Testing:')
     console.log('1. Guest:        guest@stayza.com      / Password123!')

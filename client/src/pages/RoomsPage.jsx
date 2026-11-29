@@ -40,16 +40,16 @@ const ARCHITECTURAL_COLLECTIONS = [
   },
   {
     id: 'lahore',
-    label: 'Lahore Estate',
+    label: 'Lahore',
     keys: '4 Suites',
-    subtitle: 'Cultural Heritage Estate • Old Lahore, Punjab',
+    subtitle: 'Cultural Heritage • Lahore, Punjab',
     matcher: (r) => r.locationId === 'lahore',
   },
   {
     id: 'murree',
-    label: 'Murree Pines',
+    label: 'Murree',
     keys: '4 Suites',
-    subtitle: 'Cedar Forest Mountain Retreat • Bhurban, Punjab',
+    subtitle: 'Mountain Ridge Retreat • Murree, Punjab',
     matcher: (r) => r.locationId === 'murree',
   },
 ]

@@ -114,7 +114,7 @@ export default function BranchSelectDropdown({
         aria-expanded={isOpen}
         aria-controls={listboxId}
         aria-label={ariaLabel}
-        className={`group inline-flex items-center justify-between gap-2 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-400 rounded-xl px-3 py-2 text-xs font-mono transition-colors cursor-pointer shadow-xs focus:outline-none focus:ring-1 focus:ring-slate-900 min-h-[40px] ${
+        className={`group inline-flex items-center justify-between gap-2 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-400 rounded-xl px-3 py-1.5 sm:py-2 text-xs font-mono transition-colors cursor-pointer shadow-xs focus:outline-none focus:ring-1 focus:ring-slate-900 min-h-[36px] sm:min-h-[40px] ${
           mobileFullWidth ? 'w-full sm:w-auto' : ''
         } ${isOpen ? 'ring-1 ring-slate-900 border-slate-900' : ''}`}
       >
@@ -149,7 +149,7 @@ export default function BranchSelectDropdown({
           aria-label={ariaLabel}
           className={`absolute ${
             menuPlacement === 'right' ? 'right-0' : 'left-0'
-          } mt-1.5 w-64 max-w-[calc(100vw-2rem)] bg-white border border-slate-200/90 rounded-xl shadow-xl py-1 z-50 overflow-hidden`}
+          } mt-1.5 w-56 sm:w-64 max-w-[calc(100vw-2rem)] bg-white border border-slate-200/90 rounded-xl shadow-xl py-1 z-50 overflow-hidden`}
         >
           {BRANCHES.map((branch) => {
             const isSelected = branch.id === value
@@ -160,7 +160,7 @@ export default function BranchSelectDropdown({
                 role="option"
                 aria-selected={isSelected}
                 onClick={() => handleSelect(branch.id)}
-                className={`w-full text-left px-3.5 py-2.5 text-xs font-mono flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                className={`w-full text-left px-3 py-2 sm:px-3.5 sm:py-2.5 text-xs font-mono flex items-center justify-between gap-3 transition-colors cursor-pointer ${
                   isSelected
                     ? 'bg-slate-900 text-[#FFF0CA] font-bold'
                     : 'text-slate-800 hover:bg-slate-100 font-medium'

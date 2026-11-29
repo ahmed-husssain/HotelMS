@@ -24,9 +24,6 @@ export default function MaintenanceList({ tickets = [], onOpenModal }) {
       <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 className="font-serif-grand text-xl font-bold text-slate-900">Maintenance &amp; Broken Items</h3>
-          <p className="text-xs font-mono text-slate-500 mt-0.5">
-            Reported room defects, plumbing issues, and AC climate controls
-          </p>
         </div>
         <button
           type="button"

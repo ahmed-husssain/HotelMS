@@ -4,8 +4,8 @@
  * Curated luxury inventory distributed across 4 physical hotel properties in Pakistan:
  * - Sindh Coast (Flagship Ocean Sanctuary, Karachi) — 5 Suites
  * - Hunza Valley (Karakoram Alpine Glacial Sanctuary) — 5 Suites
- * - Lahore Estate (Cultural Heritage Estate, Old Lahore) — 4 Suites
- * - Murree Pines (Cedar Forest Mountain Retreat, Bhurban) — 4 Suites
+ * - Lahore (Cultural Heritage Estate, Lahore) — 4 Suites
+ * - Murree (Cedar Forest Mountain Retreat, Murree) — 4 Suites
  * 
  * Total: Exactly 18 unique residences, each with its own dedicated multi-angle
  * Cloudinary WebP gallery (zero duplicate photographs across properties).
@@ -584,8 +584,8 @@ export const RESIDENCES = [
     name: 'The Heritage Suite',
     tier: 'CLASSIC HERITAGE RESIDENCE',
     locationId: 'lahore',
-    locationName: 'Stayza Cultural Estate',
-    city: 'Old Lahore, Punjab',
+    locationName: 'Stayza Lahore',
+    city: 'Lahore',
     category: 'heritage',
     categoryLabel: 'Heritage Suite',
     maxGuests: 2,
@@ -640,8 +640,8 @@ export const RESIDENCES = [
     name: 'The Emerald Penthouse',
     tier: 'ART DECO GRAND PENTHOUSE',
     locationId: 'lahore',
-    locationName: 'Stayza Cultural Estate',
-    city: 'Old Lahore, Punjab',
+    locationName: 'Stayza Lahore',
+    city: 'Lahore',
     category: 'penthouse',
     categoryLabel: 'Grand Penthouse',
     maxGuests: 4,
@@ -696,8 +696,8 @@ export const RESIDENCES = [
     name: 'The Presidential Spa Suite',
     tier: 'PRESIDENTIAL WELLNESS RESIDENCE',
     locationId: 'lahore',
-    locationName: 'Stayza Cultural Estate',
-    city: 'Old Lahore, Punjab',
+    locationName: 'Stayza Lahore',
+    city: 'Lahore',
     category: 'penthouse',
     categoryLabel: 'Presidential Suite',
     maxGuests: 4,
@@ -752,8 +752,8 @@ export const RESIDENCES = [
     name: 'The Grand Family Suite',
     tier: 'TWO-BEDROOM FAMILY RESIDENCE',
     locationId: 'lahore',
-    locationName: 'Stayza Cultural Estate',
-    city: 'Old Lahore, Punjab',
+    locationName: 'Stayza Lahore',
+    city: 'Lahore',
     category: 'family',
     categoryLabel: 'Family Suite',
     maxGuests: 5,
@@ -812,8 +812,8 @@ export const RESIDENCES = [
     name: 'The Cedar Villa',
     tier: 'TIMBER & STONE SANCTUARY',
     locationId: 'murree',
-    locationName: 'Stayza Pinecrest Retreat',
-    city: 'Bhurban, Murree',
+    locationName: 'Stayza Murree',
+    city: 'Murree',
     category: 'villa',
     categoryLabel: 'Cedar Villa',
     maxGuests: 3,
@@ -868,8 +868,8 @@ export const RESIDENCES = [
     name: 'The Parkview Suite',
     tier: 'FOREST TERRACE RESIDENCE',
     locationId: 'murree',
-    locationName: 'Stayza Pinecrest Retreat',
-    city: 'Bhurban, Murree',
+    locationName: 'Stayza Murree',
+    city: 'Murree',
     category: 'villa',
     categoryLabel: 'Parkview Suite',
     maxGuests: 3,
@@ -924,8 +924,8 @@ export const RESIDENCES = [
     name: 'The Sky Loft Suite',
     tier: 'ARCHITECTURAL LOFT PENTHOUSE',
     locationId: 'murree',
-    locationName: 'Stayza Pinecrest Retreat',
-    city: 'Bhurban, Murree',
+    locationName: 'Stayza Murree',
+    city: 'Murree',
     category: 'penthouse',
     categoryLabel: 'Sky Loft',
     maxGuests: 4,
@@ -980,8 +980,8 @@ export const RESIDENCES = [
     name: 'The Skyline Suite',
     tier: 'HORIZON STUDY PENTHOUSE',
     locationId: 'murree',
-    locationName: 'Stayza Pinecrest Retreat',
-    city: 'Bhurban, Murree',
+    locationName: 'Stayza Murree',
+    city: 'Murree',
     category: 'penthouse',
     categoryLabel: 'Skyline Suite',
     maxGuests: 3,

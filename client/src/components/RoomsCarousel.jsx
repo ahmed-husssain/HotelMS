@@ -226,8 +226,8 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
     const locMap = {
       'sindh-coast': 'Sindh Coast',
       hunza: 'Hunza Valley',
-      lahore: 'Lahore Estate',
-      murree: 'Murree Pines',
+      lahore: 'Lahore',
+      murree: 'Murree',
     }
     return locMap[residence?.locationId] || residence?.city?.split(',')[0] || 'Sanctuary'
   }, [residence?.locationId, residence?.city])
