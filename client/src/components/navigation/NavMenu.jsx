@@ -96,8 +96,7 @@ export default function NavMenu({
         <div className="w-full md:w-7/12 h-full flex flex-col justify-between p-6 sm:p-8 lg:p-9 overflow-y-auto overscroll-contain scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {/* Top Bar: Clean Branding & Dedicated Close Button */}
           <div className="flex items-center justify-between text-xs font-mono uppercase tracking-widest border-b border-slate-200/80 pb-3 shrink-0">
-            <div className="flex items-center gap-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-700" />
+            <div className="flex items-center gap-2">
               <span className="text-slate-900 font-semibold tracking-wider">Navigation</span>
               <span className="text-slate-300 hidden sm:inline">&middot;</span>
               <span className="text-slate-500 hidden sm:inline text-[10px]">Hotel &amp; Residences</span>
@@ -168,13 +167,9 @@ export default function NavMenu({
               <div className="pt-2.5">
                 {/* Mobile View (< sm): Redesigned 2-Tier Architectural Card */}
                 <div className="sm:hidden bg-white/95 border border-slate-300/90 rounded-[2px] p-3 space-y-2.5 shadow-2xs">
-                  {/* Top Row: Staff Identity, Status Dot & Sign Out */}
+                  {/* Top Row: Staff Identity & Sign Out */}
                   <div className="flex items-center justify-between gap-2 border-b border-slate-200/60 pb-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="relative flex h-2 w-2 shrink-0">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
-                      </span>
+                    <div className="flex items-center gap-2 min-w-0">
                       <div className="flex flex-col min-w-0">
                         <span className="font-mono text-[10px] text-slate-500 uppercase tracking-widest leading-none">
                           {roleLabel}
@@ -213,11 +208,7 @@ export default function NavMenu({
                 {/* Tablet / Desktop View (>= sm): Compact Single-Row Layout */}
                 <div className="hidden sm:flex bg-white/85 border border-slate-300/90 rounded-[2px] p-2.5 px-3.5 items-center justify-between shadow-2xs">
                   {/* Left: Staff Status Indicator */}
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="relative flex h-2 w-2 shrink-0">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
-                    </span>
+                  <div className="flex items-center gap-2 min-w-0">
                     <div className="flex flex-col min-w-0">
                       <span className="font-mono text-[10px] text-slate-500 uppercase tracking-widest leading-none truncate">
                         {roleLabel}

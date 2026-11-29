@@ -328,9 +328,8 @@ export default function BookingPage() {
 
         <BrandLogo variant="wordmark" theme="dark" size="sm" />
 
-        <div className="flex items-center gap-2 text-[11px] font-mono text-emerald-900 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-full font-semibold">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-          <span>Suite {selectedResidence.roomNumber} &bull; Guaranteed Rate</span>
+        <div className="text-[11px] font-mono text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full font-medium">
+          Suite {selectedResidence.roomNumber} &bull; Guaranteed Rate
         </div>
       </header>
 
@@ -368,7 +367,7 @@ export default function BookingPage() {
             className="w-16 h-16 rounded-lg object-cover shrink-0 border border-slate-100"
           />
           <div className="flex-1 min-w-0">
-            <span className="text-[9px] font-mono uppercase tracking-wider text-emerald-800 font-bold block truncate">
+            <span className="text-[9px] font-mono uppercase tracking-wider text-slate-500 font-bold block truncate">
               {selectedResidence.tier || 'Luxury Residence'}
             </span>
             <h2 className="font-serif-grand font-bold text-sm text-slate-900 truncate">
@@ -412,7 +411,6 @@ export default function BookingPage() {
               aria-expanded={isSuitePickerOpen}
             >
               <div className="flex items-center gap-2 text-left">
-                <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" />
                 <div>
                   <span className="font-bold uppercase block text-slate-900 text-[11px]">
                     Suite {selectedResidence.roomNumber} &bull; {selectedResidence.name}
@@ -541,7 +539,7 @@ export default function BookingPage() {
       {/* Persistent Mobile Bottom Sticky Bar (< lg) */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-[#E5DFD5] px-4 py-3 flex items-center justify-between shadow-2xl z-40">
         <div className="min-w-0 pr-3">
-          <span className="text-[9px] font-mono text-emerald-800 font-bold uppercase tracking-wider block truncate">
+          <span className="text-[9px] font-mono text-slate-500 font-bold uppercase tracking-wider block truncate">
             {depositRate}% Deposit Due Today
           </span>
           <span className="font-mono font-extrabold text-sm sm:text-base text-slate-900 block truncate">

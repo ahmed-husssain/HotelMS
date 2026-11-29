@@ -70,8 +70,7 @@ export default function Footer() {
           {/* Mobile Newsletter View (sm:hidden) — Clean Single Stack */}
           <div className="sm:hidden space-y-2.5">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 font-mono text-[11px] tracking-[0.18em] uppercase font-bold text-[#121619]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 shrink-0"></span>
+              <div className="font-mono text-[11px] tracking-[0.18em] uppercase font-bold text-[#121619]">
                 <span>Stayza Private Ledger</span>
               </div>
               <span className="text-[9px] font-mono text-slate-400 uppercase tracking-wider">Quarterly Releases</span>
@@ -82,8 +81,7 @@ export default function Footer() {
             </p>
 
             {isSubmitted ? (
-              <div className="text-xs font-mono text-emerald-900 flex items-center gap-2 py-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+              <div className="text-xs font-mono text-slate-800 py-1">
                 <span>Thank you — you have been added to our private guest list.</span>
               </div>
             ) : (
@@ -111,8 +109,7 @@ export default function Footer() {
 
           {/* Desktop Newsletter View (hidden sm:flex) — 100% Intact */}
           <div className="hidden sm:flex items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 shrink-0"></span>
+            <div className="flex items-center gap-2">
               <span className="font-mono text-[11px] tracking-[0.2em] uppercase font-bold text-[#121619]">
                 Stayza Newsletter
               </span>
@@ -124,8 +121,7 @@ export default function Footer() {
 
             <div className="w-auto">
               {isSubmitted ? (
-                <div className="text-xs font-mono text-emerald-900 flex items-center gap-2 py-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                <div className="text-xs font-mono text-slate-800 py-1">
                   <span>Thank you — you have been added to our private guest list.</span>
                 </div>
               ) : (
@@ -398,8 +394,7 @@ export default function Footer() {
         {/* ============================================================== */}
         <div className="pt-6 mt-6 border-t border-[#E5DFD5] flex items-center justify-between text-xs font-mono text-[#44403C]">
           <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1.5 font-semibold text-[#121619]">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-700"></span>
+            <span className="font-semibold text-[#121619]">
               <span>{estateTime || '17:28:00 PKT'}</span>
             </span>
             <span>&bull;</span>

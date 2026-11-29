@@ -87,19 +87,15 @@ export default function BookingSummary({
         </div>
 
         {/* 4. Highlighted 30% Advance Deposit Due Today */}
-        <div className="bg-emerald-50 border border-emerald-200/90 rounded-lg p-3 space-y-1.5 mt-2">
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 mt-2">
           <div className="flex justify-between items-center text-xs">
-            <span className="font-bold text-emerald-950 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+            <span className="font-bold text-slate-900">
               {depositRate}% Advance Deposit Due Today:
             </span>
-            <span className="font-mono font-extrabold text-sm text-emerald-950">
+            <span className="font-mono font-extrabold text-sm text-slate-900">
               PKR {advanceDeposit.toLocaleString()}
             </span>
           </div>
-          <p className="text-[11px] text-emerald-800 leading-tight">
-            Locks Suite {selectedResidence.roomNumber} securely via Safepay.
-          </p>
         </div>
 
         {/* 5. 70% Remaining Balance */}
@@ -133,12 +129,6 @@ export default function BookingSummary({
             </>
           )}
         </button>
-
-        {/* 7. Reassurance Badges */}
-        <div className="pt-2 text-center text-[10px] font-mono text-slate-400 space-y-1">
-          <div>&bull; Free cancellation up to 48 hours prior to arrival</div>
-          <div>&bull; 256-Bit SSL Encrypted &bull; Official Reservation Receipt Attached</div>
-        </div>
       </div>
     </div>
   )

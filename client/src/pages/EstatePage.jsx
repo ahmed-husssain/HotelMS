@@ -114,7 +114,6 @@ function CasaMomoParallaxImage({
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#11140E] text-[#D8D2C2] select-none pointer-events-none transition-opacity duration-500">
           <div className="w-8 h-8 rounded-full border border-white/10 border-t-[#D8D2C2] animate-spin mb-3" />
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
             <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#D8D2C2]/85">
               Loading Sanctuary Visual...
             </span>
@@ -317,7 +316,6 @@ export default function EstatePage() {
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#11140E] text-[#D8D2C2] select-none pointer-events-none transition-opacity duration-500">
                 <div className="w-8 h-8 rounded-full border border-white/10 border-t-[#D8D2C2] animate-spin mb-3" />
                 <div className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                   <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#D8D2C2]/85">
                     Loading Sanctuary Visual...
                   </span>
@@ -632,16 +630,16 @@ export default function EstatePage() {
             </p>
             
             <div className="space-y-3 pt-2 text-xs font-mono">
-              <div className="p-4 bg-white border border-slate-200 rounded-[2px] flex items-center gap-3 hover:border-emerald-700/50 hover:bg-slate-50 transition-all duration-300">
-                <span className="w-2 h-2 rounded-full bg-emerald-700 shrink-0" />
+              <div className="p-4 bg-white border border-slate-200 rounded-[2px] flex items-center gap-3 hover:border-slate-400 hover:bg-slate-50 transition-all duration-300">
+                <span className="text-slate-400">&mdash;</span>
                 <span>Private Chauffeur Transfers from Karachi (75 Minutes)</span>
               </div>
-              <div className="p-4 bg-white border border-slate-200 rounded-[2px] flex items-center gap-3 hover:border-emerald-700/50 hover:bg-slate-50 transition-all duration-300">
-                <span className="w-2 h-2 rounded-full bg-emerald-700 shrink-0" />
+              <div className="p-4 bg-white border border-slate-200 rounded-[2px] flex items-center gap-3 hover:border-slate-400 hover:bg-slate-50 transition-all duration-300">
+                <span className="text-slate-400">&mdash;</span>
                 <span>Underground Parking &amp; Direct Suite Elevators</span>
               </div>
-              <div className="p-4 bg-white border border-slate-200 rounded-[2px] flex items-center gap-3 hover:border-emerald-700/50 hover:bg-slate-50 transition-all duration-300">
-                <span className="w-2 h-2 rounded-full bg-emerald-700 shrink-0" />
+              <div className="p-4 bg-white border border-slate-200 rounded-[2px] flex items-center gap-3 hover:border-slate-400 hover:bg-slate-50 transition-all duration-300">
+                <span className="text-slate-400">&mdash;</span>
                 <span>100% In-Suite Check-In (No Crowds, No Waiting)</span>
               </div>
             </div>
