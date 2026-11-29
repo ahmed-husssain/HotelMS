@@ -8,6 +8,7 @@ import MaintenanceList from '../components/housekeeping/MaintenanceList'
 import NewTicketModal from '../components/housekeeping/NewTicketModal'
 import SuppliesInventory from '../components/housekeeping/SuppliesInventory'
 import BranchSelectDropdown from '../components/pms/BranchSelectDropdown'
+import BrandLogo from '../components/BrandLogo'
 
 /**
  * HousekeepingPage — LuxuryStay Architectural Housekeeping Terminal
@@ -63,51 +64,87 @@ export default function HousekeepingPage() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-slate-900 font-sans-clean antialiased selection:bg-emerald-100 selection:text-emerald-950">
-      {/* 1. TOP OPERATIONAL HEADER (STRICT ZERO ICONS) */}
-      <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 lg:px-12 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      {/* 1. TOP OPERATIONAL HEADER (Admin Panel Style — Zero Forward Slashes) */}
+      {/* Desktop & Laptop View (md:flex) — Responsive with zero text collision */}
+      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-slate-200/60 px-4 sm:px-6 lg:px-12 py-3 hidden md:flex items-center justify-between gap-4">
+        {/* Left: Return to Overview & Station Identity */}
+        <div className="flex items-center gap-3 min-w-0 shrink">
           <Link
             to="/"
-            className="group inline-flex items-center text-xs font-mono tracking-wider text-slate-600 hover:text-slate-950 uppercase transition-colors"
+            className="group inline-flex items-center gap-1.5 text-xs font-mono tracking-wider text-slate-600 hover:text-slate-950 uppercase transition-colors shrink-0"
           >
-            <span>Back to Hotel Overview</span>
+            <span>&larr;</span>
+            <span className="hidden lg:inline">Hotel Overview</span>
           </Link>
-          <span className="text-slate-300">/</span>
-          <div className="flex items-center gap-2">
-            <span className="font-serif-grand text-base font-bold tracking-tight text-slate-900">STAYZA</span>
-            <span className="text-slate-300">/</span>
-            <span className="text-xs font-mono uppercase tracking-widest text-slate-600 font-semibold">Housekeeping &amp; Turns</span>
-            <span className="text-slate-300 hidden sm:inline">/</span>
-            <BranchSelectDropdown
-              value={selectedLocation}
-              onChange={setSelectedLocation}
-              unit="Keys"
-              ariaLabel="Filter Housekeeping by Property"
-            />
+          <span className="text-slate-300">|</span>
+          <div className="flex items-center gap-2 text-xs font-mono text-slate-800 font-bold uppercase tracking-wider truncate">
+            <span>Housekeeping</span>
+            <span className="hidden xl:inline text-slate-400 font-normal">&bull; Turns &amp; Maintenance</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
+        {/* Center: Brand Wordmark (Identical to Admin Panel) */}
+        <div className="shrink-0">
+          <BrandLogo variant="wordmark" theme="dark" size="sm" />
+        </div>
+
+        {/* Right: Reception Shortcut, Staff Name & Exit */}
+        <div className="flex items-center gap-3 shrink-0">
           {currentUser?.role === 'admin' && (
             <Link
               to="/reception"
-              className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors"
+              className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-mono uppercase font-bold tracking-wider rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-2xs"
             >
-              Reception
+              Reception &rarr;
             </Link>
           )}
 
-          <div className="flex items-center gap-2 text-xs font-mono">
-            <span className="text-slate-500 hidden sm:inline">Staff: {currentUser?.name || 'Housekeeping Lead'}</span>
-            <span className="text-slate-300 hidden sm:inline">/</span>
+          <div className="flex items-center gap-2 pl-3 border-l border-slate-300 text-xs font-mono shrink-0">
+            <span className="text-slate-500 hidden lg:inline">{currentUser?.name || 'Housekeeping Lead'}</span>
+            <span className="text-slate-500 lg:hidden font-bold">HK</span>
             <button
               type="button"
               onClick={logout}
-              className="text-xs text-rose-700 hover:text-rose-900 font-mono uppercase font-bold tracking-wider cursor-pointer"
+              className="text-[10px] text-red-700 hover:underline uppercase font-bold cursor-pointer"
             >
               Exit
             </button>
           </div>
+        </div>
+      </header>
+
+      {/* Mobile-Only Header (< md) — Zero collision, clean alignment, zero overflow */}
+      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-slate-200/60 px-3.5 py-2.5 flex md:hidden items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Link
+            to="/"
+            className="text-xs font-mono text-slate-600 hover:text-slate-950 p-1 shrink-0"
+            title="Hotel Overview"
+          >
+            <span>&larr;</span>
+          </Link>
+          <BrandLogo variant="wordmark" theme="dark" size="sm" />
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider uppercase bg-slate-100 text-slate-800 border border-slate-200 shrink-0">
+            <span>Housekeeping</span>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {currentUser?.role === 'admin' && (
+            <Link
+              to="/reception"
+              className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-mono uppercase font-bold tracking-wider rounded-lg transition-colors whitespace-nowrap shrink-0"
+            >
+              Reception &rarr;
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={logout}
+            className="text-[10px] font-mono text-red-700 hover:underline uppercase font-bold cursor-pointer px-1 py-1"
+          >
+            Exit
+          </button>
         </div>
       </header>
 
@@ -150,52 +187,65 @@ export default function HousekeepingPage() {
           </div>
         </div>
 
-        {/* 4 Core Housekeeping Tabs */}
-        <div className="flex overflow-x-auto border-b border-slate-200 gap-1 text-xs font-mono">
-          <button
-            type="button"
-            onClick={() => setActiveTab('CLEANING')}
-            className={`min-h-[44px] px-5 py-3 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-all shrink-0 ${
-              activeTab === 'CLEANING'
-                ? 'border-slate-900 text-slate-900 bg-white'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Rooms to Clean ({rooms.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('REQUESTS')}
-            className={`min-h-[44px] px-5 py-3 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-all shrink-0 ${
-              activeTab === 'REQUESTS'
-                ? 'border-slate-900 text-slate-900 bg-white'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Guest Requests ({pendingRequestsCount} Pending)
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('MAINTENANCE')}
-            className={`min-h-[44px] px-5 py-3 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-all shrink-0 ${
-              activeTab === 'MAINTENANCE'
-                ? 'border-slate-900 text-slate-900 bg-white'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Broken &amp; Maintenance ({maintenanceTickets.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('SUPPLIES')}
-            className={`min-h-[44px] px-5 py-3 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-all shrink-0 ${
-              activeTab === 'SUPPLIES'
-                ? 'border-slate-900 text-slate-900 bg-white'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Linen &amp; Supplies ({inventory.length || 7})
-          </button>
+        {/* 4 Core Housekeeping Tabs + Branch Selector Filter (Matches Front Desk Pattern) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 gap-3 pb-2 sm:pb-0">
+          <div className="flex overflow-x-auto scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden gap-1 text-xs font-mono">
+            <button
+              type="button"
+              onClick={() => setActiveTab('CLEANING')}
+              className={`min-h-[44px] px-5 py-3 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-all shrink-0 ${
+                activeTab === 'CLEANING'
+                  ? 'border-slate-900 text-slate-900 bg-white'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Rooms to Clean ({rooms.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('REQUESTS')}
+              className={`min-h-[44px] px-5 py-3 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-all shrink-0 ${
+                activeTab === 'REQUESTS'
+                  ? 'border-slate-900 text-slate-900 bg-white'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Guest Requests ({pendingRequestsCount} Pending)
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('MAINTENANCE')}
+              className={`min-h-[44px] px-5 py-3 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-all shrink-0 ${
+                activeTab === 'MAINTENANCE'
+                  ? 'border-slate-900 text-slate-900 bg-white'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Broken &amp; Maintenance ({maintenanceTickets.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('SUPPLIES')}
+              className={`min-h-[44px] px-5 py-3 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-all shrink-0 ${
+                activeTab === 'SUPPLIES'
+                  ? 'border-slate-900 text-slate-900 bg-white'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Linen &amp; Supplies ({inventory.length || 7})
+            </button>
+          </div>
+
+          {/* Minimalist Branch Select Filter Dropdown (Zero green dots, clean typography) */}
+          <div className="shrink-0 flex items-center self-start sm:self-center">
+            <BranchSelectDropdown
+              value={selectedLocation}
+              onChange={setSelectedLocation}
+              unit="Keys"
+              align="right"
+              ariaLabel="Filter Housekeeping by Property"
+            />
+          </div>
         </div>
 
         {/* Active Tab Views */}
