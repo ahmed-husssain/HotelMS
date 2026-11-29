@@ -161,21 +161,6 @@ export default function AnalyticsReport({ rooms = [] }) {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Informational banner when running on client telemetry fallback */}
-      {!analytics && (
-        <div className="p-3.5 bg-amber-50 border border-amber-200 text-amber-900 text-xs font-mono rounded-xl flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-amber-500" />
-            <span>
-              <strong>Local Inventory Baseline:</strong> Displaying performance metrics calculated from room inventory.
-            </span>
-          </div>
-          <span className="text-[10px] uppercase tracking-wider text-amber-700 font-semibold">
-            Standby Mode
-          </span>
-        </div>
-      )}
-
       {/* 0. EXECUTIVE MULTI-BRANCH SELECTOR (Desktop Segmented Pills & Mobile Swipe Ribbon) */}
       <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
