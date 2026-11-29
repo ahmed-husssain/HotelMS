@@ -122,7 +122,7 @@ export default function CleaningQueue({
         </div>
 
         {/* City Filter Buttons */}
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none pt-1 max-w-full">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none pt-1 pr-2 max-w-full">
           {CITIES.map((city) => {
             const isSelected = selectedLocation === city.id
             const count = city.id === 'all'
