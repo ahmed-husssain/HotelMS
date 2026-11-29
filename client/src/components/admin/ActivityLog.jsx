@@ -1,5 +1,14 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { fetchAdminAuditLogs } from '../../services/api'
+
+const CATEGORIES = [
+  { id: 'ALL', label: 'All Categories' },
+  { id: 'SECURITY', label: 'Security & Logins' },
+  { id: 'RESERVATION', label: 'Bookings & Holds' },
+  { id: 'PMS', label: 'Front Desk Operations' },
+  { id: 'HOUSEKEEPING', label: 'Housekeeping' },
+  { id: 'SETTINGS', label: 'Prices & Settings' },
+]
 
 export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
   const [logs, setLogs] = useState(() => {
@@ -11,8 +20,27 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
     }
   })
   const [filterCategory, setFilterCategory] = useState('ALL')
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false)
+  const categoryRef = useRef(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [loading, setLoading] = useState(false)
+
+  // Click-outside listener for custom category dropdown
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (categoryRef.current && !categoryRef.current.contains(e.target)) {
+        setIsCategoryOpen(false)
+      }
+    }
+    if (isCategoryOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+      document.addEventListener('touchstart', handleClickOutside)
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('touchstart', handleClickOutside)
+    }
+  }, [isCategoryOpen])
 
   const loadLogs = () => {
     setLoading(true)
@@ -129,18 +157,57 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
             className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900 w-full sm:w-60 min-h-[36px] shadow-2xs"
           />
 
-          <select
-            value={filterCategory}
-            onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 min-h-[36px] shadow-2xs cursor-pointer"
-          >
-            <option value="ALL">All Categories</option>
-            <option value="SECURITY">Security &amp; Logins</option>
-            <option value="RESERVATION">Bookings &amp; Holds</option>
-            <option value="PMS">Front Desk Operations</option>
-            <option value="HOUSEKEEPING">Housekeeping</option>
-            <option value="SETTINGS">Prices &amp; Settings</option>
-          </select>
+          {/* Custom Luxury Category Dropdown (Zero Native OS Blue Wheel) */}
+          <div ref={categoryRef} className="relative inline-block text-left">
+            <button
+              type="button"
+              onClick={() => setIsCategoryOpen(!isCategoryOpen)}
+              className="inline-flex items-center justify-between gap-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono transition-colors shadow-2xs min-h-[36px] cursor-pointer"
+            >
+              <span className="font-bold text-slate-900">
+                {CATEGORIES.find((c) => c.id === filterCategory)?.label || 'All Categories'}
+              </span>
+              <svg
+                className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 shrink-0 ${
+                  isCategoryOpen ? 'rotate-180 text-slate-900' : ''
+                }`}
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            {isCategoryOpen && (
+              <div className="absolute left-0 mt-1.5 w-56 bg-white border border-slate-200/90 rounded-xl shadow-xl py-1 z-50 overflow-hidden text-xs font-mono">
+                {CATEGORIES.map((cat) => {
+                  const isSelected = filterCategory === cat.id
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setFilterCategory(cat.id)
+                        setIsCategoryOpen(false)
+                      }}
+                      className={`w-full text-left px-3.5 py-2 flex items-center justify-between transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-slate-900 text-[#FFF0CA] font-bold'
+                          : 'text-slate-800 hover:bg-slate-100 font-medium'
+                      }`}
+                    >
+                      <span>{cat.label}</span>
+                      {isSelected && (
+                        <span className="text-[10px] text-amber-300 font-bold">✓</span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
 
           <button
             type="button"
