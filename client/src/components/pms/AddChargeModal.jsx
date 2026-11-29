@@ -77,20 +77,20 @@ export default function AddChargeModal({ isOpen, onClose, selectedRoom, onAddInc
       <div 
         data-lenis-prevent="true"
         onClick={(e) => e.stopPropagation()}
-        className={`bg-[#FAF8F5] border-t sm:border border-slate-300 rounded-t-2xl sm:rounded-[3px] shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto overscroll-contain p-5 sm:p-8 space-y-5 sm:space-y-6 transition-[opacity,transform] duration-150 ease-out cursor-default ${
+        className={`bg-[#FAF8F5] border-t sm:border border-slate-300 rounded-t-2xl sm:rounded-[4px] shadow-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 scrollbar-none transition-[opacity,transform] duration-150 ease-out cursor-default ${
           isVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
         }`}
       >
         {/* Mobile Sheet Grab Handle */}
-        <div className="sm:hidden flex justify-center -mt-1 mb-2">
+        <div className="sm:hidden flex justify-center -mt-1 mb-1">
           <div className="w-10 h-1 bg-slate-300 rounded-full" />
         </div>
-        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
           <div>
             <span className="text-[10px] font-mono tracking-widest text-emerald-900 font-extrabold uppercase">
               FRONT DESK &bull; EXTRA ROOM CHARGE
             </span>
-            <h3 className="font-serif-grand text-2xl text-slate-900 mt-0.5">
+            <h3 className="font-serif-grand text-xl sm:text-2xl text-slate-900 mt-0.5">
               Post to Bill &bull; {selectedRoom.roomNumber}
             </h3>
           </div>
@@ -104,33 +104,33 @@ export default function AddChargeModal({ isOpen, onClose, selectedRoom, onAddInc
           </button>
         </div>
 
-        <div className="text-xs font-mono text-slate-600">
-          Guest: <strong className="text-slate-900">{selectedRoom.guest}</strong> &bull; Bill #:{' '}
-          <strong>{selectedRoom.folioNumber}</strong>
+        <div className="text-xs font-mono text-slate-600 flex items-center justify-between bg-white px-3 py-2 rounded-[2px] border border-slate-200/80">
+          <span>Guest: <strong className="text-slate-900">{selectedRoom.guest}</strong></span>
+          <span className="text-slate-500">Bill #: <strong className="text-slate-900">{selectedRoom.folioNumber}</strong></span>
         </div>
 
-        {/* Quick Catalog */}
-        <div className="space-y-2">
+        {/* Quick Catalog: 2-Column Responsive Compact Grid (Zero Scroll) */}
+        <div className="space-y-1.5">
           <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block font-semibold">
             Everyday Hotel Services:
           </span>
-          <div className="space-y-1.5 max-h-48 overflow-y-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             {INCIDENTAL_CATALOG.map((item) => (
               <button
                 key={item.title}
                 type="button"
                 onClick={() => handlePostCatalog(item)}
-                className="w-full p-2.5 bg-white border border-slate-200 hover:border-slate-900 rounded-[2px] text-xs font-mono flex justify-between items-center transition-colors cursor-pointer text-left"
+                className="p-2 bg-white border border-slate-200 hover:border-slate-900 rounded-[2px] text-xs font-mono flex justify-between items-center transition-all cursor-pointer text-left hover:bg-slate-50 shadow-2xs group"
               >
-                <span className="text-slate-900">{item.title}</span>
-                <span className="font-bold text-slate-700">+ PKR {item.price.toLocaleString()}</span>
+                <span className="text-slate-900 truncate pr-1 group-hover:text-black">{item.title}</span>
+                <span className="font-bold text-slate-700 whitespace-nowrap text-[11px]">+PKR {item.price.toLocaleString()}</span>
               </button>
             ))}
           </div>
         </div>
 
         {/* Custom Item Form */}
-        <form onSubmit={handlePostCustom} className="space-y-3 pt-3 border-t border-slate-200">
+        <form onSubmit={handlePostCustom} className="space-y-2.5 pt-2.5 border-t border-slate-200">
           <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block font-semibold">
             Or Post Custom Charge:
           </span>
@@ -142,7 +142,7 @@ export default function AddChargeModal({ isOpen, onClose, selectedRoom, onAddInc
               placeholder="Item description"
               value={customItem}
               onChange={(e) => setCustomItem(e.target.value)}
-              className="col-span-2 px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-900"
+              className="col-span-2 px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-900 transition-colors"
             />
             <input
               type="number"
@@ -152,14 +152,14 @@ export default function AddChargeModal({ isOpen, onClose, selectedRoom, onAddInc
               placeholder="PKR Amount"
               value={customAmount}
               onChange={(e) => setCustomAmount(e.target.value)}
-              className="px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-900 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-900 transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
           <button
             type="submit"
-            className="w-full py-2 bg-slate-900 hover:bg-slate-950 text-white text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer"
+            className="w-full py-2.5 bg-slate-900 hover:bg-black text-[#FFF0CA] text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-all cursor-pointer shadow-xs active:scale-[0.99]"
           >
-            Add Charge to Room Bill
+            Add Charge to Room Bill &rarr;
           </button>
         </form>
       </div>

@@ -97,39 +97,74 @@ export default function CheckoutInvoiceModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
-      className={`fixed inset-0 z-50 bg-slate-950/75 flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity duration-150 ease-out cursor-pointer ${
+      className={`checkout-invoice-backdrop fixed inset-0 z-50 bg-slate-950/75 flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity duration-150 ease-out cursor-pointer ${
         isVisible ? 'opacity-100' : 'opacity-0'
       }`}
     >
       <style>{`
         @media print {
-          /* Issue 12: Clean single A4 page print without website background or screenshot look */
+          /* Clean single A4 page print without website background or scroll clipping */
           body * {
             visibility: hidden !important;
           }
+
+          /* Reset outer modal backdrop so it does not center, letterbox, or clip the document */
+          .checkout-invoice-backdrop {
+            position: static !important;
+            display: block !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            overflow: visible !important;
+            visibility: visible !important;
+          }
+
+          /* Reset inner modal card so transform and max-height do NOT clip the printable page */
+          .checkout-invoice-card {
+            position: static !important;
+            display: block !important;
+            transform: none !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+            width: 100% !important;
+            max-height: none !important;
+            overflow: visible !important;
+            visibility: visible !important;
+          }
+
+          /* Make the printable receipt and all its contents visible */
           #checkout-receipt-printable,
           #checkout-receipt-printable * {
             visibility: visible !important;
           }
+
           #checkout-receipt-printable {
-            position: fixed !important;
-            left: 0 !important;
-            top: 0 !important;
+            position: static !important;
+            display: block !important;
             width: 100% !important;
             max-width: 100% !important;
-            margin: 0 !important;
-            padding: 12mm 15mm !important;
+            margin: 0 auto !important;
+            padding: 10mm 12mm !important;
             background: #ffffff !important;
             color: #000000 !important;
             box-shadow: none !important;
             border: 1px solid #cbd5e1 !important;
-            border-radius: 0 !important;
+            border-radius: 4px !important;
             page-break-inside: avoid !important;
           }
+
           .no-print,
           button {
             display: none !important;
           }
+
           @page {
             size: A4 portrait;
             margin: 10mm;
@@ -139,7 +174,7 @@ export default function CheckoutInvoiceModal({
       <div
         data-lenis-prevent="true"
         onClick={(e) => e.stopPropagation()}
-        className={`bg-[#FAF8F5] border-t sm:border border-slate-300 rounded-t-2xl sm:rounded-[3px] shadow-xl max-w-xl w-full p-5 sm:p-8 space-y-5 sm:space-y-6 transition-[opacity,transform] duration-150 ease-out max-h-[92vh] overflow-y-auto overscroll-contain cursor-default ${
+        className={`checkout-invoice-card bg-[#FAF8F5] border-t sm:border border-slate-300 rounded-t-2xl sm:rounded-[3px] shadow-xl max-w-xl w-full p-5 sm:p-7 space-y-4 sm:space-y-5 transition-[opacity,transform] duration-150 ease-out max-h-[92vh] overflow-y-auto overscroll-contain scrollbar-none cursor-default ${
           isVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
         }`}
       >
@@ -149,13 +184,13 @@ export default function CheckoutInvoiceModal({
         </div>
 
         {/* Printable Receipt Container (Issue 12) */}
-        <div id="checkout-receipt-printable" className="space-y-5 bg-[#FAF8F5] p-2 sm:p-0">
+        <div id="checkout-receipt-printable" className="space-y-4 bg-white sm:bg-[#FAF8F5] p-3 sm:p-5 rounded-[3px] border border-slate-200/90 print:border-slate-300 print:bg-white print:p-6 print:space-y-5">
           <div className="flex items-center justify-between border-b border-slate-200 pb-3">
             <div>
-              <span className="text-[10px] font-mono tracking-widest text-emerald-900 font-extrabold uppercase">
+              <span className="text-[10px] font-mono tracking-widest text-emerald-900 font-extrabold uppercase block">
                 RESIDENCE FOLIO &amp; RECEIPT &bull; STAYZA RESORTS
               </span>
-              <h3 className="font-serif-grand text-2xl text-slate-900 mt-0.5">
+              <h3 className="font-serif-grand text-2xl text-slate-900 mt-0.5 font-bold">
                 Settlement &amp; Check-Out
               </h3>
             </div>
@@ -170,46 +205,51 @@ export default function CheckoutInvoiceModal({
           </div>
 
           {/* Invoice Header Details */}
-          <div className="grid grid-cols-2 gap-4 text-xs font-mono p-4 bg-white border border-slate-200/80 rounded-[2px]">
+          <div className="grid grid-cols-2 gap-4 text-xs font-mono p-4 bg-white border border-slate-200/80 rounded-[2px] print:border-slate-300">
             <div>
               <span className="text-slate-400 uppercase text-[9px] block">Guest Details:</span>
-              <strong className="text-slate-900">{selectedRoom.guest || 'In-House Guest'}</strong>
-              <div className="text-[11px] text-slate-500">{selectedRoom.phone || 'Phone verified'}</div>
+              <strong className="text-slate-900 text-sm block">{selectedRoom.guest || 'In-House Guest'}</strong>
+              <div className="text-[11px] text-slate-500 mt-0.5">{selectedRoom.phone || 'Phone verified'}</div>
             </div>
             <div className="text-right">
               <span className="text-slate-400 uppercase text-[9px] block">Invoice / Bill:</span>
-              <strong className="text-slate-900">{selectedRoom.folioNumber || `INV-${selectedRoom.roomNumber?.replace(/\D/g, '')}-9041`}</strong>
-              <div className="text-[11px] text-slate-500">Suite {selectedRoom.roomNumber} &bull; All-Inclusive</div>
+              <strong className="text-slate-900 text-sm block">{selectedRoom.folioNumber || `INV-${selectedRoom.roomNumber?.replace(/\D/g, '')}-9041`}</strong>
+              <div className="text-[11px] text-slate-500 mt-0.5">Suite {selectedRoom.roomNumber} &bull; All-Inclusive</div>
             </div>
           </div>
 
           {/* Itemized Line Items */}
           <div className="space-y-2 text-xs font-mono">
-            <div className="flex justify-between py-1 border-b border-slate-100">
+            <div className="flex justify-between py-1.5 border-b border-slate-100 print:border-slate-200">
               <span>Accommodation ({selectedRoom.nights || 1} Nights &times; PKR {selectedRoom.nightlyRate?.toLocaleString()})</span>
               <span className="font-bold text-slate-900">PKR {roomSubtotal.toLocaleString()}</span>
             </div>
 
             {(selectedRoom.incidentals || []).map((inc) => (
-              <div key={inc.id} className="flex justify-between py-1 border-b border-slate-100 text-slate-700">
+              <div key={inc.id || inc.item} className="flex justify-between py-1.5 border-b border-slate-100 print:border-slate-200 text-slate-700">
                 <span>{inc.item || inc.title}</span>
-                <span>+ PKR {(inc.amount || inc.price || 0).toLocaleString()}</span>
+                <span className="font-semibold">+ PKR {(inc.amount || inc.price || 0).toLocaleString()}</span>
               </div>
             ))}
 
-            <div className="flex justify-between py-2 text-sm font-bold text-slate-900 border-t border-slate-200">
+            <div className="flex justify-between py-2 text-sm font-bold text-slate-900 border-t border-slate-200 mt-2">
               <span>Total Stay Amount:</span>
               <span>PKR {grandTotal.toLocaleString()}</span>
             </div>
 
-            <div className="flex justify-between py-1 text-emerald-900 font-bold">
-              <span>Less: 30% Safepay Online Deposit:</span>
+            <div className="flex justify-between py-1.5 text-emerald-900 font-bold">
+              <span>Less: 30% Advance Deposit (Safepay):</span>
               <span>- PKR {paidAdvance.toLocaleString()}</span>
             </div>
 
-            <div className="flex justify-between py-2 text-base font-extrabold text-amber-950 bg-amber-50 px-3 rounded-[2px] border border-amber-200">
+            <div className="flex justify-between py-2.5 text-base font-extrabold text-amber-950 bg-amber-50 px-3.5 rounded-[2px] border border-amber-200 print:bg-slate-100 print:border-slate-300 print:text-black">
               <span>Balance Due at Front Desk:</span>
               <span>PKR {balanceDue.toLocaleString()}</span>
+            </div>
+
+            {/* Official Tax Invoice Footer on Print */}
+            <div className="hidden print:block pt-4 border-t border-slate-200 text-[10px] text-slate-500 text-center">
+              Official Tax Invoice &amp; Settlement Voucher &bull; Stayza Hospitality &bull; Sindh Hospitality Tax (13% Included) &bull; NTN: 894102-4
             </div>
           </div>
         </div>
