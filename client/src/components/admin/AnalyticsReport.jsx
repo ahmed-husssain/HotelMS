@@ -247,27 +247,37 @@ export default function AnalyticsReport({ rooms = [] }) {
         </div>
       </div>
 
-      {/* 1. EXECUTIVE OPERATIONAL STATUS BANNER */}
-      <div className="p-5 sm:p-6 bg-[#0E1201] text-[#FFF0CA] border border-slate-800 rounded-2xl shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            <span className="text-[10px] font-mono tracking-widest uppercase text-emerald-400 font-bold">
-              {activeBranchMeta.name} &bull; {activeBranchMeta.suitesCount} Suites
-            </span>
+      {/* 1. EXECUTIVE OPERATIONAL STATUS BANNER (Variation 3: Architectural Minimalist) */}
+      <div className="bg-white border border-slate-200/90 border-l-4 border-l-slate-900 rounded-2xl p-6 sm:p-7 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6 transition-all">
+        <div className="space-y-1.5 max-w-xl">
+          <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 font-semibold">
+            {selectedBranch === 'all' ? 'Pakistan Portfolio • 4 Locations' : `${activeBranchMeta.city || 'Regional Hub'} • ${activeBranchMeta.suitesCount} Suites`}
           </div>
-          <h3 className="font-serif-grand text-xl sm:text-2xl text-white font-bold">
-            {selectedBranch === 'all' ? 'All 4 Branches Overview (Pakistan Portfolio)' : `${activeBranchMeta.name} Overview`}
+          <h3 className="font-display text-xl sm:text-2xl text-slate-950 font-bold tracking-tight">
+            {selectedBranch === 'all' ? 'All Branches Overview' : `${activeBranchMeta.name} Overview`}
           </h3>
-          <p className="text-xs text-slate-300 font-mono">
-            {activeBranchMeta.desc}
+          <p className="text-xs sm:text-sm text-slate-500 font-sans leading-relaxed">
+            {selectedBranch === 'all'
+              ? 'Real-time summary of guests, bookings, and revenue across all 18 suites in Pakistan.'
+              : activeBranchMeta.desc}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-slate-900 border border-slate-700 px-3.5 py-2 rounded-xl shrink-0 font-mono text-[10px] sm:text-[11px] text-slate-300">
-          <span>Total Rooms: <strong className="text-white">{activeBranchMeta.suitesCount} Suites</strong></span>
-          <span className="text-slate-600">|</span>
-          <span>Advance Split: <strong className="text-white">30% / 70%</strong></span>
+        {/* Right: Clean Minimal Numbers with Vertical Hairline Divider */}
+        <div className="flex items-center gap-6 sm:gap-8 pt-4 md:pt-0 border-t md:border-t-0 md:border-l border-slate-100 md:pl-8 shrink-0">
+          <div>
+            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold">Total Rooms</div>
+            <div className="font-mono text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">
+              {activeBranchMeta.suitesCount} <span className="text-xs font-normal text-slate-400 uppercase tracking-widest">Suites</span>
+            </div>
+          </div>
+          <div className="w-px h-8 bg-slate-200 hidden sm:block" />
+          <div>
+            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold">Deposit Rule</div>
+            <div className="font-mono text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">
+              30% / 70%
+            </div>
+          </div>
         </div>
       </div>
 
