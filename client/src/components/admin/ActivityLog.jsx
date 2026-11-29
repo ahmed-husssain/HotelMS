@@ -161,17 +161,68 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
         </div>
       </div>
 
-      {/* 2. Audit Table with zero scrollbars */}
-      <div className="overflow-x-auto scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <table className="w-full min-w-[780px] text-left text-xs font-mono">
+      {/* 2. Mobile Audit Feed Cards (< md) — Zero horizontal scroll, natural text flow */}
+      <div className="md:hidden divide-y divide-slate-100">
+        {filteredLogs.map((log) => {
+          const formattedTime = formatTimestamp(log.timestamp, log.createdAt)
+          const cleanedDetail = cleanDetails(log.details)
+
+          return (
+            <div key={log.id} className="p-4 space-y-2 hover:bg-slate-50/60 transition-colors">
+              {/* Top Row: Action badge, Log ID & Timestamp */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`px-2 py-0.5 border text-[9px] font-bold uppercase rounded shrink-0 ${getActionBadge(
+                      log.action
+                    )}`}
+                  >
+                    {log.action}
+                  </span>
+                  <span className="font-mono text-[10px] font-bold text-slate-400 shrink-0">
+                    {log.id}
+                  </span>
+                </div>
+                <span className="font-mono text-[10px] text-slate-500 whitespace-nowrap shrink-0">
+                  {formattedTime}
+                </span>
+              </div>
+
+              {/* Middle Row: Operational Details in natural screen width */}
+              <p className="text-xs text-slate-800 font-sans leading-relaxed">
+                {cleanedDetail}
+              </p>
+
+              {/* Bottom Row: Performed By & Category */}
+              <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 pt-0.5">
+                <span className="font-semibold text-slate-700 truncate max-w-[65%]">
+                  By: {log.actor}
+                </span>
+                <span className="px-1.5 py-0.5 bg-slate-100 rounded text-slate-600 uppercase font-semibold shrink-0">
+                  {log.category}
+                </span>
+              </div>
+            </div>
+          )
+        })}
+        {filteredLogs.length === 0 && (
+          <div className="py-12 text-center text-slate-400 font-mono text-xs">
+            No activity log entries found matching criteria.
+          </div>
+        )}
+      </div>
+
+      {/* 3. Desktop Operational Table (>= md) with proper min-widths */}
+      <div className="hidden md:block overflow-x-auto scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <table className="w-full min-w-[920px] text-left text-xs font-mono">
           <thead className="bg-slate-50 border-b border-slate-200/80 text-[10px] text-slate-500 uppercase tracking-wider">
             <tr>
               <th className="py-3 px-5 whitespace-nowrap">Log ID</th>
               <th className="py-3 px-4 whitespace-nowrap">Date &amp; Time (PKT)</th>
               <th className="py-3 px-4 whitespace-nowrap">Performed By</th>
               <th className="py-3 px-4 whitespace-nowrap">Action Event</th>
-              <th className="py-3 px-4">Category</th>
-              <th className="py-3 px-5">Operational Details</th>
+              <th className="py-3 px-4 whitespace-nowrap">Category</th>
+              <th className="py-3 px-5 min-w-[280px]">Operational Details</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -181,22 +232,22 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
 
               return (
                 <tr key={log.id} className="hover:bg-slate-50/80 transition-colors">
-                  <td className="py-3.5 px-5 font-bold text-slate-400">{log.id}</td>
+                  <td className="py-3.5 px-5 font-bold text-slate-400 whitespace-nowrap">{log.id}</td>
                   <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap font-medium">
                     {formattedTime}
                   </td>
-                  <td className="py-3.5 px-4 font-bold text-slate-900">{log.actor}</td>
-                  <td className="py-3.5 px-4">
+                  <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">{log.actor}</td>
+                  <td className="py-3.5 px-4 whitespace-nowrap">
                     <span
-                      className={`px-2 py-0.5 border text-[10px] font-bold rounded ${getActionBadge(
+                      className={`px-2 py-0.5 border text-[10px] font-bold rounded inline-block ${getActionBadge(
                         log.action
                       )}`}
                     >
                       {log.action}
                     </span>
                   </td>
-                  <td className="py-3.5 px-4 text-slate-600 font-semibold">{log.category}</td>
-                  <td className="py-3.5 px-5 text-slate-800 max-w-lg leading-relaxed">
+                  <td className="py-3.5 px-4 text-slate-600 font-semibold whitespace-nowrap">{log.category}</td>
+                  <td className="py-3.5 px-5 text-slate-800 min-w-[280px] max-w-lg leading-relaxed">
                     {cleanedDetail}
                   </td>
                 </tr>
