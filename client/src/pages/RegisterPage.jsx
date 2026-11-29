@@ -201,7 +201,7 @@ export default function RegisterPage() {
               STAYZA
             </span>
             <span className="text-[10px] font-mono uppercase tracking-widest text-[#A8A29E] block mt-1">
-              Sindh Coast &bull; Pakistan
+              Sindh &bull; Pakistan
             </span>
           </div>
 

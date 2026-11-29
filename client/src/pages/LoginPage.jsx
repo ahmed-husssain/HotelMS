@@ -181,7 +181,7 @@ export default function LoginPage() {
               STAYZA
             </span>
             <span className="text-[10px] font-mono uppercase tracking-widest text-[#A8A29E] block mt-1">
-              Sindh Coast &bull; Pakistan
+              Sindh &bull; Pakistan
             </span>
           </div>
 
@@ -195,7 +195,7 @@ export default function LoginPage() {
           
           <div>
             <span className="md:hidden block text-[10px] font-mono uppercase tracking-widest text-slate-400 font-semibold mb-1">
-              Residence Terminal &bull; Sindh Coast
+              Residence Terminal &bull; Sindh
             </span>
             <h1 className="font-serif-grand text-2xl sm:text-3xl md:text-4xl text-slate-900 font-bold tracking-tight">
               Sign In to Your Stay

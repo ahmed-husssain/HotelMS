@@ -358,7 +358,7 @@ export default function EstatePage() {
           {/* Casa Momo Scroll-Scrubbed Text Manifesto */}
           <div className="max-w-4xl mx-auto text-center space-y-6">
             <span className="text-[10px] font-mono uppercase tracking-[0.3em] text-emerald-900 font-bold block">
-              01 &bull; THE GROUNDS &bull; SINDH COAST
+              01 &bull; THE GROUNDS &bull; SINDH
             </span>
             <CasaMomoWordReveal
               text="Located on an untouched stretch of the Sindh coastline, Stayza spans forty-two secluded acres between raw bedrock and sky. Designed for quiet privacy, open space, and the unbroken rhythm of the sea."

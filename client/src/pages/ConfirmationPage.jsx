@@ -163,7 +163,7 @@ export default function ConfirmationPage() {
       </div>
 
       <footer className="text-center text-[11px] font-mono text-slate-500 tracking-[0.15em] uppercase shrink-0 py-1">
-        Stayza Hotel &bull; Luxury Residences &bull; Sindh Coast, Pakistan
+        Stayza Hotel &bull; Luxury Residences &bull; Sindh, Pakistan
       </footer>
     </div>
   )
