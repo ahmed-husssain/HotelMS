@@ -117,17 +117,19 @@ export default function HeroSection({ onQuickReserve, onExplore }) {
         </video>
         {/* Subtle Static Optical Density Tint (Zero GPU Shading Cost vs CSS Filters) */}
         <div className="absolute inset-0 bg-black/[0.04]" />
-        {/* Soft Alabaster Editorial Mist: Balances dusk photography with obsidian typography */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#FAF8F5]/85 via-[#FAF8F5]/60 to-[#FAF8F5]" />
+        {/* Mobile: Subtle Cinematic Luxury Vignette (Zero White Fog — Keeps Coastal Scenery & Stone Path Vibrant) */}
+        <div className="absolute inset-0 sm:hidden bg-gradient-to-b from-black/20 via-black/25 to-black/65 pointer-events-none" />
+        {/* Desktop: Soft Alabaster Editorial Mist (100% Unchanged on Desktop Screens) */}
+        <div className="absolute inset-0 hidden sm:block bg-gradient-to-b from-[#FAF8F5]/85 via-[#FAF8F5]/60 to-[#FAF8F5]" />
       </div>
 
       {/* Hero Editorial Header */}
       <div ref={titleRef} className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-20 w-full text-center my-auto sm:my-0">
-        <h1 className="font-serif-grand text-4xl sm:text-6xl md:text-7xl font-bold tracking-[0.02em] text-slate-900 leading-[1.08] max-w-4xl mx-auto">
+        <h1 className="font-serif-grand text-4xl sm:text-6xl md:text-7xl font-bold tracking-[0.02em] text-white sm:text-slate-900 drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:drop-shadow-none leading-[1.08] max-w-4xl mx-auto">
           Where Architecture Meets Silence.
         </h1>
 
-        <p className="mt-3 sm:mt-4 text-[11px] sm:text-sm tracking-[0.14em] sm:tracking-[0.25em] text-slate-800 uppercase font-medium max-w-xs sm:max-w-none mx-auto leading-relaxed">
+        <p className="mt-3 sm:mt-4 text-[11px] sm:text-sm tracking-[0.14em] sm:tracking-[0.25em] text-[#FFF0CA] sm:text-slate-800 drop-shadow-md sm:drop-shadow-none uppercase font-medium max-w-xs sm:max-w-none mx-auto leading-relaxed">
           Luxury Suites & Villas &bull; Ocean Views &bull; Complete Privacy
         </p>
       </div>
@@ -144,7 +146,7 @@ export default function HeroSection({ onQuickReserve, onExplore }) {
               if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }
           }}
-          className="group inline-flex items-center gap-2 p-1.5 pl-4 pr-1.5 bg-[#FAF8F5]/90 hover:bg-[#FAF8F5] backdrop-blur-md rounded-full border border-[#E5DFD5] hover:border-slate-900 shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer min-h-[44px] active:scale-[0.98]"
+          className="group inline-flex items-center gap-2 p-1.5 pl-4 pr-1.5 bg-white/95 sm:bg-[#FAF8F5]/90 hover:bg-[#FAF8F5] backdrop-blur-md rounded-full border border-white/40 sm:border-[#E5DFD5] hover:border-slate-900 shadow-2xl transition-all duration-300 cursor-pointer min-h-[44px] active:scale-[0.98]"
           aria-label="Explore luxury ocean suites at Stayza"
         >
           <div className="flex items-center gap-2 font-mono text-xs text-slate-900">
@@ -168,7 +170,7 @@ export default function HeroSection({ onQuickReserve, onExplore }) {
           </div>
         </button>
 
-        <span className="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2.5 block select-none">
+        <span className="text-[9px] font-mono text-white/80 sm:text-slate-500 drop-shadow-xs sm:drop-shadow-none uppercase tracking-widest mt-2.5 block select-none">
           Private Ocean Suites &bull; Luxury Villas
         </span>
       </div>
