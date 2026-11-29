@@ -26,21 +26,19 @@ export default function CheckInModal({
     }
   }, [selectedArrival])
 
-  // Fluid Hardware-Accelerated Mount/Unmount lifecycle
+  // Fast, lightweight Mount/Unmount lifecycle
   useEffect(() => {
     if (isOpen) {
       setIsRendered(true)
       const raf = requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setIsVisible(true)
-        })
+        setIsVisible(true)
       })
       return () => cancelAnimationFrame(raf)
     } else {
       setIsVisible(false)
       const timer = setTimeout(() => {
         setIsRendered(false)
-      }, 200)
+      }, 150)
       return () => clearTimeout(timer)
     }
   }, [isOpen])
@@ -99,15 +97,15 @@ export default function CheckInModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
-      className={`fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity duration-300 ease-out cursor-pointer ${
+      className={`fixed inset-0 z-50 bg-slate-950/75 flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity duration-150 ease-out cursor-pointer ${
         isVisible ? 'opacity-100' : 'opacity-0'
       }`}
     >
       <div
         data-lenis-prevent="true"
         onClick={(e) => e.stopPropagation()}
-        className={`bg-[#FAF8F5] border-t sm:border border-slate-300 rounded-t-2xl sm:rounded-[3px] shadow-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto overscroll-contain p-5 sm:p-8 space-y-5 sm:space-y-6 will-change-transform transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-default ${
-          isVisible ? 'translate-y-0 opacity-100 sm:scale-100' : 'translate-y-8 opacity-0 sm:translate-y-0 sm:scale-95'
+        className={`bg-[#FAF8F5] border-t sm:border border-slate-300 rounded-t-2xl sm:rounded-[3px] shadow-xl max-w-lg w-full max-h-[92vh] overflow-y-auto overscroll-contain p-5 sm:p-8 space-y-5 sm:space-y-6 transition-[opacity,transform] duration-150 ease-out cursor-default ${
+          isVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
         }`}
       >
         {/* Mobile Sheet Grab Handle */}
