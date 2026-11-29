@@ -103,8 +103,7 @@ export default function SafepayCheckoutModal({
 
         {/* Header */}
         <div className="bg-[#0F172A] text-white px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+          <div>
             <span className="text-xs font-semibold tracking-wider uppercase text-white">
               Secure Deposit Guarantee
             </span>
