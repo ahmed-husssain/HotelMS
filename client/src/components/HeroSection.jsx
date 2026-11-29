@@ -104,9 +104,14 @@ export default function HeroSection({ onQuickReserve, onExplore }) {
           muted
           playsInline
           preload="metadata"
-          poster="/assets/hero-drone-poster.webp"
+          poster={typeof window !== 'undefined' && window.innerWidth < 768 ? '/assets/hero-mobile-poster.webp' : '/assets/hero-drone-poster.webp'}
           className="w-full h-full object-cover object-center scale-105 origin-center"
         >
+          {/* Mobile 9:16 Vertical Video (<768px screens) */}
+          <source src="/assets/hero-mobile.webm" type="video/webm" media="(max-width: 767px)" />
+          <source src="/assets/hero-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
+
+          {/* Desktop 16:9 Horizontal Video (>=768px screens - 100% Unchanged) */}
           <source src="/assets/hero-drone-ultra.webm" type="video/webm" />
           <source src="/assets/hero-drone-optimized.mp4" type="video/mp4" />
         </video>
