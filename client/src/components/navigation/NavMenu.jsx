@@ -28,6 +28,16 @@ export default function NavMenu({
       ? '/housekeeping'
       : '/my-stay'
 
+  const roleLabel =
+    currentUser?.roleLabel ||
+    (currentUser?.role === 'admin'
+      ? 'Executive Administration'
+      : currentUser?.role === 'receptionist'
+      ? 'Front Desk Operations'
+      : currentUser?.role === 'housekeeping'
+      ? 'Housekeeping Dispatch'
+      : `${currentUser?.role || 'Staff'} Staff`)
+
   let availableSuitesCount = null
   try {
     const hotelData = useHotelData()
@@ -156,7 +166,52 @@ export default function NavMenu({
             {/* If Logged in as Staff: Exclusive Operational Workspace Module with Kinetic Wave Animation */}
             {currentUser && currentUser.role !== 'guest' ? (
               <div className="pt-2.5">
-                <div className="bg-white/85 border border-slate-300/90 rounded-[2px] p-2.5 px-3.5 flex items-center justify-between shadow-2xs">
+                {/* Mobile View (< sm): Redesigned 2-Tier Architectural Card */}
+                <div className="sm:hidden bg-white/95 border border-slate-300/90 rounded-[2px] p-3 space-y-2.5 shadow-2xs">
+                  {/* Top Row: Staff Identity, Status Dot & Sign Out */}
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-200/60 pb-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="relative flex h-2 w-2 shrink-0">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
+                      </span>
+                      <div className="flex flex-col min-w-0">
+                        <span className="font-mono text-[10px] text-slate-500 uppercase tracking-widest leading-none">
+                          {roleLabel}
+                        </span>
+                        <span className="font-mono text-xs text-slate-900 font-bold mt-1 truncate">
+                          {currentUser.name}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logout()
+                        onClose()
+                      }}
+                      className="text-slate-400 hover:text-red-700 text-xs font-mono underline transition-colors cursor-pointer py-1 px-1.5 shrink-0"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+
+                  {/* Bottom Row: Full-Width Kinetic Workspace CTA */}
+                  <AnimatedButton
+                    text="Open Workspace"
+                    size="sm"
+                    variant="primary"
+                    onClick={() => {
+                      onClose()
+                      navigate(workspacePath)
+                    }}
+                    className="w-full h-11 text-xs tracking-[0.2em] bg-slate-900 hover:bg-emerald-950 text-[#FAF8F5] justify-center"
+                  />
+                </div>
+
+                {/* Tablet / Desktop View (>= sm): Compact Single-Row Layout */}
+                <div className="hidden sm:flex bg-white/85 border border-slate-300/90 rounded-[2px] p-2.5 px-3.5 items-center justify-between shadow-2xs">
                   {/* Left: Staff Status Indicator */}
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="relative flex h-2 w-2 shrink-0">
@@ -165,7 +220,7 @@ export default function NavMenu({
                     </span>
                     <div className="flex flex-col min-w-0">
                       <span className="font-mono text-[10px] text-slate-500 uppercase tracking-widest leading-none truncate">
-                        {currentUser.roleLabel || `${currentUser.role} Staff`}
+                        {roleLabel}
                       </span>
                       <span className="font-mono text-xs text-slate-900 font-bold mt-0.5 truncate">
                         {currentUser.name}
@@ -200,10 +255,10 @@ export default function NavMenu({
               </div>
             ) : (
               /* Account Session Strip inside Menu for Guests & Visitors */
-              <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs font-mono">
+              <div className="pt-2 border-t border-slate-200/80 text-xs font-mono">
                 {currentUser ? (
-                  <div className="flex items-center justify-between w-full">
-                    <span className="text-slate-600">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full gap-2">
+                    <span className="text-slate-600 truncate">
                       Signed in as <strong>{currentUser.name}</strong> ({currentUser.role})
                     </span>
                     <button
@@ -212,13 +267,13 @@ export default function NavMenu({
                         logout()
                         onClose()
                       }}
-                      className="text-red-700 hover:text-red-900 font-bold underline cursor-pointer ml-2"
+                      className="text-red-700 hover:text-red-900 font-bold underline cursor-pointer self-start sm:self-auto"
                     >
                       Sign Out
                     </button>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between w-full">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full gap-2">
                     <span className="text-slate-500">Guest Account:</span>
                     <div className="flex items-center gap-3">
                       <Link
