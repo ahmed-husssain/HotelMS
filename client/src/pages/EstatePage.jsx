@@ -373,22 +373,33 @@ export default function EstatePage() {
                 A Kilometer of Private, Undisturbed Beach.
               </h2>
               
-              <div className="grid grid-cols-2 gap-4 pt-2 font-mono text-xs">
-                <div className="p-4 bg-white border border-slate-200 rounded-[2px] space-y-1">
-                  <span className="text-[10px] text-slate-400 block uppercase">Beachfront</span>
-                  <strong className="text-slate-900 text-sm">1.2 km Secluded Sand</strong>
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 font-mono">
+                <div className="p-4 bg-white border border-slate-200 rounded-lg space-y-1 shadow-2xs">
+                  <span className="text-2xl sm:text-3xl font-bold text-slate-900 block">1.2 km</span>
+                  <span className="text-[10px] uppercase text-slate-500 font-semibold tracking-wider block">Secluded Sand</span>
                 </div>
-                <div className="p-4 bg-white border border-slate-200 rounded-[2px] space-y-1">
-                  <span className="text-[10px] text-slate-400 block uppercase">Total Property</span>
-                  <strong className="text-slate-900 text-sm">42 Private Acres</strong>
+                <div className="p-4 bg-white border border-slate-200 rounded-lg space-y-1 shadow-2xs">
+                  <span className="text-2xl sm:text-3xl font-bold text-slate-900 block">42</span>
+                  <span className="text-[10px] uppercase text-slate-500 font-semibold tracking-wider block">Private Acres</span>
                 </div>
-                <div className="p-4 bg-white border border-slate-200 rounded-[2px] space-y-1">
-                  <span className="text-[10px] text-slate-400 block uppercase">Ocean View</span>
-                  <strong className="text-slate-900 text-sm">100% West-Facing</strong>
+                <div className="p-4 bg-white border border-slate-200 rounded-lg space-y-1 shadow-2xs">
+                  <span className="text-2xl sm:text-3xl font-bold text-slate-900 block">100%</span>
+                  <span className="text-[10px] uppercase text-slate-500 font-semibold tracking-wider block">West Sunset Facing</span>
                 </div>
-                <div className="p-4 bg-white border border-slate-200 rounded-[2px] space-y-1">
-                  <span className="text-[10px] text-slate-400 block uppercase">Evening Sunset</span>
-                  <strong className="text-slate-900 text-sm">Every Afternoon</strong>
+                <div className="p-4 bg-white border border-slate-200 rounded-lg space-y-1 shadow-2xs">
+                  <span className="text-2xl sm:text-3xl font-bold text-slate-900 block">Zero</span>
+                  <span className="text-[10px] uppercase text-slate-500 font-semibold tracking-wider block">Commercial Crowds</span>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-slate-200 text-xs font-mono text-slate-600 space-y-1.5">
+                <div className="flex justify-between py-1 border-b border-slate-100">
+                  <span className="text-slate-400">Shoreline Access</span>
+                  <span className="font-bold text-slate-900">Private Clifftop Boardwalk</span>
+                </div>
+                <div className="flex justify-between py-1 border-b border-slate-100">
+                  <span className="text-slate-400">Tidal Coastline</span>
+                  <span className="font-bold text-slate-900">Direct Arabian Sea Surf</span>
                 </div>
               </div>
             </div>
@@ -434,58 +445,73 @@ export default function EstatePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10">
             {/* Suite 301 */}
-            <div className="space-y-4 group">
+            <Link to="/reserve?room=SC-301" className="space-y-4 group block">
               <CasaMomoParallaxImage
                 src="https://res.cloudinary.com/v1rl3ras/image/upload/v1795019369/hotel-suites/suite-301/suite-301-bedroom.webp"
                 alt="The Horizon Penthouse Master Suite"
-                containerClassName="h-80 sm:h-96 w-full rounded-[2px] shadow-md border border-slate-100"
+                containerClassName="h-80 sm:h-96 w-full rounded-lg shadow-md border border-slate-100 group-hover:border-slate-400 transition-colors"
                 intensity={14}
               />
-              <div className="space-y-1.5 pt-1">
-                <span className="text-[10px] font-mono text-emerald-900 uppercase font-bold tracking-widest block">
-                  SUITE 301 &bull; PENTHOUSE
-                </span>
-                <h3 className="font-serif-grand text-2xl text-slate-900 font-light">
+              <div className="space-y-2 pt-1">
+                <div className="flex justify-between items-center text-[10px] font-mono uppercase tracking-wider">
+                  <span className="font-bold text-emerald-900">SUITE 301 &bull; PENTHOUSE</span>
+                  <span className="font-bold text-slate-900">PKR 110k / NT</span>
+                </div>
+                <h3 className="font-serif-grand text-2xl text-slate-900 font-light group-hover:text-amber-800 transition-colors">
                   The Horizon Penthouse
                 </h3>
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-mono text-slate-500">
+                  <span>4 Guests &bull; Infinity Plunge Pool</span>
+                  <span className="text-slate-900 group-hover:translate-x-1 transition-transform font-bold">&rarr;</span>
+                </div>
               </div>
-            </div>
+            </Link>
 
             {/* Suite 204 */}
-            <div className="space-y-4 group">
+            <Link to="/reserve?room=SC-204" className="space-y-4 group block">
               <CasaMomoParallaxImage
-                src="https://res.cloudinary.com/v1rl3ras/image/upload/v1795019371/hotel-suites/suite-301/suite-301-living.webp"
-                alt="The Coastal Villa Living Salon"
-                containerClassName="h-80 sm:h-96 w-full rounded-[2px] shadow-md border border-slate-100"
+                src="https://res.cloudinary.com/v1rl3ras/image/upload/v1795019379/hotel-suites/suite-204/suite-204-bedroom.webp"
+                alt="The Courtyard Villa Master Suite"
+                containerClassName="h-80 sm:h-96 w-full rounded-lg shadow-md border border-slate-100 group-hover:border-slate-400 transition-colors"
                 intensity={14}
               />
-              <div className="space-y-1.5 pt-1">
-                <span className="text-[10px] font-mono text-emerald-900 uppercase font-bold tracking-widest block">
-                  SUITE 204 &bull; VILLA
-                </span>
-                <h3 className="font-serif-grand text-2xl text-slate-900 font-light">
-                  The Coastal Villa
+              <div className="space-y-2 pt-1">
+                <div className="flex justify-between items-center text-[10px] font-mono uppercase tracking-wider">
+                  <span className="font-bold text-emerald-900">SUITE 204 &bull; VILLA</span>
+                  <span className="font-bold text-slate-900">PKR 75k / NT</span>
+                </div>
+                <h3 className="font-serif-grand text-2xl text-slate-900 font-light group-hover:text-amber-800 transition-colors">
+                  The Courtyard Villa
                 </h3>
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-mono text-slate-500">
+                  <span>2 Guests &bull; Private Basalt Garden</span>
+                  <span className="text-slate-900 group-hover:translate-x-1 transition-transform font-bold">&rarr;</span>
+                </div>
               </div>
-            </div>
+            </Link>
 
-            {/* Suite 401 */}
-            <div className="space-y-4 group">
+            {/* Suite 102 */}
+            <Link to="/reserve?room=SC-102" className="space-y-4 group block">
               <CasaMomoParallaxImage
-                src="https://res.cloudinary.com/v1rl3ras/image/upload/v1795019373/hotel-suites/suite-301/suite-301-bath.webp"
-                alt="The Overwater Pavilion Deep Bath"
-                containerClassName="h-80 sm:h-96 w-full rounded-[2px] shadow-md border border-slate-100"
+                src="https://res.cloudinary.com/v1rl3ras/image/upload/v1794997220/hotel-suites/room-03/room-03-1.webp"
+                alt="The Ocean Pavilion Overwater Sundeck"
+                containerClassName="h-80 sm:h-96 w-full rounded-lg shadow-md border border-slate-100 group-hover:border-slate-400 transition-colors"
                 intensity={14}
               />
-              <div className="space-y-1.5 pt-1">
-                <span className="text-[10px] font-mono text-emerald-900 uppercase font-bold tracking-widest block">
-                  SUITE 401 &bull; PAVILION
-                </span>
-                <h3 className="font-serif-grand text-2xl text-slate-900 font-light">
-                  The Overwater Pavilion
+              <div className="space-y-2 pt-1">
+                <div className="flex justify-between items-center text-[10px] font-mono uppercase tracking-wider">
+                  <span className="font-bold text-emerald-900">SUITE 102 &bull; PAVILION</span>
+                  <span className="font-bold text-slate-900">PKR 95k / NT</span>
+                </div>
+                <h3 className="font-serif-grand text-2xl text-slate-900 font-light group-hover:text-amber-800 transition-colors">
+                  The Ocean Pavilion
                 </h3>
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-mono text-slate-500">
+                  <span>3 Guests &bull; Overwater Sundeck</span>
+                  <span className="text-slate-900 group-hover:translate-x-1 transition-transform font-bold">&rarr;</span>
+                </div>
               </div>
-            </div>
+            </Link>
           </div>
 
         </div>

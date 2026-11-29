@@ -104,90 +104,91 @@ export default function LandingPage() {
       <section id="experience" className="bg-[#FAF8F5] sm:bg-white border-y border-[#E5DFD5] sm:border-slate-200/80 py-12 sm:py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           
-          {/* Mobile View (md:hidden) — Architectural Numbered Cards */}
-          <div className="md:hidden space-y-6">
+          {/* Responsive Architectural Experience Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-8">
             
             {/* Card 01 */}
-            <div className="pb-4 border-b border-[#E5DFD5]">
-              <div className="flex items-center justify-between text-slate-400 font-mono text-[9px] uppercase tracking-[0.2em] mb-1">
-                <span className="font-semibold text-slate-600">01 &bull; Wellness</span>
-                <span>Clifftop Tides</span>
+            <div className="p-6 sm:p-7 bg-white border border-[#E5DFD5] sm:border-slate-200/90 rounded-lg relative overflow-hidden group hover:border-slate-400 transition-all shadow-2xs">
+              <div className="flex justify-between items-start mb-3">
+                <span className="text-[10px] font-mono tracking-[0.25em] font-bold text-slate-500 uppercase">
+                  01 &bull; Wellness
+                </span>
+                <span className="font-serif-grand text-3xl text-slate-200 group-hover:text-amber-800/30 transition-colors select-none font-light">
+                  01
+                </span>
               </div>
-              <h3 className="font-serif-grand text-xl text-slate-900 font-normal">
+              <h3 className="font-serif-grand text-2xl text-slate-900 font-normal mb-3">
                 Cedar Spa &amp; Hot Springs
               </h3>
+              <div className="pt-3 border-t border-slate-100 text-xs font-mono text-slate-500 space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-amber-800 font-bold">&bull;</span>
+                  <span>38&deg;C Geothermal Saline Baths</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-amber-800 font-bold">&bull;</span>
+                  <span>Clifftop Ocean Saunas</span>
+                </div>
+              </div>
             </div>
 
             {/* Card 02 */}
-            <div className="pb-4 border-b border-[#E5DFD5]">
-              <div className="flex items-center justify-between text-slate-400 font-mono text-[9px] uppercase tracking-[0.2em] mb-1">
-                <span className="font-semibold text-slate-600">02 &bull; Dining</span>
-                <span>Farm &bull; Sea</span>
+            <div className="p-6 sm:p-7 bg-white border border-[#E5DFD5] sm:border-slate-200/90 rounded-lg relative overflow-hidden group hover:border-slate-400 transition-all shadow-2xs">
+              <div className="flex justify-between items-start mb-3">
+                <span className="text-[10px] font-mono tracking-[0.25em] font-bold text-slate-500 uppercase">
+                  02 &bull; Dining
+                </span>
+                <span className="font-serif-grand text-3xl text-slate-200 group-hover:text-amber-800/30 transition-colors select-none font-light">
+                  02
+                </span>
               </div>
-              <h3 className="font-serif-grand text-xl text-slate-900 font-normal">
+              <h3 className="font-serif-grand text-2xl text-slate-900 font-normal mb-3">
                 The Harvest Pavilion
               </h3>
+              <div className="pt-3 border-t border-slate-100 text-xs font-mono text-slate-500 space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-amber-800 font-bold">&bull;</span>
+                  <span>Catch of the Day &amp; Wood Grill</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-amber-800 font-bold">&bull;</span>
+                  <span>Organic Estate Garden</span>
+                </div>
+              </div>
             </div>
 
             {/* Card 03 */}
-            <div className="pb-2">
-              <div className="flex items-center justify-between text-slate-400 font-mono text-[9px] uppercase tracking-[0.2em] mb-1">
-                <span className="font-semibold text-slate-600">03 &bull; Seclusion</span>
-                <span>Direct In-Suite</span>
+            <div className="p-6 sm:p-7 bg-white border border-[#E5DFD5] sm:border-slate-200/90 rounded-lg relative overflow-hidden group hover:border-slate-400 transition-all shadow-2xs">
+              <div className="flex justify-between items-start mb-3">
+                <span className="text-[10px] font-mono tracking-[0.25em] font-bold text-slate-500 uppercase">
+                  03 &bull; Seclusion
+                </span>
+                <span className="font-serif-grand text-3xl text-slate-200 group-hover:text-amber-800/30 transition-colors select-none font-light">
+                  03
+                </span>
               </div>
-              <h3 className="font-serif-grand text-xl text-slate-900 font-normal">
+              <h3 className="font-serif-grand text-2xl text-slate-900 font-normal mb-3">
                 Private Underground Valet
               </h3>
-            </div>
-
-            {/* Mobile Pill CTA */}
-            <div className="pt-4 text-center">
-              <Link
-                to="/estate"
-                className="inline-flex items-center gap-2 px-5 py-3 bg-slate-900 text-[#FAF8F5] rounded-full text-xs font-mono uppercase tracking-[0.16em] font-semibold shadow-xs hover:bg-slate-800 transition-colors"
-              >
-                <span>Discover The Estate &amp; Grounds</span>
-                <span>&rarr;</span>
-              </Link>
+              <div className="pt-3 border-t border-slate-100 text-xs font-mono text-slate-500 space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-amber-800 font-bold">&bull;</span>
+                  <span>Direct In-Suite Elevators</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-amber-800 font-bold">&bull;</span>
+                  <span>Zero Crowded Lobbies</span>
+                </div>
+              </div>
             </div>
 
           </div>
 
-          {/* Desktop View (hidden md:grid) */}
-          <div className="hidden md:grid md:grid-cols-3 gap-8 sm:gap-12 text-slate-600">
-            <div className="space-y-2">
-              <span className="text-[10px] tracking-[0.25em] font-bold text-slate-500 uppercase">
-                Wellness &amp; Springs
-              </span>
-              <h3 className="font-serif-grand text-2xl text-slate-900 font-normal">
-                Cedar Spa &amp; Hot Springs
-              </h3>
-            </div>
-
-            <div className="space-y-2">
-              <span className="text-[10px] tracking-[0.25em] font-bold text-slate-500 uppercase">
-                Coastal Dining
-              </span>
-              <h3 className="font-serif-grand text-2xl text-slate-900 font-normal">
-                The Harvest Pavilion
-              </h3>
-            </div>
-
-            <div className="space-y-2">
-              <span className="text-[10px] tracking-[0.25em] font-bold text-slate-500 uppercase">
-                Private Arrival
-              </span>
-              <h3 className="font-serif-grand text-2xl text-slate-900 font-normal">
-                Private Underground Valet
-              </h3>
-            </div>
-          </div>
-
-          {/* Desktop Discover Link */}
-          <div className="hidden md:block mt-12 text-center">
+          {/* Discover Grounds CTA */}
+          <div className="mt-10 sm:mt-12 text-center">
             <Link
               to="/estate"
-              className="group inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] font-semibold text-slate-900 hover:text-emerald-900 transition-colors"
+              className="group inline-flex items-center gap-2 px-6 py-3 bg-slate-900 text-[#FAF8F5] hover:bg-slate-800 transition-colors rounded-full text-xs font-mono uppercase tracking-[0.18em] font-semibold shadow-xs"
             >
               <span>Discover The Estate &amp; Grounds</span>
               <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>

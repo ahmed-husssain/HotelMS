@@ -1308,7 +1308,7 @@ export default function GuestPortalPage() {
                   <span className="sm:hidden">Orders</span>
                   <span className="hidden sm:inline">Orders</span>
                   {orderedServices?.length > 0 && (
-                    <span className="ml-1 px-1 py-0.2 rounded-full text-[9px] bg-emerald-500 text-white font-bold">
+                    <span className="ml-1 px-1.5 py-0.2 rounded-full text-[9px] bg-slate-900 text-[#FAF8F5] font-bold">
                       {orderedServices.length}
                     </span>
                   )}
@@ -1402,7 +1402,7 @@ export default function GuestPortalPage() {
                       <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
                         Orders &amp; Requests
                       </span>
-                      <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">
+                      <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-bold">
                         {orderedServices?.length || 0} active
                       </span>
                     </div>
@@ -1546,7 +1546,7 @@ export default function GuestPortalPage() {
                           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
                         </svg>
                         {guestTheme === 'light' ? (
-                          <span className="text-[10px] bg-emerald-600 text-white font-bold px-1.5 py-0.5 rounded-full uppercase">
+                          <span className="text-[10px] bg-slate-900 text-[#FAF8F5] font-bold px-2 py-0.5 rounded-full uppercase">
                             Active
                           </span>
                         ) : (
@@ -1578,7 +1578,7 @@ export default function GuestPortalPage() {
                           <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
                         </svg>
                         {guestTheme === 'dark' ? (
-                          <span className="text-[10px] bg-emerald-600 text-white font-bold px-1.5 py-0.5 rounded-full uppercase">
+                          <span className="text-[10px] bg-slate-900 text-[#FAF8F5] font-bold px-2 py-0.5 rounded-full uppercase">
                             Active
                           </span>
                         ) : (

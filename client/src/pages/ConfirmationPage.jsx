@@ -81,7 +81,7 @@ export default function ConfirmationPage() {
                 </button>
               </div>
             </div>
-            <span className="px-2.5 py-0.5 bg-emerald-100 text-emerald-950 text-[11px] font-mono tracking-wider font-bold uppercase rounded-full">
+            <span className="px-2.5 py-0.5 bg-slate-900 text-[#FAF8F5] text-[11px] font-mono tracking-wider font-bold uppercase rounded-full">
               CONFIRMED
             </span>
           </div>
