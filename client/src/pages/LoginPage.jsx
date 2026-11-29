@@ -212,14 +212,8 @@ export default function LoginPage() {
 
           {/* Feedback Banners */}
           {noticeMsg && (
-            <div className="p-3 bg-amber-50 border border-amber-300 text-amber-950 text-xs font-mono rounded-xl md:rounded-[2px] flex items-start gap-2.5 shadow-2xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-600 mt-1.5 shrink-0" />
-              <div className="leading-relaxed">
-                <span className="font-bold block uppercase tracking-wider text-[10px] text-amber-800">
-                  Access Restricted
-                </span>
-                <span>{noticeMsg}</span>
-              </div>
+            <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs font-mono rounded-xl md:rounded-[2px]">
+              {noticeMsg}
             </div>
           )}
           {errorMsg && (

@@ -19,11 +19,11 @@ export default function ProtectedRoute({ allowedRoles, children }) {
   if (!currentUser) {
     let reason = ''
     if (location.pathname.startsWith('/reception') || allowedRoles?.includes('receptionist')) {
-      reason = 'Staff Terminal: Front Desk requires Receptionist or General Manager login.'
+      reason = 'Please log in as Receptionist or Admin to access Front Desk.'
     } else if (location.pathname.startsWith('/housekeeping') || (allowedRoles?.includes('housekeeping') && !allowedRoles?.includes('receptionist'))) {
-      reason = 'Staff Terminal: Housekeeping requires Housekeeping Specialist or General Manager login.'
+      reason = 'Please log in as Housekeeping or Admin to access Housekeeping.'
     } else if (location.pathname.startsWith('/admin')) {
-      reason = 'Staff Terminal: Executive Console requires General Manager login.'
+      reason = 'Please log in as Admin to access General Manager Console.'
     }
 
     const redirectPath = `/login?redirect=${encodeURIComponent(location.pathname)}${reason ? `&reason=${encodeURIComponent(reason)}` : ''}`
