@@ -437,8 +437,8 @@ export default function StaffList({
                     <select
                       value={role}
                       onChange={(e) => setRole(e.target.value)}
-                      style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none' }}
-                      className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
+                      style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none', backgroundImage: 'none' }}
+                      className="w-full px-3.5 py-2.5 bg-white bg-none border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
                     >
                       <option value="receptionist">Front Desk Receptionist</option>
                       <option value="housekeeping">Housekeeping Specialist</option>
@@ -475,8 +475,8 @@ export default function StaffList({
                   <select
                     value={shiftStatus}
                     onChange={(e) => setShiftStatus(e.target.value)}
-                    style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none' }}
-                    className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
+                    style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none', backgroundImage: 'none' }}
+                    className="w-full px-3.5 py-2.5 bg-white bg-none border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
                   >
                     <option value="Morning Shift (08:00 - 16:00)">Morning Shift (08:00 - 16:00)</option>
                     <option value="Evening Shift (16:00 - 00:00)">Evening Shift (16:00 - 00:00)</option>
@@ -584,8 +584,8 @@ export default function StaffList({
                     <select
                       value={editRole}
                       onChange={(e) => setEditRole(e.target.value)}
-                      style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none' }}
-                      className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
+                      style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none', backgroundImage: 'none' }}
+                      className="w-full px-3.5 py-2.5 bg-white bg-none border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
                     >
                       <option value="receptionist">Front Desk Receptionist</option>
                       <option value="housekeeping">Housekeeping Specialist</option>
@@ -622,8 +622,8 @@ export default function StaffList({
                   <select
                     value={editShift}
                     onChange={(e) => setEditShift(e.target.value)}
-                    style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none' }}
-                    className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
+                    style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none', backgroundImage: 'none' }}
+                    className="w-full px-3.5 py-2.5 bg-white bg-none border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
                   >
                     <option value="Morning Shift (08:00 - 16:00)">Morning Shift (08:00 - 16:00)</option>
                     <option value="Evening Shift (16:00 - 00:00)">Evening Shift (16:00 - 00:00)</option>
