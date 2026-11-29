@@ -161,19 +161,22 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
         </div>
       </div>
 
-      {/* 2. Mobile Audit Feed Cards (< md) — Zero horizontal scroll, natural text flow */}
-      <div className="md:hidden divide-y divide-slate-100">
+      {/* 2. Mobile Audit Feed Cards (< md) — Distinctly separated luxury card blocks */}
+      <div className="md:hidden p-3.5 sm:p-4 space-y-3 bg-[#FAF8F5]/80">
         {filteredLogs.map((log) => {
           const formattedTime = formatTimestamp(log.timestamp, log.createdAt)
           const cleanedDetail = cleanDetails(log.details)
 
           return (
-            <div key={log.id} className="p-4 space-y-2 hover:bg-slate-50/60 transition-colors">
+            <div
+              key={log.id}
+              className="bg-white border border-slate-200/90 rounded-2xl p-4 space-y-2.5 shadow-2xs hover:border-slate-300 transition-all"
+            >
               {/* Top Row: Action badge, Log ID & Timestamp */}
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className={`px-2 py-0.5 border text-[9px] font-bold uppercase rounded shrink-0 ${getActionBadge(
+                    className={`px-2 py-0.5 border text-[9px] font-bold uppercase rounded-md shrink-0 ${getActionBadge(
                       log.action
                     )}`}
                   >
@@ -193,12 +196,12 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
                 {cleanedDetail}
               </p>
 
-              {/* Bottom Row: Performed By & Category */}
-              <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 pt-0.5">
+              {/* Bottom Row: Performed By & Category with internal hairline divider */}
+              <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 pt-2 border-t border-slate-100">
                 <span className="font-semibold text-slate-700 truncate max-w-[65%]">
                   By: {log.actor}
                 </span>
-                <span className="px-1.5 py-0.5 bg-slate-100 rounded text-slate-600 uppercase font-semibold shrink-0">
+                <span className="px-2 py-0.5 bg-slate-100 rounded-md text-slate-600 uppercase font-bold text-[9px] shrink-0">
                   {log.category}
                 </span>
               </div>
@@ -206,7 +209,7 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
           )
         })}
         {filteredLogs.length === 0 && (
-          <div className="py-12 text-center text-slate-400 font-mono text-xs">
+          <div className="py-12 text-center text-slate-400 font-mono text-xs bg-white rounded-2xl border border-slate-200/80">
             No activity log entries found matching criteria.
           </div>
         )}
