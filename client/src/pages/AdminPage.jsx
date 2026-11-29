@@ -33,7 +33,7 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState('ANALYTICS')
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-slate-900 font-sans-clean antialiased selection:bg-emerald-100 selection:text-emerald-950">
+    <div className="min-h-screen bg-[#FAF8F5] text-slate-900 font-sans-clean antialiased selection:bg-emerald-100 selection:text-emerald-950 overflow-x-hidden w-full max-w-full">
       {/* 1. TOP EXECUTIVE HEADER */}
       {/* Desktop & Laptop View (md:flex) — Kept exactly as current */}
       <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-slate-200/60 px-4 sm:px-8 lg:px-12 py-3.5 hidden md:flex items-center justify-between">
@@ -110,7 +110,7 @@ export default function AdminPage() {
       </header>
 
       {/* 2. MAIN EXECUTIVE WORKSPACE */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-8 space-y-8">
+      <main className="max-w-7xl w-full mx-auto px-4 sm:px-8 lg:px-12 py-8 space-y-8 overflow-x-hidden">
         {/* Navigation Tabs (Option B: Luxury Pill Tabs with Zero Scrollbar) */}
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] text-xs font-mono pb-2 border-b border-slate-200/80">
           {[

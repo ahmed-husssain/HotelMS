@@ -27,7 +27,7 @@ export default function StayDatesForm({
   const maxDateStr = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
 
   return (
-    <section className="bg-white border border-slate-200/90 rounded-xl p-5 sm:p-7 shadow-xs space-y-6">
+    <section className="bg-white border border-slate-200/90 rounded-xl p-4 sm:p-7 shadow-xs space-y-5 sm:space-y-6 max-w-full overflow-hidden">
       {/* Section Header */}
       <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
         <div className="flex items-center gap-2.5">
@@ -68,8 +68,8 @@ export default function StayDatesForm({
       </div>
 
       {/* Date Pickers Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 max-w-full">
+        <div className="min-w-0">
           <label className="text-[11px] font-mono text-slate-500 uppercase tracking-wider font-semibold block mb-1.5">
             Check-In Date
           </label>
@@ -80,11 +80,11 @@ export default function StayDatesForm({
             max={maxDateStr}
             value={checkInDate}
             onChange={(e) => setCheckInDate(e.target.value)}
-            className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-medium text-slate-900 focus:bg-white focus:border-slate-900 focus:ring-1 focus:ring-slate-900 focus:outline-none transition-all touch-target cursor-pointer"
+            className="w-full max-w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-medium text-slate-900 focus:bg-white focus:border-slate-900 focus:ring-1 focus:ring-slate-900 focus:outline-none transition-all touch-target cursor-pointer"
           />
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label className="text-[11px] font-mono text-slate-500 uppercase tracking-wider font-semibold block mb-1.5">
             Check-Out Date
           </label>
@@ -95,7 +95,7 @@ export default function StayDatesForm({
             max={maxDateStr}
             value={checkOutDate}
             onChange={(e) => setCheckOutDate(e.target.value)}
-            className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-medium text-slate-900 focus:bg-white focus:border-slate-900 focus:ring-1 focus:ring-slate-900 focus:outline-none transition-all touch-target cursor-pointer"
+            className="w-full max-w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-medium text-slate-900 focus:bg-white focus:border-slate-900 focus:ring-1 focus:ring-slate-900 focus:outline-none transition-all touch-target cursor-pointer"
           />
         </div>
       </div>

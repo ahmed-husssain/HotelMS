@@ -336,12 +336,12 @@ export default function StaffList({
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsAddModalOpen(false)
           }}
-          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
         >
           <div
             data-lenis-prevent="true"
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#FAF8F5] border border-slate-300 rounded-[3px] shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto overflow-x-hidden scrollbar-none p-5 sm:p-7 space-y-5"
+            className="bg-[#FAF8F5] border border-slate-300 rounded-[3px] shadow-2xl max-w-md w-full max-h-[92vh] overflow-y-auto overflow-x-hidden scrollbar-none p-4 sm:p-7 space-y-4"
           >
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
@@ -433,23 +433,15 @@ export default function StaffList({
                   <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
                     Staff Role
                   </label>
-                  <div className="relative">
-                    <select
-                      value={role}
-                      onChange={(e) => setRole(e.target.value)}
-                      style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none', backgroundImage: 'none' }}
-                      className="w-full px-3.5 py-2.5 bg-white bg-none border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
-                    >
-                      <option value="receptionist">Front Desk Receptionist</option>
-                      <option value="housekeeping">Housekeeping Specialist</option>
-                      <option value="admin">Operations General Manager</option>
-                    </select>
-                    <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
+                  <select
+                    value={role}
+                    onChange={(e) => setRole(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs cursor-pointer truncate"
+                  >
+                    <option value="receptionist">Front Desk Receptionist</option>
+                    <option value="housekeeping">Housekeeping Specialist</option>
+                    <option value="admin">Operations General Manager</option>
+                  </select>
                 </div>
 
                 <div>
@@ -471,24 +463,16 @@ export default function StaffList({
                 <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
                   Assigned Duty Shift
                 </label>
-                <div className="relative">
-                  <select
-                    value={shiftStatus}
-                    onChange={(e) => setShiftStatus(e.target.value)}
-                    style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none', backgroundImage: 'none' }}
-                    className="w-full px-3.5 py-2.5 bg-white bg-none border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
-                  >
-                    <option value="Morning Shift (08:00 - 16:00)">Morning Shift (08:00 - 16:00)</option>
-                    <option value="Evening Shift (16:00 - 00:00)">Evening Shift (16:00 - 00:00)</option>
-                    <option value="Night Shift (00:00 - 08:00)">Night Shift (00:00 - 08:00)</option>
-                    <option value="Rotating Duty">Rotating Duty</option>
-                  </select>
-                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </div>
-                </div>
+                <select
+                  value={shiftStatus}
+                  onChange={(e) => setShiftStatus(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs cursor-pointer truncate"
+                >
+                  <option value="Morning Shift (08:00 - 16:00)">Morning Shift (08:00 - 16:00)</option>
+                  <option value="Evening Shift (16:00 - 00:00)">Evening Shift (16:00 - 00:00)</option>
+                  <option value="Night Shift (00:00 - 08:00)">Night Shift (00:00 - 08:00)</option>
+                  <option value="Rotating Duty">Rotating Duty</option>
+                </select>
               </div>
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
@@ -519,12 +503,12 @@ export default function StaffList({
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsEditModalOpen(false)
           }}
-          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
         >
           <div
             data-lenis-prevent="true"
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#FAF8F5] border border-slate-300 rounded-[3px] shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto overflow-x-hidden scrollbar-none p-5 sm:p-7 space-y-5"
+            className="bg-[#FAF8F5] border border-slate-300 rounded-[3px] shadow-2xl max-w-md w-full max-h-[92vh] overflow-y-auto overflow-x-hidden scrollbar-none p-4 sm:p-7 space-y-4"
           >
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
@@ -580,23 +564,15 @@ export default function StaffList({
                   <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
                     Staff Role
                   </label>
-                  <div className="relative">
-                    <select
-                      value={editRole}
-                      onChange={(e) => setEditRole(e.target.value)}
-                      style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none', backgroundImage: 'none' }}
-                      className="w-full px-3.5 py-2.5 bg-white bg-none border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
-                    >
-                      <option value="receptionist">Front Desk Receptionist</option>
-                      <option value="housekeeping">Housekeeping Specialist</option>
-                      <option value="admin">Operations General Manager</option>
-                    </select>
-                    <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
+                  <select
+                    value={editRole}
+                    onChange={(e) => setEditRole(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs cursor-pointer truncate"
+                  >
+                    <option value="receptionist">Front Desk Receptionist</option>
+                    <option value="housekeeping">Housekeeping Specialist</option>
+                    <option value="admin">Operations General Manager</option>
+                  </select>
                 </div>
 
                 <div>
@@ -618,24 +594,16 @@ export default function StaffList({
                 <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
                   Assigned Duty Shift
                 </label>
-                <div className="relative">
-                  <select
-                    value={editShift}
-                    onChange={(e) => setEditShift(e.target.value)}
-                    style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none', backgroundImage: 'none' }}
-                    className="w-full px-3.5 py-2.5 bg-white bg-none border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
-                  >
-                    <option value="Morning Shift (08:00 - 16:00)">Morning Shift (08:00 - 16:00)</option>
-                    <option value="Evening Shift (16:00 - 00:00)">Evening Shift (16:00 - 00:00)</option>
-                    <option value="Night Shift (00:00 - 08:00)">Night Shift (00:00 - 08:00)</option>
-                    <option value="Rotating Duty">Rotating Duty</option>
-                  </select>
-                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </div>
-                </div>
+                <select
+                  value={editShift}
+                  onChange={(e) => setEditShift(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs cursor-pointer truncate"
+                >
+                  <option value="Morning Shift (08:00 - 16:00)">Morning Shift (08:00 - 16:00)</option>
+                  <option value="Evening Shift (16:00 - 00:00)">Evening Shift (16:00 - 00:00)</option>
+                  <option value="Night Shift (00:00 - 08:00)">Night Shift (00:00 - 08:00)</option>
+                  <option value="Rotating Duty">Rotating Duty</option>
+                </select>
               </div>
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
