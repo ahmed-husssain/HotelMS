@@ -64,47 +64,92 @@ export default function Footer() {
       {/* ============================================================== */}
       {/* 1. MINIMAL GUEST LEDGER STRIP (SEAMLESS HAIRLINE) */}
       {/* ============================================================== */}
-      <div className="border-b border-[#E5DFD5] px-6 sm:px-10 py-3 relative z-10">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+      <div className="border-b border-[#E5DFD5] px-6 sm:px-10 py-4 sm:py-3 relative z-10">
+        <div className="max-w-7xl mx-auto">
           
-          <div className="flex items-center gap-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 shrink-0"></span>
-            <span className="font-mono text-[11px] tracking-[0.2em] uppercase font-bold text-[#121619]">
-              Stayza Newsletter
-            </span>
-            <span className="text-[#57534E] font-mono text-[10px]">&bull;</span>
-            <span className="text-[#44403C] text-xs font-light">
-              Seasonal suite openings &amp; dining
-            </span>
-          </div>
+          {/* Mobile Newsletter View (sm:hidden) — Clean Single Stack */}
+          <div className="sm:hidden space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 font-mono text-[11px] tracking-[0.18em] uppercase font-bold text-[#121619]">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 shrink-0"></span>
+                <span>Stayza Private Ledger</span>
+              </div>
+              <span className="text-[9px] font-mono text-slate-400 uppercase tracking-wider">Quarterly Releases</span>
+            </div>
 
-          <div className="w-full sm:w-auto">
+            <p className="text-[11px] text-[#57534E] font-light leading-relaxed">
+              Seasonal suite openings, culinary residencies &amp; private villa access.
+            </p>
+
             {isSubmitted ? (
               <div className="text-xs font-mono text-emerald-900 flex items-center gap-2 py-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                 <span>Thank you — you have been added to our private guest list.</span>
               </div>
             ) : (
-              <form onSubmit={handleInquirySubmit} className="flex items-center gap-2 w-full sm:w-80 relative">
+              <form onSubmit={handleInquirySubmit} className="flex items-center bg-white rounded border border-[#DDD7CE] p-1.5 pl-3 shadow-2xs">
                 <input
                   type="email"
                   required
                   maxLength={120}
                   value={inquiryEmail}
                   onChange={(e) => setInquiryEmail(e.target.value)}
-                  placeholder="Enter email for private openings"
+                  placeholder="Enter email address..."
                   aria-label="Enter email for private openings"
-                  className="w-full bg-transparent border-b border-[#DDD7CE] focus:border-[#121619] py-1 text-xs text-[#121619] placeholder:text-[#57534E] font-mono focus:outline-none transition-colors"
+                  className="w-full bg-transparent text-xs text-[#121619] placeholder:text-[#78716C] font-mono focus:outline-none"
                 />
                 <button
                   type="submit"
                   aria-label="Submit email"
-                  className="touch-target w-9 h-9 inline-flex items-center justify-center text-xs font-mono text-[#121619] hover:text-amber-800 transition-colors cursor-pointer"
+                  className="px-3 py-1 bg-slate-900 text-[#FAF8F5] text-[10px] font-mono font-bold uppercase tracking-wider rounded cursor-pointer hover:bg-slate-800 transition-colors shrink-0"
                 >
-                  &rarr;
+                  Join &rarr;
                 </button>
               </form>
             )}
+          </div>
+
+          {/* Desktop Newsletter View (hidden sm:flex) — 100% Intact */}
+          <div className="hidden sm:flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 shrink-0"></span>
+              <span className="font-mono text-[11px] tracking-[0.2em] uppercase font-bold text-[#121619]">
+                Stayza Newsletter
+              </span>
+              <span className="text-[#57534E] font-mono text-[10px]">&bull;</span>
+              <span className="text-[#44403C] text-xs font-light">
+                Seasonal suite openings &amp; dining
+              </span>
+            </div>
+
+            <div className="w-auto">
+              {isSubmitted ? (
+                <div className="text-xs font-mono text-emerald-900 flex items-center gap-2 py-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                  <span>Thank you — you have been added to our private guest list.</span>
+                </div>
+              ) : (
+                <form onSubmit={handleInquirySubmit} className="flex items-center gap-2 w-80 relative">
+                  <input
+                    type="email"
+                    required
+                    maxLength={120}
+                    value={inquiryEmail}
+                    onChange={(e) => setInquiryEmail(e.target.value)}
+                    placeholder="Enter email for private openings"
+                    aria-label="Enter email for private openings"
+                    className="w-full bg-transparent border-b border-[#DDD7CE] focus:border-[#121619] py-1 text-xs text-[#121619] placeholder:text-[#57534E] font-mono focus:outline-none transition-colors"
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Submit email"
+                    className="touch-target w-9 h-9 inline-flex items-center justify-center text-xs font-mono text-[#121619] hover:text-amber-800 transition-colors cursor-pointer"
+                  >
+                    &rarr;
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
 
         </div>

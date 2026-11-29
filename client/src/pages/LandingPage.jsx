@@ -104,53 +104,117 @@ export default function LandingPage() {
       </main>
 
       {/* Wellness / Estate Brief Section */}
-      <section id="experience" className="bg-white border-y border-slate-200/80 py-14 sm:py-20 lg:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-12 text-slate-600">
-          <div className="space-y-3">
-            <span className="text-[10px] tracking-[0.25em] font-bold text-slate-500 uppercase">
-              Wellness &amp; Springs
-            </span>
-            <h3 className="font-serif-grand text-2xl text-slate-900 font-normal">
-              Cedar Spa &amp; Hot Springs
-            </h3>
-            <p className="text-xs leading-relaxed">
-              Warm mineral hot tubs and outdoor cedar baths positioned right above the ocean tides.
-            </p>
+      <section id="experience" className="bg-[#FAF8F5] sm:bg-white border-y border-[#E5DFD5] sm:border-slate-200/80 py-12 sm:py-20 lg:py-24">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+          
+          {/* Mobile View (md:hidden) — Architectural Numbered Cards */}
+          <div className="md:hidden space-y-6">
+            
+            {/* Card 01 */}
+            <div className="pb-5 border-b border-[#E5DFD5]">
+              <div className="flex items-center justify-between text-slate-400 font-mono text-[9px] uppercase tracking-[0.2em] mb-1.5">
+                <span className="font-semibold text-slate-600">01 &bull; Wellness</span>
+                <span>Clifftop Tides</span>
+              </div>
+              <h3 className="font-serif-grand text-xl text-slate-900 font-normal">
+                Cedar Spa &amp; Hot Springs
+              </h3>
+              <p className="text-xs text-[#57534E] mt-2 leading-relaxed font-light">
+                Warm mineral hot tubs and outdoor cedar baths positioned right above the ocean tides.
+              </p>
+            </div>
+
+            {/* Card 02 */}
+            <div className="pb-5 border-b border-[#E5DFD5]">
+              <div className="flex items-center justify-between text-slate-400 font-mono text-[9px] uppercase tracking-[0.2em] mb-1.5">
+                <span className="font-semibold text-slate-600">02 &bull; Dining</span>
+                <span>Farm &bull; Sea</span>
+              </div>
+              <h3 className="font-serif-grand text-xl text-slate-900 font-normal">
+                The Harvest Pavilion
+              </h3>
+              <p className="text-xs text-[#57534E] mt-2 leading-relaxed font-light">
+                Fresh farm-to-table dining prepared daily with organic vegetables from our garden and fresh local seafood.
+              </p>
+            </div>
+
+            {/* Card 03 */}
+            <div className="pb-2">
+              <div className="flex items-center justify-between text-slate-400 font-mono text-[9px] uppercase tracking-[0.2em] mb-1.5">
+                <span className="font-semibold text-slate-600">03 &bull; Seclusion</span>
+                <span>Direct In-Suite</span>
+              </div>
+              <h3 className="font-serif-grand text-xl text-slate-900 font-normal">
+                Private Underground Valet
+              </h3>
+              <p className="text-xs text-[#57534E] mt-2 leading-relaxed font-light">
+                Quiet, private arrivals through underground parking with private elevator access directly to your suite. No shared corridors or busy lobbies.
+              </p>
+            </div>
+
+            {/* Mobile Pill CTA */}
+            <div className="pt-4 text-center">
+              <Link
+                to="/estate"
+                className="inline-flex items-center gap-2 px-5 py-3 bg-slate-900 text-[#FAF8F5] rounded-full text-xs font-mono uppercase tracking-[0.16em] font-semibold shadow-xs hover:bg-slate-800 transition-colors"
+              >
+                <span>Discover The Estate &amp; Grounds</span>
+                <span>&rarr;</span>
+              </Link>
+            </div>
+
           </div>
 
-          <div className="space-y-3">
-            <span className="text-[10px] tracking-[0.25em] font-bold text-slate-500 uppercase">
-              Coastal Dining
-            </span>
-            <h3 className="font-serif-grand text-2xl text-slate-900 font-normal">
-              The Harvest Pavilion
-            </h3>
-            <p className="text-xs leading-relaxed">
-              Fresh farm-to-table dining prepared daily with organic vegetables from our garden and fresh local seafood.
-            </p>
+          {/* Desktop View (hidden md:grid) — 100% Untouched */}
+          <div className="hidden md:grid md:grid-cols-3 gap-8 sm:gap-12 text-slate-600">
+            <div className="space-y-3">
+              <span className="text-[10px] tracking-[0.25em] font-bold text-slate-500 uppercase">
+                Wellness &amp; Springs
+              </span>
+              <h3 className="font-serif-grand text-2xl text-slate-900 font-normal">
+                Cedar Spa &amp; Hot Springs
+              </h3>
+              <p className="text-xs leading-relaxed">
+                Warm mineral hot tubs and outdoor cedar baths positioned right above the ocean tides.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <span className="text-[10px] tracking-[0.25em] font-bold text-slate-500 uppercase">
+                Coastal Dining
+              </span>
+              <h3 className="font-serif-grand text-2xl text-slate-900 font-normal">
+                The Harvest Pavilion
+              </h3>
+              <p className="text-xs leading-relaxed">
+                Fresh farm-to-table dining prepared daily with organic vegetables from our garden and fresh local seafood.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <span className="text-[10px] tracking-[0.25em] font-bold text-slate-500 uppercase">
+                Private Arrival
+              </span>
+              <h3 className="font-serif-grand text-2xl text-slate-900 font-normal">
+                Private Underground Valet
+              </h3>
+              <p className="text-xs leading-relaxed">
+                Quiet, private arrivals through underground parking with private elevator access directly to your suite. No shared corridors or busy lobbies.
+              </p>
+            </div>
           </div>
 
-          <div className="space-y-3">
-            <span className="text-[10px] tracking-[0.25em] font-bold text-slate-500 uppercase">
-              Private Arrival
-            </span>
-            <h3 className="font-serif-grand text-2xl text-slate-900 font-normal">
-              Private Underground Valet
-            </h3>
-            <p className="text-xs leading-relaxed">
-              Quiet, private arrivals through underground parking with private elevator access directly to your suite. No shared corridors or busy lobbies.
-            </p>
+          {/* Desktop Discover Link */}
+          <div className="hidden md:block mt-12 text-center">
+            <Link
+              to="/estate"
+              className="group inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] font-semibold text-slate-900 hover:text-emerald-900 transition-colors"
+            >
+              <span>Discover The Estate &amp; Grounds</span>
+              <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+            </Link>
           </div>
-        </div>
 
-        <div className="mt-12 text-center">
-          <Link
-            to="/estate"
-            className="group inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] font-semibold text-slate-900 hover:text-emerald-900 transition-colors"
-          >
-            <span>Discover The Estate &amp; Grounds</span>
-            <span className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
-          </Link>
         </div>
       </section>
 
