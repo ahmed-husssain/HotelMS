@@ -1,5 +1,143 @@
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { useToast } from '../../context/ToastContext'
+
+const HOTEL_TIME_OPTIONS = [
+  { value: '07:00', label: '07:00 AM', tag: 'Early' },
+  { value: '08:00', label: '08:00 AM' },
+  { value: '08:30', label: '08:30 AM' },
+  { value: '09:00', label: '09:00 AM' },
+  { value: '09:30', label: '09:30 AM' },
+  { value: '10:00', label: '10:00 AM' },
+  { value: '10:30', label: '10:30 AM' },
+  { value: '11:00', label: '11:00 AM', tag: 'Std Check-Out' },
+  { value: '11:30', label: '11:30 AM' },
+  { value: '12:00', label: '12:00 PM', tag: 'Noon' },
+  { value: '12:30', label: '12:30 PM' },
+  { value: '13:00', label: '01:00 PM' },
+  { value: '13:30', label: '01:30 PM' },
+  { value: '14:00', label: '02:00 PM', tag: 'Std Check-In' },
+  { value: '14:30', label: '02:30 PM' },
+  { value: '15:00', label: '03:00 PM' },
+  { value: '15:30', label: '03:30 PM' },
+  { value: '16:00', label: '04:00 PM' },
+  { value: '16:30', label: '04:30 PM' },
+  { value: '17:00', label: '05:00 PM' },
+  { value: '18:00', label: '06:00 PM' },
+  { value: '19:00', label: '07:00 PM' },
+  { value: '20:00', label: '08:00 PM' },
+  { value: '21:00', label: '09:00 PM' },
+  { value: '22:00', label: '10:00 PM' },
+]
+
+function formatTime12(time24) {
+  if (!time24) return ''
+  const [hStr, mStr = '00'] = time24.split(':')
+  let h = parseInt(hStr, 10)
+  if (isNaN(h)) return time24
+  const period = h >= 12 ? 'PM' : 'AM'
+  h = h % 12 || 12
+  const formattedH = h < 10 ? `0${h}` : `${h}`
+  return `${formattedH}:${mStr} ${period}`
+}
+
+function TimeSelectDropdown({ label, value, onChange, helpText }) {
+  const [isOpen, setIsOpen] = useState(false)
+  const dropdownRef = useRef(null)
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setIsOpen(false)
+      }
+    }
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+      document.addEventListener('touchstart', handleClickOutside)
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('touchstart', handleClickOutside)
+    }
+  }, [isOpen])
+
+  const formattedDisplay = formatTime12(value) || value
+
+  // If the current value is not in the predefined list, include it at the top
+  const options = HOTEL_TIME_OPTIONS.some((o) => o.value === value)
+    ? HOTEL_TIME_OPTIONS
+    : [{ value, label: formattedDisplay, tag: 'Current' }, ...HOTEL_TIME_OPTIONS]
+
+  return (
+    <div ref={dropdownRef} className="relative w-full">
+      {label && (
+        <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
+          {label}
+        </label>
+      )}
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="w-full px-3 py-2 bg-white border border-slate-300 hover:border-slate-400 rounded-[2px] text-slate-900 font-bold focus:outline-none focus:border-slate-900 transition-colors shadow-2xs cursor-pointer flex items-center justify-between gap-2 min-h-[38px] text-left"
+      >
+        <div className="flex items-center gap-2 truncate">
+          <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span className="text-xs font-mono font-bold text-slate-900">{formattedDisplay}</span>
+          <span className="text-[10px] text-slate-400 font-mono font-normal">({value})</span>
+        </div>
+        <svg
+          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-slate-900' : ''}`}
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+        </svg>
+      </button>
+
+      {helpText && (
+        <span className="text-[10px] text-slate-400 mt-1 block font-mono">{helpText}</span>
+      )}
+
+      {isOpen && (
+        <div className="absolute z-50 left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-white border border-slate-200 rounded-[2px] shadow-xl w-full divide-y divide-slate-100">
+          {options.map((opt) => {
+            const isSelected = opt.value === value
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => {
+                  onChange(opt.value)
+                  setIsOpen(false)
+                }}
+                className={`w-full px-3 py-2 text-left text-xs font-mono flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  isSelected ? 'bg-slate-900 text-[#FFF0CA] font-bold' : 'text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <span>{opt.label}</span>
+                  <span className={`text-[10px] ${isSelected ? 'text-amber-200/80' : 'text-slate-400'}`}>
+                    ({opt.value})
+                  </span>
+                </div>
+                {opt.tag && (
+                  <span
+                    className={`text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-[2px] ${
+                      isSelected ? 'bg-amber-400/20 text-amber-200' : 'bg-slate-100 text-slate-500'
+                    }`}
+                  >
+                    {opt.tag}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export default function HotelSettings({
   systemSettings = {},
@@ -150,34 +288,19 @@ export default function HotelSettings({
               Standard Operating Hours
             </h4>
 
-            <div className="grid grid-cols-2 gap-4 pt-2">
-              <div>
-                <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
-                  Check-In Hour (Arrival)
-                </label>
-                <input
-                  type="time"
-                  required
-                  value={checkInTime}
-                  onChange={(e) => setCheckInTime(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-bold focus:outline-none focus:border-slate-900"
-                />
-                <span className="text-[10px] text-slate-400 mt-1 block">Default: 14:00 (2:00 PM)</span>
-              </div>
-
-              <div>
-                <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
-                  Check-Out Hour (Departure)
-                </label>
-                <input
-                  type="time"
-                  required
-                  value={checkOutTime}
-                  onChange={(e) => setCheckOutTime(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-bold focus:outline-none focus:border-slate-900"
-                />
-                <span className="text-[10px] text-slate-400 mt-1 block">Default: 11:00 (11:00 AM)</span>
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <TimeSelectDropdown
+                label="Check-In Hour (Arrival)"
+                value={checkInTime}
+                onChange={setCheckInTime}
+                helpText="Default: 14:00 (2:00 PM)"
+              />
+              <TimeSelectDropdown
+                label="Check-Out Hour (Departure)"
+                value={checkOutTime}
+                onChange={setCheckOutTime}
+                helpText="Default: 11:00 (11:00 AM)"
+              />
             </div>
           </div>
 
