@@ -128,64 +128,61 @@ export default function GuestRequests({ requests = [], onMarkDelivered, defaultC
         </div>
       ) : (
         <>
-          {/* 1. MOBILE LUXURY CARDS FEED (< md) — Zero Horizontal Scroll, Clean Height */}
-          <div className="md:hidden p-3.5 space-y-3 bg-[#FAF8F5]">
+          {/* 1. MOBILE CONCIERGE LIST FEED (< md) — Option 2 Minimalist Apple Style */}
+          <div className="md:hidden divide-y divide-slate-100 bg-white">
             {filteredRequests.map((req) => {
               const isPending = req.status === 'PENDING'
               return (
                 <div
                   key={req.id}
-                  className="bg-white border border-slate-200/90 rounded-xl p-4 shadow-2xs space-y-3 transition-all"
+                  className={`p-4 transition-colors space-y-2 ${
+                    isPending ? 'hover:bg-slate-50/70' : 'bg-slate-50/30 opacity-75'
+                  }`}
                 >
-                  {/* Top Row: Suite + Status + Request ID & City */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 bg-slate-900 text-white rounded font-mono font-bold text-xs tracking-wider">
+                  {/* Line 1: Suite • Guest Name & Status Pill */}
+                  <div className="flex items-center justify-between text-xs font-mono gap-2">
+                    <div className="flex items-center gap-2 truncate min-w-0">
+                      <span className="font-bold text-slate-900 text-sm tracking-tight shrink-0">
                         {req.roomNumber}
                       </span>
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider border ${
-                          isPending
-                            ? 'bg-amber-50 text-amber-900 border-amber-300'
-                            : 'bg-slate-100 text-slate-800 border-slate-200'
-                        }`}
-                      >
-                        {isPending ? 'Pending Action' : 'Delivered'}
+                      <span className="text-slate-300 shrink-0">&bull;</span>
+                      <span className="text-slate-700 font-medium truncate">
+                        {req.guestName}
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono text-slate-400 font-bold tracking-wider">
-                      #{req.id} &bull; {getCityDisplay(req)}
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider shrink-0 border ${
+                        isPending
+                          ? 'bg-amber-50 text-amber-900 border-amber-200'
+                          : 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                      }`}
+                    >
+                      {isPending ? 'Pending Action' : 'Delivered ✓'}
                     </span>
                   </div>
 
-                  {/* Guest Name & Service Requested */}
-                  <div className="space-y-1">
-                    <div className="text-[11px] font-mono text-slate-500">
-                      Guest: <strong className="text-slate-900 font-bold">{req.guestName}</strong>
-                    </div>
-                    <p className="text-xs text-slate-900 font-sans-clean font-semibold leading-relaxed">
-                      {req.request}
-                    </p>
+                  {/* Line 2: Service Requested */}
+                  <div className={`text-xs leading-relaxed ${isPending ? 'text-slate-900 font-medium' : 'text-slate-500 line-through'}`}>
+                    {req.request}
                   </div>
 
-                  {/* Action Button Row */}
-                  <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono text-slate-400">
-                      {isPending ? 'Awaiting Turn' : 'Fulfilled'}
+                  {/* Line 3: City & Request ID + Slim Action Button */}
+                  <div className="flex items-center justify-between pt-0.5 text-[10px] font-mono">
+                    <span className="text-slate-400">
+                      {getCityDisplay(req)} &bull; #{req.id}
                     </span>
                     {isPending ? (
                       <button
                         type="button"
                         onClick={() => onMarkDelivered(req.id)}
-                        className="min-h-[40px] px-4 py-1.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-mono font-bold text-xs uppercase tracking-wider rounded transition-colors cursor-pointer shadow-2xs flex items-center gap-1.5"
+                        className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-mono text-[10px] uppercase font-bold tracking-wider rounded transition-colors shadow-2xs cursor-pointer flex items-center gap-1 shrink-0"
                       >
                         <span>Mark Delivered</span>
                         <span>&rarr;</span>
                       </button>
                     ) : (
-                      <span className="text-emerald-800 font-mono text-xs font-bold flex items-center gap-1">
-                        <span>Delivered to Suite</span>
-                        <span>✓</span>
+                      <span className="text-emerald-800 font-mono text-[11px] font-bold">
+                        Delivered to Room ✓
                       </span>
                     )}
                   </div>
