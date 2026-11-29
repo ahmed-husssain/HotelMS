@@ -42,6 +42,10 @@ export default function GuestInfoForm({
     setTouched((prev) => ({ ...prev, [field]: true }))
   }
 
+  const cnicDigits = (guestDossier.identificationNumber || '').replace(/\D/g, '')
+  const cnicCount = cnicDigits.length
+  const isCnicComplete = cnicCount === 13
+
   return (
     <section className="bg-white border border-slate-200/90 rounded-xl p-5 sm:p-7 shadow-xs space-y-6">
       <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
@@ -101,13 +105,22 @@ export default function GuestInfoForm({
             <label className="text-[11px] font-mono text-slate-500 uppercase tracking-wider font-semibold block">
               CNIC / National ID <span className="text-rose-500">*</span>
             </label>
-            <span className="text-[10px] font-mono text-slate-400">
-              {(guestDossier.identificationNumber || '').replace(/\D/g, '').length}/13
+            <span
+              className={`text-[10px] font-mono font-bold transition-all ${
+                isCnicComplete
+                  ? 'text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded shadow-2xs'
+                  : cnicCount > 0
+                  ? 'text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded'
+                  : 'text-slate-400'
+              }`}
+            >
+              {isCnicComplete ? '13/13 Complete ✓' : `${cnicCount}/13 Digits`}
             </span>
           </div>
           <input
             type="text"
             required
+            inputMode="numeric"
             maxLength={15}
             value={guestDossier.identificationNumber}
             onChange={handleCNICChange}
@@ -116,6 +129,8 @@ export default function GuestInfoForm({
             className={`w-full px-3.5 py-2.5 bg-slate-50 border rounded-lg text-xs sm:text-sm font-mono text-slate-900 focus:bg-white focus:outline-none transition-all placeholder:text-slate-400 touch-target ${
               touched.identificationNumber && errors.identificationNumber
                 ? 'border-rose-500 ring-1 ring-rose-500 bg-rose-50/20'
+                : isCnicComplete
+                ? 'border-emerald-500/80 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600'
                 : 'border-slate-200 focus:border-slate-900 focus:ring-1 focus:ring-slate-900'
             }`}
           />
