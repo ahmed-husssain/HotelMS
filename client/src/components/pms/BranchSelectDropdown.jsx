@@ -96,7 +96,7 @@ export default function BranchSelectDropdown({
         aria-expanded={isOpen}
         aria-controls={listboxId}
         aria-label={ariaLabel}
-        className={`group inline-flex items-center justify-between gap-2.5 bg-white hover:bg-slate-50 border border-slate-300 hover:border-slate-800 rounded px-2.5 py-1.5 text-xs font-mono transition-colors cursor-pointer shadow-2xs focus:outline-none focus:ring-1 focus:ring-slate-900 min-h-[36px] ${
+        className={`group inline-flex items-center justify-between gap-2.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-400 rounded-xl px-3 py-2 text-xs font-mono transition-colors cursor-pointer shadow-xs focus:outline-none focus:ring-1 focus:ring-slate-900 min-h-[40px] ${
           mobileFullWidth ? 'w-full sm:w-auto' : ''
         } ${isOpen ? 'ring-1 ring-slate-900 border-slate-900' : ''}`}
       >
@@ -129,7 +129,7 @@ export default function BranchSelectDropdown({
           role="listbox"
           tabIndex={-1}
           aria-label={ariaLabel}
-          className="absolute left-0 mt-1 w-64 bg-white border border-slate-300 rounded shadow-lg py-1 z-50 overflow-hidden"
+          className="absolute left-0 sm:left-1/2 sm:-translate-x-1/2 mt-1.5 w-64 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-50 overflow-hidden"
         >
           {BRANCHES.map((branch) => {
             const isSelected = branch.id === value

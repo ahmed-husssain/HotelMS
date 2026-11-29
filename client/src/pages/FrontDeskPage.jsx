@@ -133,13 +133,13 @@ export default function FrontDeskPage() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-slate-900 font-sans-clean antialiased selection:bg-emerald-100 selection:text-emerald-950">
-      {/* 1. TOP OPERATIONAL HEADER (STRICTLY ZERO ICONS) */}
+      {/* 1. TOP OPERATIONAL HEADER (Modern Quiet Luxury 3-Column Layout) */}
       <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-slate-200/80">
         {/* Mobile Header (<640px) */}
-        <div className="sm:hidden px-4 py-2.5 space-y-2">
+        <div className="sm:hidden px-4 py-3 space-y-2.5">
           {/* Top Row: Navigation, Logo & Staff Exit */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <Link
                 to="/"
                 className="w-8 h-8 flex items-center justify-center text-xs font-mono text-slate-600 hover:text-slate-950 font-bold"
@@ -148,7 +148,8 @@ export default function FrontDeskPage() {
                 &larr;
               </Link>
               <span className="font-serif-grand text-base font-bold tracking-tight text-slate-900">STAYZA</span>
-              <span className="text-[10px] font-mono uppercase text-emerald-900 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-[2px] font-semibold">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 font-mono text-[9px] text-emerald-900 font-bold uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Front Desk
               </span>
             </div>
@@ -160,7 +161,7 @@ export default function FrontDeskPage() {
               <button
                 type="button"
                 onClick={logout}
-                className="text-[11px] text-red-700 hover:underline uppercase font-bold cursor-pointer"
+                className="px-2.5 py-1 rounded-lg border border-slate-200 hover:border-slate-300 text-[10px] text-slate-600 hover:text-red-700 font-mono uppercase font-bold cursor-pointer transition-colors active:scale-95"
               >
                 Exit
               </button>
@@ -177,10 +178,10 @@ export default function FrontDeskPage() {
             <button
               type="button"
               onClick={() => setIsZReportOpen(true)}
-              className={`px-3 py-1.5 text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer shadow-2xs min-h-[38px] flex items-center shrink-0 ${
+              className={`px-3.5 py-2 text-xs font-mono uppercase font-bold tracking-wider rounded-xl transition-all cursor-pointer shadow-xs min-h-[40px] flex items-center shrink-0 active:scale-95 ${
                 shiftSession?.status === 'CLOSED'
                   ? 'bg-amber-800 hover:bg-amber-900 text-white'
-                  : 'bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA]'
+                  : 'bg-slate-900 hover:bg-slate-800 text-[#FFF0CA]'
               }`}
             >
               {shiftSession?.status === 'CLOSED' ? 'Handover Shift →' : 'Shift Closing →'}
@@ -188,56 +189,76 @@ export default function FrontDeskPage() {
           </div>
         </div>
 
-        {/* Desktop Header (>=640px) */}
-        <div className="hidden sm:flex max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-3.5 items-center justify-between">
-          <div className="flex items-center gap-4">
+        {/* Desktop Header (>=640px) — Clean 3-Column Luxury Architecture */}
+        <div className="hidden sm:flex max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-3.5 items-center justify-between gap-4">
+          
+          {/* Left Column: Return to Overview & Station Brand Badge */}
+          <div className="flex items-center gap-4 shrink-0">
             <Link
               to="/"
-              className="group inline-flex items-center gap-1.5 text-xs font-mono tracking-wider text-slate-600 hover:text-slate-950 uppercase transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-mono tracking-wider text-slate-500 hover:text-slate-900 uppercase font-semibold transition-colors"
+              title="Return to Hotel Overview"
             >
               <span>&larr;</span>
-              <span className="hidden sm:inline">Hotel Overview</span>
+              <span className="hidden md:inline">Overview</span>
             </Link>
-            <span className="text-slate-300">/</span>
-            <div className="flex items-center gap-2">
-              <span className="font-serif-grand text-base font-bold tracking-tight text-slate-900">STAYZA</span>
-              <span className="text-slate-300">/</span>
-              <span className="text-xs font-mono uppercase tracking-widest text-slate-600 font-semibold">Front Desk Operations</span>
-              <span className="text-slate-300">/</span>
-              <BranchSelectDropdown
-                value={selectedLocation}
-                onChange={setSelectedLocation}
-                ariaLabel="Filter by Property"
-              />
+            <span className="text-slate-300">|</span>
+            <div className="flex items-center gap-2.5">
+              <span className="font-serif-grand text-lg font-bold tracking-tight text-slate-900">STAYZA</span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 font-mono text-[10px] text-emerald-900 font-bold uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Front Desk
+              </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-xs font-mono">
-            {shiftSession?.status === 'CLOSED' ? (
-              <span className="text-amber-800 bg-amber-50 px-2.5 py-1 rounded-[2px] border border-amber-200 text-[11px] font-bold">
-                Shift: Closed ({shiftSession.staffName || 'Staff'})
+          {/* Center Column: Prominent Architectural Branch Selector Pill */}
+          <div className="flex items-center justify-center">
+            <BranchSelectDropdown
+              value={selectedLocation}
+              onChange={setSelectedLocation}
+              ariaLabel="Filter Front Desk by Property"
+            />
+          </div>
+
+          {/* Right Column: Staff Profile, Shift Closing & Exit Pill */}
+          <div className="flex items-center gap-3 shrink-0">
+            {/* Operator Staff Identity */}
+            <div className="hidden lg:flex items-center gap-2 text-xs font-mono">
+              <div className="w-6 h-6 rounded-full bg-slate-900 text-[#FFF0CA] flex items-center justify-center font-bold text-[10px] select-none shadow-2xs">
+                {(shiftSession?.staffName || currentUser?.name || 'Sara').charAt(0).toUpperCase()}
+              </div>
+              <span className="text-slate-700 font-medium">
+                {shiftSession?.staffName || currentUser?.name || 'Sara Ahmed'}
               </span>
-            ) : (
-              <span className="text-slate-500 hidden md:inline">
-                Shift: {shiftSession?.staffName || currentUser?.name || 'Sara Ahmed'}
-              </span>
-            )}
-            <span className="text-slate-300 hidden md:inline">/</span>
+              {shiftSession?.status === 'CLOSED' && (
+                <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                  Closed
+                </span>
+              )}
+            </div>
+
+            <span className="hidden lg:inline text-slate-300">|</span>
+
+            {/* Shift Closing CTA Button (Tactile 40px rounded luxury) */}
             <button
               type="button"
               onClick={() => setIsZReportOpen(true)}
-              className={`px-3.5 py-1.5 text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer shadow-2xs min-h-[44px] flex items-center ${
+              className={`min-h-[40px] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider rounded-xl transition-all shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 ${
                 shiftSession?.status === 'CLOSED'
                   ? 'bg-amber-800 hover:bg-amber-900 text-white'
-                  : 'bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA]'
+                  : 'bg-slate-900 hover:bg-slate-800 text-[#FFF0CA]'
               }`}
             >
-              {shiftSession?.status === 'CLOSED' ? 'Handover / Open Shift →' : 'Shift Closing →'}
+              <span>{shiftSession?.status === 'CLOSED' ? 'Handover Shift' : 'Shift Closing'}</span>
+              <span>&rarr;</span>
             </button>
+
+            {/* Exit Pill Button */}
             <button
               type="button"
               onClick={logout}
-              className="text-[11px] text-red-700 hover:underline uppercase cursor-pointer"
+              className="min-h-[40px] px-3.5 py-2 border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-red-700 font-mono text-xs font-semibold uppercase tracking-wider rounded-xl transition-colors cursor-pointer active:scale-95 shadow-2xs"
             >
               Exit
             </button>
