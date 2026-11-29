@@ -326,3 +326,14 @@ input[type="number"] {
 .stayza-guest-dark .guest-muted {
   color: #94A3B8 !important;
 }
+
+/* Zero-default-arrow select reset for custom chevron selects */
+select.appearance-none {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
+}
+select.appearance-none::-ms-expand {
+  display: none !important;
+}
