@@ -102,105 +102,95 @@ export default function CleaningQueue({
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* 0. LOCATION / CITY FILTER RIBBON (OPTION 1) */}
-      <div className="bg-white border border-slate-200/90 rounded-[2px] p-3.5 sm:p-4 shadow-xs space-y-2.5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-          <div>
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 font-bold block">
-              Filter by Location
-            </span>
-            <span className="text-xs font-mono text-slate-900 font-bold">
-              {selectedLocation === 'all'
-                ? `All Hotel Cities (${baseRooms.length} Suites)`
-                : `${CITIES.find((c) => c.id === selectedLocation)?.label || 'Property'} • ${rooms.length} Suites`}
-            </span>
-          </div>
-          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold self-start sm:self-auto">
-            Viewing: {selectedLocation === 'all' ? 'All Portfolio' : CITIES.find((c) => c.id === selectedLocation)?.label}
-          </span>
-        </div>
+    <div className="space-y-5 sm:space-y-6">
+      {/* 0. MINIMALIST CITY FILTER RIBBON (ZERO CLUNKY BOX, ZERO CUTOFFS) */}
+      <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5 text-xs font-mono">
+        <span className="text-[10px] text-slate-400 uppercase tracking-widest font-bold mr-1 shrink-0">
+          City:
+        </span>
+        {CITIES.map((city) => {
+          const isSelected = selectedLocation === city.id
+          const count = city.id === 'all'
+            ? baseRooms.length
+            : baseRooms.filter((r) => (r.locationId || 'sindh-coast') === city.id).length
 
-        {/* City Filter Buttons */}
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none pt-1 pr-2 max-w-full">
-          {CITIES.map((city) => {
-            const isSelected = selectedLocation === city.id
-            const count = city.id === 'all'
-              ? baseRooms.length
-              : baseRooms.filter((r) => (r.locationId || 'sindh-coast') === city.id).length
-
-            return (
-              <button
-                key={city.id}
-                type="button"
-                onClick={() => onSelectLocation && onSelectLocation(city.id)}
-                className={`min-h-[38px] px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider font-bold rounded-[2px] transition-all cursor-pointer whitespace-nowrap shrink-0 border ${
-                  isSelected
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
-                    : 'bg-white text-slate-600 border-slate-200/90 hover:border-slate-400 hover:text-slate-900 hover:bg-slate-50'
-                }`}
-              >
-                <span>{city.label}</span>
-                <span className={`ml-1.5 text-[10px] font-normal ${isSelected ? 'text-[#FFF0CA]' : 'text-slate-400'}`}>
-                  ({count})
-                </span>
-              </button>
-            )
-          })}
-        </div>
+          return (
+            <button
+              key={city.id}
+              type="button"
+              onClick={() => onSelectLocation && onSelectLocation(city.id)}
+              className={`min-h-[34px] px-3 py-1 text-xs font-mono uppercase tracking-wider font-semibold rounded-[2px] transition-colors cursor-pointer shrink-0 border ${
+                isSelected
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'
+              }`}
+            >
+              <span>{city.label}</span>
+              <span className={`ml-1.5 text-[10px] font-normal ${isSelected ? 'text-[#FFF0CA]' : 'text-slate-400'}`}>
+                ({count})
+              </span>
+            </button>
+          )
+        })}
       </div>
 
-      {/* 1. STATUS FILTER CONTROLS (STRICTLY ZERO ICONS) */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-mono text-slate-500 uppercase tracking-wider mr-1">Status:</span>
+      {/* 1. FLUSH 4-WAY STATUS SEGMENT SWITCH (APPLE / LINEAR NATIVE STANDARD) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div className="p-1 bg-slate-200/70 border border-slate-200/80 rounded-lg flex items-center gap-1 text-xs font-mono font-bold w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setActiveFilter('ALL')}
-            className={`min-h-[38px] px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider font-bold rounded-[2px] cursor-pointer transition-all border ${
+            className={`flex-1 sm:flex-none min-h-[38px] px-3.5 py-1.5 rounded-md transition-all text-center cursor-pointer ${
               activeFilter === 'ALL'
-                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
-                : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            All Rooms ({rooms.length})
+            <span>All</span>
+            <span className="ml-1 text-[11px] font-normal opacity-70">({rooms.length})</span>
           </button>
+
           <button
             type="button"
             onClick={() => setActiveFilter('DIRTY')}
-            className={`min-h-[38px] px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider font-semibold rounded-[2px] cursor-pointer transition-all border ${
+            className={`flex-1 sm:flex-none min-h-[38px] px-3.5 py-1.5 rounded-md transition-all text-center cursor-pointer ${
               activeFilter === 'DIRTY'
-                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
-                : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'
+                ? 'bg-white text-rose-900 shadow-xs font-bold'
+                : 'text-rose-800 hover:text-rose-950 font-semibold'
             }`}
           >
-            Needs Cleaning ({dirtyCount})
+            <span>Dirty</span>
+            <span className="ml-1 text-[11px] font-normal opacity-80">({dirtyCount})</span>
           </button>
+
           <button
             type="button"
             onClick={() => setActiveFilter('CLEANING')}
-            className={`min-h-[38px] px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider font-semibold rounded-[2px] cursor-pointer transition-all border ${
+            className={`flex-1 sm:flex-none min-h-[38px] px-3.5 py-1.5 rounded-md transition-all text-center cursor-pointer ${
               activeFilter === 'CLEANING'
-                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
-                : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'
+                ? 'bg-white text-amber-900 shadow-xs font-bold'
+                : 'text-amber-800 hover:text-amber-950 font-semibold'
             }`}
           >
-            Being Cleaned ({cleaningCount})
+            <span>Clean</span>
+            <span className="ml-1 text-[11px] font-normal opacity-80">({cleaningCount})</span>
           </button>
+
           <button
             type="button"
             onClick={() => setActiveFilter('READY')}
-            className={`min-h-[38px] px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider font-semibold rounded-[2px] cursor-pointer transition-all border ${
+            className={`flex-1 sm:flex-none min-h-[38px] px-3.5 py-1.5 rounded-md transition-all text-center cursor-pointer ${
               activeFilter === 'READY'
-                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
-                : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'
+                ? 'bg-white text-slate-900 shadow-xs font-bold'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Clean &amp; Ready ({readyCount})
+            <span>Ready</span>
+            <span className="ml-1 text-[11px] font-normal opacity-70">({readyCount})</span>
           </button>
         </div>
 
-        <div className="text-xs font-mono text-slate-500">
+        <div className="text-[11px] font-mono text-slate-500 hidden sm:block">
           Check off 4 steps to approve room for front desk
         </div>
       </div>
