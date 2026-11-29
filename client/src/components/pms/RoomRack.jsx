@@ -92,11 +92,11 @@ export default function RoomRack({
     <div className="space-y-6">
       {/* Hairline Status Filter Bar (Strictly Zero Icons, Pure Text Buttons) */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 pb-3">
-        <div className="flex items-center gap-2 overflow-x-auto text-xs font-mono">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none text-xs font-mono py-0.5">
           <button
             type="button"
             onClick={() => setActiveFilter('ALL')}
-            className={`px-3.5 py-1.5 rounded-[2px] transition-all cursor-pointer font-bold uppercase tracking-wider text-[11px] ${
+            className={`px-3.5 py-1.5 rounded-[2px] transition-all cursor-pointer font-bold uppercase tracking-wider text-[11px] whitespace-nowrap shrink-0 ${
               activeFilter === 'ALL'
                 ? 'bg-slate-900 text-white shadow-2xs'
                 : 'bg-white border border-slate-200 text-slate-700 hover:border-slate-400'
@@ -107,7 +107,7 @@ export default function RoomRack({
           <button
             type="button"
             onClick={() => setActiveFilter('AVAILABLE')}
-            className={`px-3.5 py-1.5 rounded-[2px] transition-all cursor-pointer font-bold uppercase tracking-wider text-[11px] ${
+            className={`px-3.5 py-1.5 rounded-[2px] transition-all cursor-pointer font-bold uppercase tracking-wider text-[11px] whitespace-nowrap shrink-0 ${
               activeFilter === 'AVAILABLE'
                 ? 'bg-slate-900 text-white shadow-2xs'
                 : 'bg-white border border-slate-200 text-slate-700 hover:border-slate-400'
@@ -118,7 +118,7 @@ export default function RoomRack({
           <button
             type="button"
             onClick={() => setActiveFilter('OCCUPIED')}
-            className={`px-3.5 py-1.5 rounded-[2px] transition-all cursor-pointer font-bold uppercase tracking-wider text-[11px] ${
+            className={`px-3.5 py-1.5 rounded-[2px] transition-all cursor-pointer font-bold uppercase tracking-wider text-[11px] whitespace-nowrap shrink-0 ${
               activeFilter === 'OCCUPIED'
                 ? 'bg-slate-900 text-white shadow-2xs'
                 : 'bg-white border border-slate-200 text-slate-700 hover:border-slate-400'
@@ -129,7 +129,7 @@ export default function RoomRack({
           <button
             type="button"
             onClick={() => setActiveFilter('TURNOVER')}
-            className={`px-3.5 py-1.5 rounded-[2px] transition-all cursor-pointer font-bold uppercase tracking-wider text-[11px] ${
+            className={`px-3.5 py-1.5 rounded-[2px] transition-all cursor-pointer font-bold uppercase tracking-wider text-[11px] whitespace-nowrap shrink-0 ${
               activeFilter === 'TURNOVER'
                 ? 'bg-slate-900 text-white shadow-2xs'
                 : 'bg-white border border-slate-200 text-slate-700 hover:border-slate-400'
@@ -140,7 +140,7 @@ export default function RoomRack({
           <button
             type="button"
             onClick={() => setActiveFilter('MAINTENANCE')}
-            className={`px-3.5 py-1.5 rounded-[2px] transition-all cursor-pointer font-bold uppercase tracking-wider text-[11px] ${
+            className={`px-3.5 py-1.5 rounded-[2px] transition-all cursor-pointer font-bold uppercase tracking-wider text-[11px] whitespace-nowrap shrink-0 ${
               activeFilter === 'MAINTENANCE'
                 ? 'bg-slate-900 text-white shadow-2xs'
                 : 'bg-white border border-slate-200 text-slate-700 hover:border-slate-400'
@@ -150,15 +150,15 @@ export default function RoomRack({
           </button>
         </div>
 
-        <span className="text-[11px] font-mono text-slate-400">
+        <span className="text-[11px] font-mono text-slate-400 whitespace-nowrap shrink-0">
           Showing {filteredRooms.length} of {rooms.length} Suites
         </span>
       </div>
 
       {/* Comprehensive Suite Inventory Table */}
       <div className="bg-white border border-slate-200/90 rounded-[2px] shadow-xs overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-slate-200/80 bg-[#FAF8F5]/60 flex items-center justify-between">
-          <div>
+        <div className="p-4 sm:p-5 border-b border-slate-200/80 bg-[#FAF8F5]/60 flex items-center justify-between gap-4">
+          <div className="min-w-0 pr-2">
             <h3 className="font-serif-grand text-base font-bold text-slate-900">
               Comprehensive Suite Inventory ({rooms.length} Residences)
             </h3>
@@ -166,7 +166,7 @@ export default function RoomRack({
               Live physical room statuses, housekeeping clearances, and occupancy.
             </p>
           </div>
-          <span className="text-xs font-mono text-slate-500">Floor-by-Floor Hierarchy</span>
+          <span className="text-xs font-mono text-slate-500 whitespace-nowrap shrink-0">Floor-by-Floor Hierarchy</span>
         </div>
 
         {filteredRooms.length === 0 ? (
