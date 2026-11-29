@@ -96,21 +96,19 @@ export default function NewTicketModal({ isOpen, onClose, rooms = [], onSubmitTi
     }
   }, [isOpen, initialRoomNumber])
 
-  // Fluid Hardware-Accelerated Mount/Unmount lifecycle
+  // Fluid Hardware-Accelerated Mount/Unmount lifecycle (<180ms)
   useEffect(() => {
     if (isOpen) {
       setIsRendered(true)
       const raf = requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setIsVisible(true)
-        })
+        setIsVisible(true)
       })
       return () => cancelAnimationFrame(raf)
     } else {
       setIsVisible(false)
       const timer = setTimeout(() => {
         setIsRendered(false)
-      }, 200)
+      }, 180)
       return () => clearTimeout(timer)
     }
   }, [isOpen])
