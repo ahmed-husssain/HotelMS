@@ -252,6 +252,9 @@ export default function HousekeepingPage() {
         {activeTab === 'CLEANING' && (
           <CleaningQueue
             rooms={rooms}
+            allRooms={allRooms}
+            selectedLocation={selectedLocation}
+            onSelectLocation={setSelectedLocation}
             onToggleTask={updateCleaningTask}
             onCertifyReady={certifyRoomReady}
             onOpenReportTicket={handleOpenRoomTicket}

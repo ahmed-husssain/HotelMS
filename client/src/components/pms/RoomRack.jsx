@@ -213,7 +213,7 @@ export default function RoomRack({
                             {room.name}
                           </strong>
                           <span className="text-[10px] text-slate-400 uppercase tracking-wider block mt-0.5">
-                            {room.tier || 'Luxury Suite'} &bull; {room.city || (room.locationId === 'hunza' ? 'Hunza' : room.locationId === 'lahore' ? 'Lahore' : room.locationId === 'murree' ? 'Murree' : 'Sindh Coast')}
+                            {room.tier || 'Luxury Suite'} &bull; {room.city || (room.locationId === 'hunza' ? 'Hunza' : room.locationId === 'lahore' ? 'Lahore' : room.locationId === 'murree' ? 'Murree' : 'Sindh')}
                           </span>
                         </td>
 

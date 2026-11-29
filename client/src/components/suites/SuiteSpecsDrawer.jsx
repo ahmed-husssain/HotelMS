@@ -56,13 +56,13 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
   const advanceDepositPreview = Math.round(residence.nightlyRate * 0.3)
 
   const locMap = {
-    'sindh-coast': 'Sindh Coast',
-    hunza: 'Hunza Valley',
+    'sindh-coast': 'Sindh',
+    hunza: 'Hunza',
     lahore: 'Lahore',
     murree: 'Murree',
   }
   const branchLabel = locMap[residence?.locationId] || residence?.locationName || 'Stayza Sanctuary'
-  const locationAddress = residence?.city || (residence?.locationId === 'hunza' ? 'Karimabad, Hunza Valley, Gilgit-Baltistan' : 'Sindh Coast, Pakistan')
+  const locationAddress = residence?.city || (residence?.locationId === 'hunza' ? 'Karimabad, Hunza, Gilgit-Baltistan' : 'Sindh, Pakistan')
 
   // Architectural specifications mapped by suite tier for all 7 keys
   const specs = {

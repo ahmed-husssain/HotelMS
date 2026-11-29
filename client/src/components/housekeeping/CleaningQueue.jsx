@@ -1,5 +1,13 @@
 import React, { useState, useEffect } from 'react'
 
+const CITIES = [
+  { id: 'all', label: 'All Cities' },
+  { id: 'sindh-coast', label: 'Sindh' },
+  { id: 'hunza', label: 'Hunza' },
+  { id: 'lahore', label: 'Lahore' },
+  { id: 'murree', label: 'Murree' },
+]
+
 /**
  * CleaningQueue — Option A Architectural Floor Matrix
  * 
@@ -13,12 +21,17 @@ import React, { useState, useEffect } from 'react'
  */
 export default function CleaningQueue({
   rooms = [],
+  allRooms = [],
+  selectedLocation = 'all',
+  onSelectLocation,
   onToggleTask,
   onCertifyReady,
   onOpenReportTicket,
 }) {
   const [activeFilter, setActiveFilter] = useState('ALL') // 'ALL' | 'DIRTY' | 'CLEANING' | 'READY'
   const [selectedDetailRoom, setSelectedDetailRoom] = useState(null)
+
+  const baseRooms = allRooms && allRooms.length > 0 ? allRooms : rooms
 
   // Body scroll lock effect when room detail drawer is open
   useEffect(() => {
@@ -89,18 +102,65 @@ export default function CleaningQueue({
   }
 
   return (
-    <div className="space-y-8">
-      {/* 1. FILTER CONTROLS (STRICTLY ZERO ICONS) */}
+    <div className="space-y-6 sm:space-y-8">
+      {/* 0. LOCATION / CITY FILTER RIBBON (OPTION 1) */}
+      <div className="bg-white border border-slate-200/90 rounded-[2px] p-3.5 sm:p-4 shadow-xs space-y-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 font-bold block">
+              Filter by Location
+            </span>
+            <span className="text-xs font-mono text-slate-900 font-bold">
+              {selectedLocation === 'all'
+                ? `All Hotel Cities (${baseRooms.length} Suites)`
+                : `${CITIES.find((c) => c.id === selectedLocation)?.label || 'Property'} • ${rooms.length} Suites`}
+            </span>
+          </div>
+          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold self-start sm:self-auto">
+            Viewing: {selectedLocation === 'all' ? 'All Portfolio' : CITIES.find((c) => c.id === selectedLocation)?.label}
+          </span>
+        </div>
+
+        {/* City Filter Buttons */}
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none pt-1 max-w-full">
+          {CITIES.map((city) => {
+            const isSelected = selectedLocation === city.id
+            const count = city.id === 'all'
+              ? baseRooms.length
+              : baseRooms.filter((r) => (r.locationId || 'sindh-coast') === city.id).length
+
+            return (
+              <button
+                key={city.id}
+                type="button"
+                onClick={() => onSelectLocation && onSelectLocation(city.id)}
+                className={`min-h-[38px] px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider font-bold rounded-[2px] transition-all cursor-pointer whitespace-nowrap shrink-0 border ${
+                  isSelected
+                    ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                    : 'bg-white text-slate-600 border-slate-200/90 hover:border-slate-400 hover:text-slate-900 hover:bg-slate-50'
+                }`}
+              >
+                <span>{city.label}</span>
+                <span className={`ml-1.5 text-[10px] font-normal ${isSelected ? 'text-[#FFF0CA]' : 'text-slate-400'}`}>
+                  ({count})
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* 1. STATUS FILTER CONTROLS (STRICTLY ZERO ICONS) */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-mono text-slate-500 uppercase tracking-wider mr-1">Show:</span>
+          <span className="text-xs font-mono text-slate-500 uppercase tracking-wider mr-1">Status:</span>
           <button
             type="button"
             onClick={() => setActiveFilter('ALL')}
-            className={`min-h-[40px] px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider font-bold rounded-[2px] cursor-pointer transition-all ${
+            className={`min-h-[38px] px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider font-bold rounded-[2px] cursor-pointer transition-all border ${
               activeFilter === 'ALL'
-                ? 'bg-slate-900 text-white shadow-2xs'
-                : 'bg-white border border-slate-200 text-slate-700 hover:border-slate-400'
+                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'
             }`}
           >
             All Rooms ({rooms.length})
@@ -108,10 +168,10 @@ export default function CleaningQueue({
           <button
             type="button"
             onClick={() => setActiveFilter('DIRTY')}
-            className={`min-h-[40px] px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider font-semibold rounded-[2px] cursor-pointer transition-all ${
+            className={`min-h-[38px] px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider font-semibold rounded-[2px] cursor-pointer transition-all border ${
               activeFilter === 'DIRTY'
-                ? 'bg-slate-900 text-white shadow-2xs'
-                : 'bg-white border border-slate-200 text-slate-700 hover:border-slate-400'
+                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'
             }`}
           >
             Needs Cleaning ({dirtyCount})
@@ -119,10 +179,10 @@ export default function CleaningQueue({
           <button
             type="button"
             onClick={() => setActiveFilter('CLEANING')}
-            className={`min-h-[40px] px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider font-semibold rounded-[2px] cursor-pointer transition-all ${
+            className={`min-h-[38px] px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider font-semibold rounded-[2px] cursor-pointer transition-all border ${
               activeFilter === 'CLEANING'
-                ? 'bg-slate-900 text-white shadow-2xs'
-                : 'bg-white border border-slate-200 text-slate-700 hover:border-slate-400'
+                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'
             }`}
           >
             Being Cleaned ({cleaningCount})
@@ -130,10 +190,10 @@ export default function CleaningQueue({
           <button
             type="button"
             onClick={() => setActiveFilter('READY')}
-            className={`min-h-[40px] px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider font-semibold rounded-[2px] cursor-pointer transition-all ${
+            className={`min-h-[38px] px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider font-semibold rounded-[2px] cursor-pointer transition-all border ${
               activeFilter === 'READY'
-                ? 'bg-slate-900 text-white shadow-2xs'
-                : 'bg-white border border-slate-200 text-slate-700 hover:border-slate-400'
+                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'
             }`}
           >
             Clean &amp; Ready ({readyCount})
@@ -146,7 +206,24 @@ export default function CleaningQueue({
       </div>
 
       {/* 2. OPTION A: ARCHITECTURAL FLOOR MATRIX */}
-      <div className="space-y-10">
+      {rooms.length === 0 ? (
+        <div className="p-12 text-center bg-white border border-slate-200/90 rounded-[2px] shadow-xs space-y-3">
+          <p className="font-serif-grand text-lg text-slate-900 font-bold">
+            No Suites Found in {CITIES.find((c) => c.id === selectedLocation)?.label || 'Selected Location'}
+          </p>
+          <p className="text-xs font-mono text-slate-500">
+            There are currently no suites assigned to this location filter.
+          </p>
+          <button
+            type="button"
+            onClick={() => onSelectLocation && onSelectLocation('all')}
+            className="px-4 py-2 bg-slate-900 text-white text-xs font-mono uppercase tracking-wider font-bold rounded-[2px] hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            Show All Cities &rarr;
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-10">
         {floorSections.map((floor) => {
           const floorRooms = getFilteredRoomsForFloor(floor.level)
           if (floorRooms.length === 0 && activeFilter !== 'ALL') return null
@@ -223,7 +300,7 @@ export default function CleaningQueue({
                                 {room.name || room.tier || 'Luxury Suite'}
                               </span>
                               <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
-                                {room.city || (room.locationId === 'hunza' ? 'Hunza Valley' : room.locationId === 'lahore' ? 'Lahore' : room.locationId === 'murree' ? 'Murree' : 'Sindh Coast')}
+                                {room.city || (room.locationId === 'hunza' ? 'Hunza' : room.locationId === 'lahore' ? 'Lahore' : room.locationId === 'murree' ? 'Murree' : 'Sindh')}
                               </span>
                             </div>
                             <span className={`inline-block text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 border rounded-[2px] shrink-0 ${statusClasses}`}>
@@ -342,6 +419,7 @@ export default function CleaningQueue({
           )
         })}
       </div>
+      )}
 
       {/* 3. ROOM DETAIL DRAWER (PROGRESSIVE DISCLOSURE — ZERO ICONS) */}
       {selectedDetailRoom && (

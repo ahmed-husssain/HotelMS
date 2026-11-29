@@ -82,8 +82,8 @@ export default function RoomPricing({
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-xs font-mono shrink-0 max-w-full pb-1 sm:pb-0">
           {[
             { id: 'all', label: `All Branches (${rooms.length || 18})` },
-            { id: 'sindh-coast', label: 'Sindh Coast' },
-            { id: 'hunza', label: 'Hunza Valley' },
+            { id: 'sindh-coast', label: 'Sindh' },
+            { id: 'hunza', label: 'Hunza' },
             { id: 'lahore', label: 'Lahore' },
             { id: 'murree', label: 'Murree' },
           ].map((loc) => (
@@ -123,7 +123,7 @@ export default function RoomPricing({
                   <td className="py-3.5 px-5 font-bold text-slate-900 whitespace-nowrap">
                     {room.name}
                     <span className="block text-[10px] text-slate-400 font-normal">
-                      {room.roomNumber} &bull; {room.city || (room.locationId === 'hunza' ? 'Hunza Valley' : room.locationId === 'lahore' ? 'Lahore' : room.locationId === 'murree' ? 'Murree' : 'Sindh Coast')}
+                      {room.roomNumber} &bull; {room.city || (room.locationId === 'hunza' ? 'Hunza' : room.locationId === 'lahore' ? 'Lahore' : room.locationId === 'murree' ? 'Murree' : 'Sindh')}
                     </span>
                   </td>
                   <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">{room.tier}</td>

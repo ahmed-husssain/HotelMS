@@ -299,7 +299,7 @@ export default function NavMenu({
                 {availableSuitesCount !== null ? `${availableSuitesCount} Available Suites` : 'Coastal Suites Ready'}
               </span>
               <span className="text-slate-400 text-[9px] uppercase tracking-wider">
-                Stayza Resorts &middot; Sindh Coast
+                Stayza Resorts &middot; Sindh
               </span>
             </div>
           </div>

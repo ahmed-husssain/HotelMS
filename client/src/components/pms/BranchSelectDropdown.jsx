@@ -12,8 +12,8 @@ import { useState, useRef, useEffect, useId } from 'react'
 
 const BRANCHES = [
   { id: 'all', label: 'All Branches', rooms: 18 },
-  { id: 'sindh-coast', label: 'Sindh Coast', rooms: 5 },
-  { id: 'hunza', label: 'Hunza Valley', rooms: 5 },
+  { id: 'sindh-coast', label: 'Sindh', rooms: 5 },
+  { id: 'hunza', label: 'Hunza', rooms: 5 },
   { id: 'lahore', label: 'Lahore', rooms: 4 },
   { id: 'murree', label: 'Murree', rooms: 4 },
 ]

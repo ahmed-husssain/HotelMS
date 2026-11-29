@@ -26,14 +26,14 @@ const ARCHITECTURAL_COLLECTIONS = [
   },
   {
     id: 'sindh-coast',
-    label: 'Sindh Coast',
+    label: 'Sindh',
     keys: '5 Suites',
     subtitle: 'Cliffside Ocean Sanctuary • Karachi, Sindh',
     matcher: (r) => r.locationId === 'sindh-coast',
   },
   {
     id: 'hunza',
-    label: 'Hunza Valley',
+    label: 'Hunza',
     keys: '5 Suites',
     subtitle: 'Karakoram Alpine Glacial Sanctuary • Gilgit-Baltistan',
     matcher: (r) => r.locationId === 'hunza',

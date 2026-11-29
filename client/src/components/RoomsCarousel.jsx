@@ -224,8 +224,8 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
   // Simple, elegant branch label without jargon (Fix 2)
   const branchLabel = useMemo(() => {
     const locMap = {
-      'sindh-coast': 'Sindh Coast',
-      hunza: 'Hunza Valley',
+      'sindh-coast': 'Sindh',
+      hunza: 'Hunza',
       lahore: 'Lahore',
       murree: 'Murree',
     }
