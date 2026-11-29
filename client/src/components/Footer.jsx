@@ -114,7 +114,92 @@ export default function Footer() {
       {/* 2. CORE DIRECTORY & INTEGRATED BASELINE */}
       {/* ============================================================== */}
       <div className="max-w-7xl mx-auto px-6 sm:px-10 py-6 sm:py-8 relative z-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 lg:gap-10 items-start">
+
+        {/* ============================================================== */}
+        {/* MOBILE DIRECTORY (sm:hidden) — Quiet Luxury Option A           */}
+        {/* ============================================================== */}
+        <div className="sm:hidden space-y-6">
+          {/* Brand Signature */}
+          <div className="pb-5 border-b border-[#E5DFD5]">
+            <BrandLogo variant="full" theme="dark" size="sm" showSubtitle={true} to="/" />
+            <p className="text-xs text-[#57534E] mt-3 leading-relaxed font-light">
+              Private cliffside residences and bespoke ocean hospitality above the Arabian Sea.
+            </p>
+          </div>
+
+          {/* Directory: 2-Column Balanced Minimal Layout */}
+          <div className="py-2 border-b border-[#E5DFD5] pb-5 grid grid-cols-2 gap-4 text-xs">
+            {/* Col 1: Residences */}
+            <div>
+              <span className="text-[10px] font-mono tracking-[0.2em] font-semibold text-slate-900 uppercase block mb-3">
+                Residences
+              </span>
+              <div className="space-y-2.5">
+                <Link to="/reserve?room=301" className="block group">
+                  <span className="font-medium text-slate-900 block leading-tight group-hover:text-amber-800 transition-colors">Suite 301</span>
+                  <span className="text-[10px] font-mono text-slate-500 block">PKR 110k / nt</span>
+                </Link>
+                <Link to="/reserve?room=204" className="block group">
+                  <span className="font-medium text-slate-900 block leading-tight group-hover:text-amber-800 transition-colors">Villa 204</span>
+                  <span className="text-[10px] font-mono text-slate-500 block">PKR 75k / nt</span>
+                </Link>
+                <Link to="/reserve?room=102" className="block group">
+                  <span className="font-medium text-slate-900 block leading-tight group-hover:text-amber-800 transition-colors">Pavilion 102</span>
+                  <span className="text-[10px] font-mono text-slate-500 block">PKR 95k / nt</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Col 2: The Estate */}
+            <div>
+              <span className="text-[10px] font-mono tracking-[0.2em] font-semibold text-slate-900 uppercase block mb-3">
+                The Estate
+              </span>
+              <div className="space-y-2.5 text-[#57534E] text-[11px] leading-snug">
+                <Link to="/estate#spa" className="block hover:text-slate-900 transition-colors">Cedar Spa</Link>
+                <Link to="/estate#dining" className="block hover:text-slate-900 transition-colors">Harvest Pavilion</Link>
+                <Link to="/estate" className="block hover:text-slate-900 transition-colors">Private Valet</Link>
+                <Link to="/estate" className="block hover:text-slate-900 transition-colors">Boat Charters</Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Concierge Inquiries */}
+          <div className="py-2 border-b border-[#E5DFD5] pb-5 space-y-1 text-xs font-mono">
+            <span className="text-[10px] tracking-[0.2em] font-semibold text-slate-900 uppercase block mb-2 font-mono">
+              Concierge Inquiries
+            </span>
+            <div>
+              <a href="tel:+922138900000" className="text-slate-900 hover:text-amber-800 transition-colors font-medium">
+                +92 21 3890 0000
+              </a>
+            </div>
+            <div>
+              <a href="mailto:hello@stayza.com" className="text-slate-600 hover:text-slate-900 transition-colors text-[11px]">
+                hello@stayza.com
+              </a>
+            </div>
+            <p className="text-[10px] text-slate-400 font-sans-clean pt-1 leading-normal">
+              Beachfront Avenue, Coastal Highway, Thatta, Sindh
+            </p>
+          </div>
+
+          {/* Portals & Access Row */}
+          <div className="py-2 border-b border-[#E5DFD5] pb-4 flex items-center justify-between text-xs font-mono">
+            <Link to="/my-stay" className="text-slate-800 hover:text-slate-950 font-medium tracking-wide">
+              Guest Portal &rarr;
+            </Link>
+            <span className="text-slate-300">&bull;</span>
+            <Link to="/login" className="text-slate-800 hover:text-slate-950 font-medium tracking-wide">
+              Staff Sign In &rarr;
+            </Link>
+          </div>
+        </div>
+
+        {/* ============================================================== */}
+        {/* DESKTOP DIRECTORY (hidden sm:grid) — 100% Identical & Intact   */}
+        {/* ============================================================== */}
+        <div className="hidden sm:grid sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 lg:gap-10 items-start">
           
           {/* Column 1: Brand & Contact */}
           <div className="space-y-3">
