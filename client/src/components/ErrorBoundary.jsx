@@ -11,11 +11,16 @@ import BrandLogo from './BrandLogo'
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props)
-    this.state = { hasError: false, error: null, errorInfo: null }
+    this.state = { hasError: false, isChunkError: false, error: null, errorInfo: null }
   }
 
   static getDerivedStateFromError(error) {
-    return { hasError: true, error }
+    const isChunkLoadFailed =
+      error?.message?.includes('Failed to fetch dynamically imported module') ||
+      error?.message?.includes('Loading chunk') ||
+      error?.message?.includes('dynamically imported module')
+
+    return { hasError: true, isChunkError: Boolean(isChunkLoadFailed), error }
   }
 
   componentDidCatch(error, errorInfo) {
@@ -44,12 +49,24 @@ export default class ErrorBoundary extends React.Component {
 
   handleReset = () => {
     sessionStorage.removeItem('stayza_chunk_retry')
-    this.setState({ hasError: false, error: null, errorInfo: null })
+    this.setState({ hasError: false, isChunkError: false, error: null, errorInfo: null })
     window.location.href = '/'
   }
 
   render() {
     if (this.state.hasError) {
+      // If error is just a stale chunk mismatch from a new deployment, render smooth silent loading
+      if (this.state.isChunkError) {
+        return (
+          <div className="min-h-screen min-h-dvh bg-[#FAF8F5] flex flex-col items-center justify-center p-6 text-slate-900">
+            <div className="w-6 h-6 border-2 border-slate-300 border-t-slate-900 rounded-full animate-spin mb-3" />
+            <span className="text-[11px] font-mono uppercase tracking-widest text-slate-500 font-semibold">
+              Loading...
+            </span>
+          </div>
+        )
+      }
+
       const isDev = import.meta.env?.DEV ?? false
 
       return (

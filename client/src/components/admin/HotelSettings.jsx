@@ -60,8 +60,7 @@ export default function HotelSettings({
       <div className="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-600" />
-            <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-900 font-bold">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-slate-600 font-bold">
               System Configuration
             </span>
           </div>

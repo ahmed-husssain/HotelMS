@@ -14,7 +14,7 @@ import RoomsPage from './pages/RoomsPage'
 import EstatePage from './pages/EstatePage'
 import BookingPage from './pages/BookingPage'
 
-// Safe Lazy Helper: Automatically reloads if a new deployment changed chunk hashes
+// Safe Lazy Helper: Automatically reloads silently if a new deployment changed chunk hashes
 function safeLazy(importer) {
   return lazy(() =>
     importer().catch((error) => {
@@ -23,6 +23,7 @@ function safeLazy(importer) {
       if (!sessionStorage.getItem(key)) {
         sessionStorage.setItem(key, '1')
         window.location.reload()
+        return new Promise(() => {})
       }
       throw error
     })

@@ -184,7 +184,7 @@ export default function RegisterPage() {
           <Link to="/" className="flex items-center gap-1">
             <span className="font-display font-black tracking-[0.25em] text-base text-slate-900">STAYZA</span>
           </Link>
-          <span className="w-2 h-2 rounded-full bg-emerald-600" />
+          <div className="w-2" />
         </div>
 
         {/* 2. DESKTOP LEFT 5 COLUMNS — Local Photographic Stage */}

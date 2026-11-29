@@ -47,7 +47,6 @@ export default function AdminPage() {
           </Link>
           <span className="text-slate-300">|</span>
           <div className="flex items-center gap-2 text-xs font-mono text-slate-800 font-bold uppercase tracking-wider">
-            <span className="w-2 h-2 rounded-full bg-emerald-600" />
             <span>General Manager &bull; Executive Operations</span>
           </div>
         </div>
@@ -86,8 +85,7 @@ export default function AdminPage() {
             <span>&larr;</span>
           </Link>
           <BrandLogo variant="wordmark" theme="dark" size="sm" />
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider uppercase bg-emerald-50 text-emerald-950 border border-emerald-200 shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider uppercase bg-slate-100 text-slate-800 border border-slate-200 shrink-0">
             <span>GM</span>
           </span>
         </div>

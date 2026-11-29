@@ -147,8 +147,7 @@ export default function FrontDeskPage() {
               &larr;
             </Link>
             <span className="font-serif-grand text-base font-bold tracking-tight text-slate-900">STAYZA</span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 font-mono text-[9px] text-emerald-900 font-bold uppercase tracking-wider">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200/80 font-mono text-[9px] text-slate-800 font-bold uppercase tracking-wider">
               Front Desk
             </span>
           </div>
@@ -192,8 +191,7 @@ export default function FrontDeskPage() {
             <span className="text-slate-300">|</span>
             <div className="flex items-center gap-2.5">
               <span className="font-serif-grand text-lg font-bold tracking-tight text-slate-900">STAYZA</span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 font-mono text-[10px] text-emerald-900 font-bold uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200/80 font-mono text-[10px] text-slate-800 font-bold uppercase tracking-wider">
                 Front Desk
               </span>
             </div>

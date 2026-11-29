@@ -374,13 +374,12 @@ export default function Footer() {
                 className="group block py-1.5 hover:border-[#121619] transition-colors"
               >
                 <div className="flex items-center justify-between text-[#44403C]">
-                  <span className="text-[11px] font-mono group-hover:text-[#121619] transition-colors flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-slate-500 group-hover:bg-emerald-600 transition-colors" />
+                  <span className="text-[11px] font-mono group-hover:text-[#121619] transition-colors">
                     Staff Portal
                   </span>
                   <span className="font-mono text-xs text-[#57534E] group-hover:translate-x-1 transition-transform">&rarr;</span>
                 </div>
-                <span className="text-[9px] font-mono text-[#57534E] block mt-0.5 pl-3">
+                <span className="text-[9px] font-mono text-[#57534E] block mt-0.5">
                   Front Desk, Housekeeping &amp; General Manager
                 </span>
               </Link>

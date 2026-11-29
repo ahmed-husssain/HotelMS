@@ -1009,7 +1009,6 @@ export default function GuestPortalPage() {
                   }`}
                   title="View Folio & Room Bill"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                   <span>{currentBooking.roomNumber || 'Suite 301'}</span>
                   <span className={guestTheme === 'dark' ? 'text-slate-600' : 'text-slate-300'}>|</span>
                   <span className="text-emerald-700 dark:text-emerald-400 font-extrabold">
@@ -1077,10 +1076,9 @@ export default function GuestPortalPage() {
             <BrandLogo variant="wordmark" theme={guestTheme === 'dark' ? 'light' : 'dark'} size="sm" />
           </div>
 
-          {/* Center: Suite Identifier & Live Dot (Zero Huge Banner) */}
+          {/* Center: Suite Identifier (Zero Huge Banner) */}
           {isUnlocked && (
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse shrink-0" />
               <div className="flex items-baseline gap-1.5 font-mono text-xs sm:text-sm">
                 <span className={`font-bold uppercase tracking-wider ${guestTheme === 'dark' ? 'text-slate-100' : 'text-slate-900'}`}>
                   {currentBooking.roomNumber || 'Suite 301'}
@@ -1252,8 +1250,7 @@ export default function GuestPortalPage() {
                     <h3 className="font-syne font-bold text-sm sm:text-base leading-tight">
                       {currentUser?.name || currentBooking.guestName || 'Guest Profile'}
                     </h3>
-                    <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 uppercase tracking-widest font-semibold flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                    <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-widest font-semibold flex items-center gap-1">
                       Verified Stayza Guest
                     </span>
                   </div>
@@ -1914,12 +1911,11 @@ export default function GuestPortalPage() {
         <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 w-full space-y-6">
           {/* Live Service Notification Toast */}
           {serviceFeedbackNotice && (
-            <div className="p-3 bg-emerald-950 text-emerald-200 text-xs font-mono flex items-center justify-between rounded-[2px] shadow-lg border border-emerald-800 animate-fade-in">
+            <div className="p-3 bg-slate-900 text-slate-100 text-xs font-mono flex items-center justify-between rounded-[2px] shadow-lg border border-slate-700 animate-fade-in">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
                 <span>{serviceFeedbackNotice}</span>
               </div>
-              <span className="text-[10px] text-emerald-400 uppercase tracking-widest font-bold">
+              <span className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">
                 LIVE DISPATCH
               </span>
             </div>
@@ -2242,8 +2238,7 @@ export default function GuestPortalPage() {
                         STAYZA &bull; IN-RESIDENCE SUITE PASS
                       </span>
                       <div className="flex items-center gap-2 font-mono text-[10px] sm:text-[11px] text-[#A89E90] tracking-widest uppercase">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                        <span className="text-emerald-400 font-bold">IN RESIDENCE</span>
+                        <span className="font-bold">IN RESIDENCE</span>
                       </div>
                     </div>
 
@@ -2636,7 +2631,6 @@ export default function GuestPortalPage() {
                 <div className="p-4 bg-white border border-slate-200/90 rounded-xl shadow-xs space-y-3">
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                     <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                       <span className="font-mono text-xs font-bold uppercase tracking-wider text-slate-900">
                         Kitchen Order Tracker &bull; {orderedServices.filter((s) => s.category === 'Dining').length}{' '}
                         {orderedServices.filter((s) => s.category === 'Dining').length === 1 ? 'Item' : 'Items'}

@@ -55,8 +55,7 @@ export default function GuestInfoForm({
         </div>
 
         {currentUser ? (
-          <span className="text-[11px] font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+          <span className="text-[11px] font-mono text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full font-semibold flex items-center">
             Verified &bull; {currentUser.name}
           </span>
         ) : (
@@ -186,7 +185,7 @@ export default function GuestInfoForm({
               <label className="text-[11px] font-mono text-slate-700 uppercase tracking-wider font-semibold block">
                 Create Account Password (Optional)
               </label>
-              <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded font-medium">
+              <span className="text-[10px] font-mono text-slate-600 bg-slate-200/70 px-2 py-0.5 rounded font-medium">
                 Instant Auto-Login
               </span>
             </div>
@@ -219,9 +218,6 @@ export default function GuestInfoForm({
                 )}
               </button>
             </div>
-            <p className="text-[10px] text-slate-500 font-mono">
-              Save your profile to access your digital room key, view invoices, and control suite climate anytime.
-            </p>
           </div>
         )}
       </div>

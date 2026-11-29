@@ -160,7 +160,6 @@ export default function RoomRack({
         <div className="p-4 sm:p-5 border-b border-slate-200/80 bg-[#FAF8F5]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 shrink-0" />
               <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
                 Comprehensive Suite Inventory
               </h3>
