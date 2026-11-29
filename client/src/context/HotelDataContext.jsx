@@ -122,23 +122,63 @@ const INITIAL_ARRIVALS = [
 const INITIAL_GUEST_REQUESTS = [
   {
     id: 'REQ-501',
-    roomNumber: 'Suite 301',
+    roomNumber: 'SC-301',
     guestName: 'Dr. Tariq Khan',
     request: 'Fresh Egyptian Cotton Linens & Extra Hypoallergenic Pillows',
     category: 'Housekeeping',
+    locationId: 'sindh-coast',
+    city: 'Sindh',
     price: 0,
     requestedAt: '12:30 PM',
     status: 'PENDING',
   },
   {
     id: 'REQ-502',
-    roomNumber: 'Suite 301',
+    roomNumber: 'SC-301',
     guestName: 'Dr. Tariq Khan',
     request: 'Cedar Hot Tub Salt Replenishment & Essential Oil',
     category: 'Spa',
+    locationId: 'sindh-coast',
+    city: 'Sindh',
     price: 6000,
     requestedAt: '01:10 PM',
     status: 'DELIVERED',
+  },
+  {
+    id: 'REQ-503',
+    roomNumber: 'MR-101',
+    guestName: 'Zainab & Bilal Farooq',
+    request: 'Pine Firewood Bundle & Heated Wool Throws',
+    category: 'Housekeeping',
+    locationId: 'murree',
+    city: 'Murree',
+    price: 0,
+    requestedAt: '12:45 PM',
+    status: 'PENDING',
+  },
+  {
+    id: 'REQ-504',
+    roomNumber: 'LH-201',
+    guestName: 'Shahid Mehmood',
+    request: 'Artisanal Cardamom Chai & Extra Bathrobes',
+    category: 'Housekeeping',
+    locationId: 'lahore',
+    city: 'Lahore',
+    price: 0,
+    requestedAt: '01:05 PM',
+    status: 'PENDING',
+  },
+  {
+    id: 'REQ-505',
+    roomNumber: 'HZ-101',
+    guestName: 'Elena Rostova',
+    request: 'Alpine Cedar Herbal Steam Refill & Wool Slippers',
+    category: 'Housekeeping',
+    locationId: 'hunza',
+    city: 'Hunza',
+    price: 0,
+    requestedAt: '01:20 PM',
+    status: 'PENDING',
   },
 ]
 
@@ -224,7 +264,13 @@ export function HotelDataProvider({ children }) {
   const [guestRequests, setGuestRequests] = useState(() => {
     try {
       const saved = localStorage.getItem('stayza_hotel_requests') || localStorage.getItem('habitas_hotel_requests')
-      return saved ? JSON.parse(saved) : INITIAL_GUEST_REQUESTS
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        if (Array.isArray(parsed) && parsed.length >= 4) {
+          return parsed
+        }
+      }
+      return INITIAL_GUEST_REQUESTS
     } catch {
       return INITIAL_GUEST_REQUESTS
     }
@@ -1186,12 +1232,18 @@ export function HotelDataProvider({ children }) {
    * Dispatches request live to Housekeeping feed & appends to Room Folio
    */
   const requestGuestService = (roomNumber, guestName, serviceTitle, price, category = 'Housekeeping') => {
+    const targetRoom = rooms.find((r) => r.roomNumber === roomNumber)
+    const locationId = targetRoom?.locationId || (roomNumber?.startsWith('MR') ? 'murree' : roomNumber?.startsWith('LH') ? 'lahore' : roomNumber?.startsWith('HZ') ? 'hunza' : 'sindh-coast')
+    const city = targetRoom?.city || (locationId === 'murree' ? 'Murree' : locationId === 'lahore' ? 'Lahore' : locationId === 'hunza' ? 'Hunza' : 'Sindh')
+
     const newReq = {
       id: `REQ-${Math.floor(500 + Math.random() * 500)}`,
       roomNumber,
       guestName,
       request: serviceTitle,
       category,
+      locationId,
+      city,
       price,
       requestedAt: 'Just Now',
       status: 'PENDING',

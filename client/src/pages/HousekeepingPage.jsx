@@ -262,6 +262,7 @@ export default function HousekeepingPage() {
           <GuestRequests
             requests={guestRequests}
             onMarkDelivered={markServiceDelivered}
+            defaultCity={selectedLocation}
           />
         )}
 
