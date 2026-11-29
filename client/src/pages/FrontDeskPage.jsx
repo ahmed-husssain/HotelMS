@@ -133,66 +133,50 @@ export default function FrontDeskPage() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-slate-900 font-sans-clean antialiased selection:bg-emerald-100 selection:text-emerald-950">
-      {/* 1. TOP OPERATIONAL HEADER (Modern Quiet Luxury 3-Column Layout) */}
+      {/* 1. TOP OPERATIONAL HEADER (Ultra-Clean Quiet Luxury Header) */}
       <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-slate-200/80">
         {/* Mobile Header (<640px) */}
-        <div className="sm:hidden px-4 py-3 space-y-2.5">
-          {/* Top Row: Navigation, Logo & Staff Exit */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <Link
-                to="/"
-                className="w-8 h-8 flex items-center justify-center text-xs font-mono text-slate-600 hover:text-slate-950 font-bold"
-                title="Return to Hotel Overview"
-              >
-                &larr;
-              </Link>
-              <span className="font-serif-grand text-base font-bold tracking-tight text-slate-900">STAYZA</span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 font-mono text-[9px] text-emerald-900 font-bold uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Front Desk
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 text-xs font-mono">
-              <span className="text-slate-600 font-medium truncate max-w-[100px]">
-                {currentUser?.name ? currentUser.name.split(' ')[0] : 'Sara'}
-              </span>
-              <button
-                type="button"
-                onClick={logout}
-                className="px-2.5 py-1 rounded-lg border border-slate-200 hover:border-slate-300 text-[10px] text-slate-600 hover:text-red-700 font-mono uppercase font-bold cursor-pointer transition-colors active:scale-95"
-              >
-                Exit
-              </button>
-            </div>
+        <div className="sm:hidden px-4 py-3 flex items-center justify-between gap-2">
+          {/* Left: Navigation & Brand */}
+          <div className="flex items-center gap-2">
+            <Link
+              to="/"
+              className="w-8 h-8 flex items-center justify-center text-xs font-mono text-slate-600 hover:text-slate-950 font-bold"
+              title="Return to Hotel Overview"
+            >
+              &larr;
+            </Link>
+            <span className="font-serif-grand text-base font-bold tracking-tight text-slate-900">STAYZA</span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 font-mono text-[9px] text-emerald-900 font-bold uppercase tracking-wider">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Front Desk
+            </span>
           </div>
 
-          {/* Sub Row: Shift Closing Button & Property Selector (Mobile-First 100% Fit) */}
-          <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/50 w-full min-w-0">
-            <div className="flex-1 min-w-0">
-              <BranchSelectDropdown
-                value={selectedLocation}
-                onChange={setSelectedLocation}
-                ariaLabel="Filter by Property Mobile"
-                mobileFullWidth={true}
-              />
-            </div>
+          {/* Right: Shift Action & Exit */}
+          <div className="flex items-center gap-2 text-xs font-mono">
             <button
               type="button"
               onClick={() => setIsZReportOpen(true)}
-              className={`px-2.5 sm:px-3.5 py-2 text-[11px] sm:text-xs font-mono uppercase font-bold tracking-wider rounded-xl transition-all cursor-pointer shadow-xs min-h-[40px] flex items-center shrink-0 active:scale-95 ${
+              className={`px-3 py-1.5 text-[11px] font-mono uppercase font-bold tracking-wider rounded-xl transition-all cursor-pointer shadow-xs min-h-[36px] flex items-center shrink-0 active:scale-95 ${
                 shiftSession?.status === 'CLOSED'
                   ? 'bg-amber-800 hover:bg-amber-900 text-white'
                   : 'bg-slate-900 hover:bg-slate-800 text-[#FFF0CA]'
               }`}
             >
-              {shiftSession?.status === 'CLOSED' ? 'Handover Shift →' : 'Shift Closing →'}
+              {shiftSession?.status === 'CLOSED' ? 'Handover' : 'Shift'}
+            </button>
+            <button
+              type="button"
+              onClick={logout}
+              className="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 text-[10px] text-slate-600 hover:text-red-700 font-mono uppercase font-bold cursor-pointer transition-colors active:scale-95 min-h-[36px]"
+            >
+              Exit
             </button>
           </div>
         </div>
 
-        {/* Desktop Header (>=640px) — Clean 3-Column Luxury Architecture */}
+        {/* Desktop Header (>=640px) — Clean Balanced Brand & Identity Header */}
         <div className="hidden sm:flex max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-3.5 items-center justify-between gap-4">
           
           {/* Left Column: Return to Overview & Station Brand Badge */}
@@ -213,15 +197,6 @@ export default function FrontDeskPage() {
                 Front Desk
               </span>
             </div>
-          </div>
-
-          {/* Center Column: Prominent Architectural Branch Selector Pill */}
-          <div className="flex items-center justify-center">
-            <BranchSelectDropdown
-              value={selectedLocation}
-              onChange={setSelectedLocation}
-              ariaLabel="Filter Front Desk by Property"
-            />
           </div>
 
           {/* Right Column: Staff Profile, Shift Closing & Exit Pill */}
@@ -315,48 +290,63 @@ export default function FrontDeskPage() {
           </div>
         </div>
 
-        {/* Tab Controls (Structured, Clean, Substantial) */}
-        <div className="flex items-center gap-2 sm:gap-3 border-b border-slate-200/80 pb-2 overflow-x-auto scrollbar-none">
-          <button
-            type="button"
-            onClick={() => setActiveTab('QUEUE')}
-            className={`px-3.5 sm:px-4 py-2.5 text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] cursor-pointer transition-colors whitespace-nowrap min-h-[44px] flex items-center ${
-              activeTab === 'QUEUE'
-                ? 'bg-[#0E1201] text-[#FFF0CA]'
-                : 'bg-white hover:bg-slate-50 border border-slate-200 text-slate-700'
-            }`}
-          >
-            Today's Guest Desk ({arrivals.length + occupiedCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('RACK')}
-            className={`px-4 py-2 text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] cursor-pointer transition-colors ${
-              activeTab === 'RACK'
-                ? 'bg-[#0E1201] text-[#FFF0CA]'
-                : 'bg-white hover:bg-slate-50 border border-slate-200 text-slate-700'
-            }`}
-          >
-            All {rooms.length} Suites Status
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('ORDERS')}
-            className={`px-3.5 sm:px-4 py-2.5 text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] cursor-pointer transition-colors whitespace-nowrap min-h-[44px] flex items-center gap-2 ${
-              activeTab === 'ORDERS'
-                ? 'bg-[#0E1201] text-[#FFF0CA]'
-                : 'bg-white hover:bg-slate-50 border border-slate-200 text-slate-700'
-            }`}
-          >
-            <span>Guest Orders &amp; Room Service</span>
-            {pendingOrdersCount > 0 ? (
-              <span className="w-5 h-5 rounded-full bg-amber-500 text-slate-950 text-[10px] flex items-center justify-center font-bold">
-                {pendingOrdersCount}
-              </span>
-            ) : (
-              <span className="text-[10px] text-slate-400 font-mono">({guestRequests.length})</span>
-            )}
-          </button>
+        {/* Tab Controls & Property Filter Toolbar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
+          {/* Tab Buttons */}
+          <div className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto scrollbar-none pb-1 sm:pb-0">
+            <button
+              type="button"
+              onClick={() => setActiveTab('QUEUE')}
+              className={`px-3.5 sm:px-4 py-2.5 text-xs font-mono uppercase font-bold tracking-wider rounded-xl cursor-pointer transition-all whitespace-nowrap min-h-[44px] flex items-center shadow-xs active:scale-98 ${
+                activeTab === 'QUEUE'
+                  ? 'bg-slate-900 text-[#FFF0CA]'
+                  : 'bg-white hover:bg-slate-50 border border-slate-200 text-slate-700'
+              }`}
+            >
+              Today's Guest Desk ({arrivals.length + occupiedCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('RACK')}
+              className={`px-3.5 sm:px-4 py-2.5 text-xs font-mono uppercase font-bold tracking-wider rounded-xl cursor-pointer transition-all whitespace-nowrap min-h-[44px] flex items-center shadow-xs active:scale-98 ${
+                activeTab === 'RACK'
+                  ? 'bg-slate-900 text-[#FFF0CA]'
+                  : 'bg-white hover:bg-slate-50 border border-slate-200 text-slate-700'
+              }`}
+            >
+              All {rooms.length} Suites Status
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('ORDERS')}
+              className={`px-3.5 sm:px-4 py-2.5 text-xs font-mono uppercase font-bold tracking-wider rounded-xl cursor-pointer transition-all whitespace-nowrap min-h-[44px] flex items-center gap-2 shadow-xs active:scale-98 ${
+                activeTab === 'ORDERS'
+                  ? 'bg-slate-900 text-[#FFF0CA]'
+                  : 'bg-white hover:bg-slate-50 border border-slate-200 text-slate-700'
+              }`}
+            >
+              <span>Guest Orders &amp; Room Service</span>
+              {pendingOrdersCount > 0 ? (
+                <span className="w-5 h-5 rounded-full bg-amber-500 text-slate-950 text-[10px] flex items-center justify-center font-bold">
+                  {pendingOrdersCount}
+                </span>
+              ) : (
+                <span className="text-[10px] text-slate-400 font-mono">({guestRequests.length})</span>
+              )}
+            </button>
+          </div>
+
+          {/* Branch Select Filter Dropdown (Moved from Header to Workspace Toolbar) */}
+          <div className="shrink-0 flex items-center gap-2 self-start sm:self-center">
+            <span className="hidden lg:inline text-[11px] font-mono text-slate-400 uppercase font-bold tracking-wider">
+              Filter Branch:
+            </span>
+            <BranchSelectDropdown
+              value={selectedLocation}
+              onChange={setSelectedLocation}
+              ariaLabel="Filter Front Desk by Property"
+            />
+          </div>
         </div>
 
         {/* Views */}
