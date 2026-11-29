@@ -7,6 +7,7 @@ import GuestRequests from '../components/housekeeping/GuestRequests'
 import MaintenanceList from '../components/housekeeping/MaintenanceList'
 import NewTicketModal from '../components/housekeeping/NewTicketModal'
 import SuppliesInventory from '../components/housekeeping/SuppliesInventory'
+import BranchSelectDropdown from '../components/pms/BranchSelectDropdown'
 
 /**
  * HousekeepingPage — LuxuryStay Architectural Housekeeping Terminal
@@ -77,18 +78,12 @@ export default function HousekeepingPage() {
             <span className="text-slate-300">/</span>
             <span className="text-xs font-mono uppercase tracking-widest text-slate-600 font-semibold">Housekeeping &amp; Turns</span>
             <span className="text-slate-300 hidden sm:inline">/</span>
-            <select
+            <BranchSelectDropdown
               value={selectedLocation}
-              onChange={(e) => setSelectedLocation(e.target.value)}
-              className="bg-white border border-slate-300 rounded px-2.5 py-1 text-xs font-mono font-bold text-slate-900 cursor-pointer min-h-[36px] hover:border-slate-900 transition-colors"
-              aria-label="Filter Housekeeping by Property"
-            >
-              <option value="all">📍 All Properties (18 Keys)</option>
-              <option value="sindh-coast">🌊 Sindh Coast (5 Keys)</option>
-              <option value="hunza">🏔️ Hunza Valley (5 Keys)</option>
-              <option value="lahore">🏛️ Lahore Estate (4 Keys)</option>
-              <option value="murree">🌲 Murree Pines (4 Keys)</option>
-            </select>
+              onChange={setSelectedLocation}
+              unit="Keys"
+              ariaLabel="Filter Housekeeping by Property"
+            />
           </div>
         </div>
 

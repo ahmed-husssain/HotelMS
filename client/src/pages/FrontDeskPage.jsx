@@ -8,6 +8,7 @@ import CheckInModal from '../components/pms/CheckInModal'
 import AddChargeModal from '../components/pms/AddChargeModal'
 import CheckoutInvoiceModal from '../components/pms/CheckoutInvoiceModal'
 import ShiftClosingModal from '../components/pms/ShiftClosingModal'
+import BranchSelectDropdown from '../components/pms/BranchSelectDropdown'
 
 export default function FrontDeskPage() {
   const { currentUser, logout } = useAuth()
@@ -168,18 +169,11 @@ export default function FrontDeskPage() {
 
           {/* Sub Row: Shift Closing Button & Property Selector */}
           <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/50">
-            <select
+            <BranchSelectDropdown
               value={selectedLocation}
-              onChange={(e) => setSelectedLocation(e.target.value)}
-              className="bg-white border border-slate-300 rounded px-2 py-1 text-[11px] font-mono font-bold text-slate-800 cursor-pointer min-h-[38px] max-w-[170px]"
-              aria-label="Filter by Property Mobile"
-            >
-              <option value="all">All Branches (15)</option>
-              <option value="sindh-coast">Sindh Coast (4)</option>
-              <option value="hunza">Hunza Valley (4)</option>
-              <option value="lahore">Lahore Estate (4)</option>
-              <option value="murree">Murree Pines (3)</option>
-            </select>
+              onChange={setSelectedLocation}
+              ariaLabel="Filter by Property Mobile"
+            />
             <button
               type="button"
               onClick={() => setIsZReportOpen(true)}
@@ -210,18 +204,11 @@ export default function FrontDeskPage() {
               <span className="text-slate-300">/</span>
               <span className="text-xs font-mono uppercase tracking-widest text-slate-600 font-semibold">Front Desk Operations</span>
               <span className="text-slate-300">/</span>
-              <select
+              <BranchSelectDropdown
                 value={selectedLocation}
-                onChange={(e) => setSelectedLocation(e.target.value)}
-                className="bg-white border border-slate-300 rounded px-2.5 py-1 text-xs font-mono font-bold text-slate-900 cursor-pointer min-h-[36px] hover:border-slate-900 transition-colors"
-                aria-label="Filter by Property"
-              >
-                <option value="all">All Branches (18 Rooms)</option>
-                <option value="sindh-coast">Sindh Coast (5 Rooms)</option>
-                <option value="hunza">Hunza Valley (5 Rooms)</option>
-                <option value="lahore">Lahore Estate (4 Rooms)</option>
-                <option value="murree">Murree Pines (4 Rooms)</option>
-              </select>
+                onChange={setSelectedLocation}
+                ariaLabel="Filter by Property"
+              />
             </div>
           </div>
 
