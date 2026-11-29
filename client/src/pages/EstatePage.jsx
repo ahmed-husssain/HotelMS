@@ -300,9 +300,6 @@ export default function EstatePage() {
           <h1 className="font-serif-grand text-4xl sm:text-7xl lg:text-8xl font-light text-slate-900 tracking-tight leading-[1.12]">
             An Oceanfront Sanctuary Built into the Coast.
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 max-w-xl mx-auto font-normal leading-relaxed">
-            Secluded cliffside residences, farm-to-table coastal dining, and natural geothermal springs overlooking the Arabian Sea.
-          </p>
         </div>
 
         {/* CASA MOMO SIGNATURE GROWING PHOTO FRAME */}
@@ -375,9 +372,6 @@ export default function EstatePage() {
               <h2 className="font-serif-grand text-3xl sm:text-4xl text-slate-900 font-light leading-tight">
                 A Kilometer of Private, Undisturbed Beach.
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                With zero commercial neighbors, the estate offers complete seclusion. Every sunset is uninterrupted, with walking trails carved along the clifftops and direct boardwalk paths down to the soft sand below.
-              </p>
               
               <div className="grid grid-cols-2 gap-4 pt-2 font-mono text-xs">
                 <div className="p-4 bg-white border border-slate-200 rounded-[2px] space-y-1">
@@ -454,9 +448,6 @@ export default function EstatePage() {
                 <h3 className="font-serif-grand text-2xl text-slate-900 font-light">
                   The Horizon Penthouse
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                  Panoramic master bedroom, private infinity plunge pool, and floor-to-ceiling sea horizon views.
-                </p>
               </div>
             </div>
 
@@ -475,9 +466,6 @@ export default function EstatePage() {
                 <h3 className="font-serif-grand text-2xl text-slate-900 font-light">
                   The Coastal Villa
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                  Sunlit living salon, hand-carved travertine walls, and private outdoor basalt stone courtyard.
-                </p>
               </div>
             </div>
 
@@ -496,9 +484,6 @@ export default function EstatePage() {
                 <h3 className="font-serif-grand text-2xl text-slate-900 font-light">
                   The Overwater Pavilion
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                  Heated travertine spa tub, rain shower, and direct terrace access above the breaking surf.
-                </p>
               </div>
             </div>
           </div>
