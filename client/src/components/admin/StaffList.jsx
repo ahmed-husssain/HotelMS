@@ -252,8 +252,8 @@ export default function StaffList({
                   )}
                 </td>
                 <td className="py-3.5 px-4 text-slate-600">{staff.email}</td>
-                <td className="py-3.5 px-4">
-                  <span className="px-2 py-0.5 bg-slate-100 text-slate-800 text-[10px] uppercase font-bold rounded">
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span className="px-2 py-0.5 bg-slate-100 text-slate-800 text-[10px] uppercase font-bold rounded whitespace-nowrap inline-block">
                     {staff.role === 'receptionist'
                       ? 'Receptionist'
                       : staff.role === 'housekeeping'
@@ -261,15 +261,15 @@ export default function StaffList({
                       : 'Operations GM'}
                   </span>
                 </td>
-                <td className="py-3.5 px-4 text-slate-500">{staff.phone || 'Internal Ext'}</td>
-                <td className="py-3.5 px-4 text-slate-600">
+                <td className="py-3.5 px-4 text-slate-500 whitespace-nowrap">{staff.phone || 'Internal Ext'}</td>
+                <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">
                   <span className="text-[11px] text-slate-700">
                     {staff.shiftStatus || 'Morning Shift (Active)'}
                   </span>
                 </td>
-                <td className="py-3.5 px-4">
+                <td className="py-3.5 px-4 whitespace-nowrap">
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider whitespace-nowrap inline-block ${
                       staff.status === 'active'
                         ? 'bg-emerald-100 text-emerald-950'
                         : 'bg-red-100 text-red-900'
@@ -278,7 +278,7 @@ export default function StaffList({
                     {staff.status || 'active'}
                   </span>
                 </td>
-                <td className="py-3.5 px-5 text-right">
+                <td className="py-3.5 px-5 text-right whitespace-nowrap">
                   <div className="flex items-center justify-end gap-2">
                     {/* Edit Button */}
                     <button

@@ -154,13 +154,13 @@ export default function GuestList() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
           <input
             type="text"
             placeholder="Search by name, email, phone, code..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-[2px] text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-900 w-52 sm:w-64"
+            className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-[2px] text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-900 w-full sm:w-64"
           />
 
           <select
@@ -184,7 +184,7 @@ export default function GuestList() {
             <span>{loading ? '...' : '↻ Refresh'}</span>
           </button>
 
-          <span className="px-3 py-1 bg-slate-100 text-slate-700 text-xs font-mono font-bold rounded-full">
+          <span className="px-3 py-1 bg-slate-100 text-slate-700 text-xs font-mono font-bold rounded-full whitespace-nowrap">
             {filteredGuests.length} / {guests.length} Profiles
           </span>
         </div>
@@ -214,16 +214,16 @@ export default function GuestList() {
                   <div>{g.email}</div>
                   <div className="text-[10px] text-slate-400">{g.phone}</div>
                 </td>
-                <td className="py-3.5 px-4">
-                  <span className="px-2 py-0.5 bg-amber-100 text-amber-900 text-[10px] font-bold rounded">
+                <td className="py-3.5 px-4 whitespace-nowrap">
+                  <span className="px-2 py-0.5 bg-amber-100 text-amber-900 text-[10px] font-bold rounded whitespace-nowrap inline-block">
                     {g.tier || 'STANDARD GUEST'}
                   </span>
                 </td>
-                <td className="py-3.5 px-4 font-bold text-slate-800">{g.totalStays || 1} Stays</td>
-                <td className="py-3.5 px-4 text-emerald-900 font-bold">
+                <td className="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">{g.totalStays || 1} Stays</td>
+                <td className="py-3.5 px-4 text-emerald-900 font-bold whitespace-nowrap">
                   PKR {(g.lifetimeSpend || 0).toLocaleString()}
                 </td>
-                <td className="py-3.5 px-4 text-slate-700">
+                <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
                   <div className="font-semibold">{g.suiteNumber || 'Suite 301'}</div>
                   {g.activeReservationCode && (
                     <div className="text-[10px] text-slate-400 font-mono">
@@ -231,7 +231,7 @@ export default function GuestList() {
                     </div>
                   )}
                 </td>
-                <td className="py-3.5 px-5 text-right">
+                <td className="py-3.5 px-5 text-right whitespace-nowrap">
                   <button
                     type="button"
                     onClick={() => handleOpenProfile(g)}

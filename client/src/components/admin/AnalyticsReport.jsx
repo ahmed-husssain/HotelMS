@@ -251,7 +251,7 @@ export default function AnalyticsReport({ rooms = [] }) {
       <div className="p-5 sm:p-6 bg-[#0E1201] text-[#FFF0CA] border border-slate-800 rounded-2xl shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
             <span className="text-[10px] font-mono tracking-widest uppercase text-emerald-400 font-bold">
               {activeBranchMeta.name} &bull; {activeBranchMeta.suitesCount} Suites
             </span>
