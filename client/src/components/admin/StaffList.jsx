@@ -341,7 +341,7 @@ export default function StaffList({
           <div
             data-lenis-prevent="true"
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#FAF8F5] border border-slate-300 rounded-[3px] shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5"
+            className="bg-[#FAF8F5] border border-slate-300 rounded-[3px] shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto overflow-x-hidden scrollbar-none p-5 sm:p-7 space-y-5"
           >
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
@@ -365,7 +365,7 @@ export default function StaffList({
 
             <form onSubmit={handleCreate} className="space-y-4 text-xs font-mono">
               <div>
-                <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
+                <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
                   Full Name
                 </label>
                 <input
@@ -375,12 +375,12 @@ export default function StaffList({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Asad Malik"
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
+                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
+                <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
                   Work Email Address
                 </label>
                 <input
@@ -390,12 +390,12 @@ export default function StaffList({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="e.g. asad@stayza.com"
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
+                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
+                <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
                   Initial Password
                 </label>
                 <div className="relative">
@@ -405,7 +405,7 @@ export default function StaffList({
                     minLength={6}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 pr-10"
+                    className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 pr-10 transition-colors shadow-2xs"
                   />
                   <button
                     type="button"
@@ -428,25 +428,32 @@ export default function StaffList({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
-                  <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
+                  <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
                     Staff Role
                   </label>
-                  <select
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
-                  >
-                    <option value="receptionist">Receptionist (/reception)</option>
-                    <option value="housekeeping">Housekeeping (/housekeeping)</option>
-                    <option value="admin">Operations GM (/admin)</option>
-                  </select>
+                  <div className="relative">
+                    <select
+                      value={role}
+                      onChange={(e) => setRole(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
+                    >
+                      <option value="receptionist">Front Desk Receptionist</option>
+                      <option value="housekeeping">Housekeeping Specialist</option>
+                      <option value="admin">Operations General Manager</option>
+                    </select>
+                    <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+                  </div>
                 </div>
 
                 <div>
-                  <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
-                    Phone / Extension (Digits Only, Max 15)
+                  <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
+                    Phone / Extension
                   </label>
                   <input
                     type="tel"
@@ -454,25 +461,32 @@ export default function StaffList({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/[^\d+]/g, '').slice(0, 15))}
                     placeholder="+92 300 0000000"
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
+                    className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
-                  Assigned Shift
+                <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
+                  Assigned Duty Shift
                 </label>
-                <select
-                  value={shiftStatus}
-                  onChange={(e) => setShiftStatus(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
-                >
-                  <option value="Morning Shift (08:00 - 16:00)">Morning Shift (08:00 - 16:00)</option>
-                  <option value="Evening Shift (16:00 - 00:00)">Evening Shift (16:00 - 00:00)</option>
-                  <option value="Night Shift (00:00 - 08:00)">Night Shift (00:00 - 08:00)</option>
-                  <option value="Rotating Duty">Rotating Duty</option>
-                </select>
+                <div className="relative">
+                  <select
+                    value={shiftStatus}
+                    onChange={(e) => setShiftStatus(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
+                  >
+                    <option value="Morning Shift (08:00 - 16:00)">Morning Shift (08:00 - 16:00)</option>
+                    <option value="Evening Shift (16:00 - 00:00)">Evening Shift (16:00 - 00:00)</option>
+                    <option value="Night Shift (00:00 - 08:00)">Night Shift (00:00 - 08:00)</option>
+                    <option value="Rotating Duty">Rotating Duty</option>
+                  </select>
+                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
               </div>
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
@@ -508,7 +522,7 @@ export default function StaffList({
           <div
             data-lenis-prevent="true"
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#FAF8F5] border border-slate-300 rounded-[3px] shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5"
+            className="bg-[#FAF8F5] border border-slate-300 rounded-[3px] shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto overflow-x-hidden scrollbar-none p-5 sm:p-7 space-y-5"
           >
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
@@ -532,7 +546,7 @@ export default function StaffList({
 
             <form onSubmit={handleUpdate} className="space-y-4 text-xs font-mono">
               <div>
-                <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
+                <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
                   Full Name
                 </label>
                 <input
@@ -541,12 +555,12 @@ export default function StaffList({
                   maxLength={100}
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
+                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
+                <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
                   Work Email Address
                 </label>
                 <input
@@ -555,28 +569,35 @@ export default function StaffList({
                   maxLength={120}
                   value={editEmail}
                   onChange={(e) => setEditEmail(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
+                  className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
-                  <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
+                  <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
                     Staff Role
                   </label>
-                  <select
-                    value={editRole}
-                    onChange={(e) => setEditRole(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
-                  >
-                    <option value="receptionist">Receptionist (/reception)</option>
-                    <option value="housekeeping">Housekeeping (/housekeeping)</option>
-                    <option value="admin">Operations GM (/admin)</option>
-                  </select>
+                  <div className="relative">
+                    <select
+                      value={editRole}
+                      onChange={(e) => setEditRole(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
+                    >
+                      <option value="receptionist">Front Desk Receptionist</option>
+                      <option value="housekeeping">Housekeeping Specialist</option>
+                      <option value="admin">Operations General Manager</option>
+                    </select>
+                    <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+                  </div>
                 </div>
 
                 <div>
-                  <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
+                  <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
                     Phone / Extension
                   </label>
                   <input
@@ -585,25 +606,32 @@ export default function StaffList({
                     value={editPhone}
                     onChange={(e) => setEditPhone(e.target.value.replace(/[^\d+]/g, '').slice(0, 15))}
                     placeholder="+92 300 0000000"
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
+                    className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-[10px] uppercase text-slate-500 font-semibold block mb-1">
-                  Duty Shift
+                <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
+                  Assigned Duty Shift
                 </label>
-                <select
-                  value={editShift}
-                  onChange={(e) => setEditShift(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
-                >
-                  <option value="Morning Shift (08:00 - 16:00)">Morning Shift (08:00 - 16:00)</option>
-                  <option value="Evening Shift (16:00 - 00:00)">Evening Shift (16:00 - 00:00)</option>
-                  <option value="Night Shift (00:00 - 08:00)">Night Shift (00:00 - 08:00)</option>
-                  <option value="Rotating Duty">Rotating Duty</option>
-                </select>
+                <div className="relative">
+                  <select
+                    value={editShift}
+                    onChange={(e) => setEditShift(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
+                  >
+                    <option value="Morning Shift (08:00 - 16:00)">Morning Shift (08:00 - 16:00)</option>
+                    <option value="Evening Shift (16:00 - 00:00)">Evening Shift (16:00 - 00:00)</option>
+                    <option value="Night Shift (00:00 - 08:00)">Night Shift (00:00 - 08:00)</option>
+                    <option value="Rotating Duty">Rotating Duty</option>
+                  </select>
+                  <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
               </div>
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
