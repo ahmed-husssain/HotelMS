@@ -153,27 +153,18 @@ export default function LoginPage() {
       {/* Main Luxury Split Card */}
       <main className="w-full max-w-5xl mx-auto bg-[#FAF8F5] flex-1 md:flex-initial sm:border sm:border-slate-300/80 sm:shadow-2xl sm:rounded-[3px] overflow-hidden flex flex-col md:grid md:grid-cols-12 min-h-full">
         
-        {/* 1. MOBILE TOP APERTURE (< md) */}
-        <div className="md:hidden relative w-full h-[140px] shrink-0 overflow-hidden bg-[#0E1201]">
-          <img
-            src="/assets/hero-drone-poster.webp"
-            alt="Stayza Sanctuary"
-            className="w-full h-full object-cover filter brightness-[0.6] contrast-[1.08]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#FAF8F5] via-transparent to-black/50" />
-
-          {/* Integrated Mobile Brand Header */}
-          <div className="absolute top-3.5 inset-x-0 px-5 flex items-center justify-between text-white z-20">
-            <Link to="/" className="flex items-center gap-1.5">
-              <span className="font-serif-grand text-base font-bold tracking-[0.25em] text-[#FAF8F5]">STAYZA</span>
-            </Link>
-            <Link
-              to="/"
-              className="font-mono text-[9px] uppercase tracking-wider flex items-center gap-1 text-white/90 hover:text-white bg-black/40 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/15"
-            >
-              <span>&larr;</span> Home
-            </Link>
-          </div>
+        {/* 1. MOBILE TOP EDITORIAL HEADER (< md) — Pure Minimalist Light */}
+        <div className="md:hidden w-full px-5 py-4 border-b border-slate-200/80 bg-[#FAF8F5] flex items-center justify-between shrink-0">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 hover:text-slate-900 uppercase font-semibold"
+          >
+            <span>&larr;</span> Overview
+          </Link>
+          <Link to="/" className="flex items-center gap-1">
+            <span className="font-display font-black tracking-[0.25em] text-base text-slate-900">STAYZA</span>
+          </Link>
+          <span className="w-2 h-2 rounded-full bg-emerald-600" />
         </div>
 
         {/* 2. DESKTOP LEFT 5 COLUMNS — Local Photographic Stage */}
@@ -200,25 +191,28 @@ export default function LoginPage() {
         </aside>
 
         {/* 3. RIGHT FORM PANEL — Clean Minimalist Threshold */}
-        <section className="md:col-span-7 p-6 sm:p-8 md:p-10 lg:p-12 flex flex-col justify-center flex-1 md:flex-initial bg-[#FAF8F5] space-y-4 sm:space-y-5 pb-10 sm:pb-8">
+        <section className="md:col-span-7 p-6 sm:p-8 md:p-10 lg:p-12 flex flex-col justify-center flex-1 md:flex-initial bg-[#FAF8F5] space-y-4 sm:space-y-5 pb-8">
           
           <div>
-            <h1 className="font-serif-grand text-3xl sm:text-4xl text-slate-900 font-bold tracking-tight">
-              Sign In
+            <span className="md:hidden block text-[10px] font-mono uppercase tracking-widest text-slate-400 font-semibold mb-1">
+              Residence Terminal &bull; Sindh Coast
+            </span>
+            <h1 className="font-serif-grand text-2xl sm:text-3xl md:text-4xl text-slate-900 font-bold tracking-tight">
+              Sign In to Your Stay
             </h1>
-            <p className="text-xs text-slate-500 font-mono mt-1.5">
-              Access your reservations and hotel services
+            <p className="text-xs text-slate-500 font-mono mt-1 leading-relaxed">
+              Access your reservations, in-suite controls, and hotel services.
             </p>
           </div>
 
           {/* Feedback Banners */}
           {errorMsg && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-900 text-xs font-mono rounded-[2px]">
+            <div className="p-3 bg-red-50 border border-red-200 text-red-900 text-xs font-mono rounded-xl md:rounded-[2px]">
               {errorMsg}
             </div>
           )}
           {successMsg && (
-            <div className="p-3 bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs font-mono rounded-[2px] flex items-center gap-2">
+            <div className="p-3 bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs font-mono rounded-xl md:rounded-[2px] flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-600" />
               <span>{successMsg}</span>
             </div>
@@ -231,7 +225,7 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="login-email"
-                className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1"
+                className="text-[10px] font-mono uppercase tracking-wider text-slate-600 font-bold block mb-1.5"
               >
                 Email Address
               </label>
@@ -243,7 +237,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => handleEmailChange(e.target.value)}
                 onBlur={() => handleBlur('email')}
-                className={`w-full py-2.5 px-3 bg-white border rounded-[2px] text-xs sm:text-sm font-medium text-slate-900 focus:outline-none transition-colors ${
+                className={`w-full py-3 md:py-2.5 px-3.5 bg-white border rounded-xl md:rounded-[2px] text-xs sm:text-sm font-medium text-slate-900 focus:outline-none transition-colors shadow-2xs ${
                   touched.email && errors.email
                     ? 'border-red-400 focus:border-red-600 bg-red-50/20'
                     : 'border-slate-300 focus:border-slate-900'
@@ -258,12 +252,15 @@ export default function LoginPage() {
 
             {/* Password */}
             <div>
-              <label
-                htmlFor="login-pass"
-                className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1"
-              >
-                Password
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  htmlFor="login-pass"
+                  className="text-[10px] font-mono uppercase tracking-wider text-slate-600 font-bold"
+                >
+                  Password
+                </label>
+                <span className="text-[10px] font-mono text-slate-400 hover:text-slate-800 cursor-default">In-Suite Key</span>
+              </div>
               <div className="relative">
                 <input
                   id="login-pass"
@@ -274,7 +271,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => handlePasswordChange(e.target.value)}
                   onBlur={() => handleBlur('password')}
-                  className={`w-full py-2.5 px-3 bg-white border rounded-[2px] text-xs sm:text-sm font-medium text-slate-900 focus:outline-none transition-colors pr-10 ${
+                  className={`w-full py-3 md:py-2.5 px-3.5 bg-white border rounded-xl md:rounded-[2px] text-xs sm:text-sm font-medium text-slate-900 focus:outline-none transition-colors pr-10 shadow-2xs ${
                     touched.password && errors.password
                       ? 'border-red-400 focus:border-red-600 bg-red-50/20'
                       : 'border-slate-300 focus:border-slate-900'
@@ -310,7 +307,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="group relative w-full py-3.5 bg-slate-900 hover:bg-[#0E1201] text-[#FAF8F5] font-mono text-xs font-bold uppercase tracking-[0.2em] rounded-[2px] transition-all cursor-pointer shadow-md hover:shadow-xl active:scale-[0.98] mt-1 flex items-center justify-center gap-2 disabled:opacity-50 min-h-[44px]"
+              className="group relative w-full py-3.5 bg-slate-900 hover:bg-[#0E1201] text-[#FAF8F5] font-mono text-xs font-bold uppercase tracking-[0.2em] rounded-xl md:rounded-[2px] transition-all cursor-pointer shadow-md hover:shadow-xl active:scale-[0.98] mt-2 flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px] md:min-h-[44px]"
             >
               <span>{isSubmitting ? 'Signing In...' : 'Sign In'}</span>
               <span className="text-xs">&rarr;</span>
@@ -318,18 +315,18 @@ export default function LoginPage() {
           </form>
 
           {/* Quick 1-Click Role Testing Badges */}
-          <div className="pt-2 border-t border-slate-200/80 text-center font-mono">
-            <span className="text-[10px] text-slate-400 block mb-1.5 uppercase tracking-widest font-bold">
+          <div className="pt-3 border-t border-slate-200/80 font-mono">
+            <span className="text-[10px] text-slate-400 block mb-2 uppercase tracking-widest font-bold text-center">
               1-Click Panel Quick Fill:
             </span>
-            <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px]">
+            <div className="grid grid-cols-2 md:flex md:flex-wrap items-center justify-center gap-2 text-xs md:text-[11px]">
               <button
                 type="button"
                 onClick={() => handleQuickFill('admin@stayza.com')}
-                className={`px-2.5 py-1 rounded-[2px] transition-all cursor-pointer font-bold ${
+                className={`py-2 px-2.5 rounded-lg md:rounded-[2px] transition-all cursor-pointer font-bold text-center ${
                   email === 'admin@stayza.com'
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                    ? 'bg-slate-900 text-[#FFF0CA] shadow-xs'
+                    : 'bg-white md:bg-stone-100 border md:border-transparent border-slate-200 text-slate-700 hover:bg-slate-100'
                 }`}
               >
                 Admin (GM)
@@ -337,10 +334,10 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => handleQuickFill('reception@stayza.com')}
-                className={`px-2.5 py-1 rounded-[2px] transition-all cursor-pointer font-bold ${
+                className={`py-2 px-2.5 rounded-lg md:rounded-[2px] transition-all cursor-pointer font-bold text-center ${
                   email === 'reception@stayza.com'
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                    ? 'bg-slate-900 text-[#FFF0CA] shadow-xs'
+                    : 'bg-white md:bg-stone-100 border md:border-transparent border-slate-200 text-slate-700 hover:bg-slate-100'
                 }`}
               >
                 Reception
@@ -348,10 +345,10 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => handleQuickFill('cleaning@stayza.com')}
-                className={`px-2.5 py-1 rounded-[2px] transition-all cursor-pointer font-bold ${
+                className={`py-2 px-2.5 rounded-lg md:rounded-[2px] transition-all cursor-pointer font-bold text-center ${
                   email === 'cleaning@stayza.com'
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                    ? 'bg-slate-900 text-[#FFF0CA] shadow-xs'
+                    : 'bg-white md:bg-stone-100 border md:border-transparent border-slate-200 text-slate-700 hover:bg-slate-100'
                 }`}
               >
                 Housekeeping
@@ -359,18 +356,18 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => handleQuickFill('guest@stayza.com')}
-                className={`px-2.5 py-1 rounded-[2px] transition-all cursor-pointer font-bold ${
+                className={`py-2 px-2.5 rounded-lg md:rounded-[2px] transition-all cursor-pointer font-bold text-center ${
                   email === 'guest@stayza.com'
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                    ? 'bg-slate-900 text-[#FFF0CA] shadow-xs'
+                    : 'bg-white md:bg-stone-100 border md:border-transparent border-slate-200 text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                Guest
+                Guest Portal
               </button>
             </div>
           </div>
 
-          {/* Switch to Register (Kept as requested) */}
+          {/* Switch to Register */}
           <div className="text-center pt-1">
             <p className="text-xs text-slate-600 font-normal">
               Don't have an account?{' '}
@@ -381,6 +378,13 @@ export default function LoginPage() {
                 Create Guest Account &rarr;
               </Link>
             </p>
+          </div>
+
+          {/* Mobile Bottom Security Protocol Strip */}
+          <div className="md:hidden pt-2 border-t border-slate-200/80 text-center">
+            <span className="text-[9px] font-mono uppercase tracking-widest text-slate-400">
+              Sindh Hospitality Protocol &bull; 256-Bit SSL
+            </span>
           </div>
 
         </section>

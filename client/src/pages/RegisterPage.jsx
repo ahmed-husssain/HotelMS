@@ -173,27 +173,18 @@ export default function RegisterPage() {
       {/* Main Luxury Split Card */}
       <main className="w-full max-w-5xl mx-auto bg-[#FAF8F5] flex-1 md:flex-initial sm:border sm:border-slate-300/80 sm:shadow-2xl sm:rounded-[3px] overflow-hidden flex flex-col md:grid md:grid-cols-12 min-h-full">
         
-        {/* 1. MOBILE TOP APERTURE (< md) */}
-        <div className="md:hidden relative w-full h-[140px] shrink-0 overflow-hidden bg-[#0E1201]">
-          <img
-            src="/assets/hero-drone-poster.webp"
-            alt="Stayza Architecture"
-            className="w-full h-full object-cover filter brightness-[0.6] contrast-[1.08]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#FAF8F5] via-transparent to-black/50" />
-
-          {/* Integrated Mobile Brand Header */}
-          <div className="absolute top-3.5 inset-x-0 px-5 flex items-center justify-between text-white z-20">
-            <Link to="/" className="flex items-center gap-1.5">
-              <span className="font-serif-grand text-base font-bold tracking-[0.25em] text-[#FAF8F5]">STAYZA</span>
-            </Link>
-            <Link
-              to="/"
-              className="font-mono text-[9px] uppercase tracking-wider flex items-center gap-1 text-white/90 hover:text-white bg-black/40 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/15"
-            >
-              <span>&larr;</span> Home
-            </Link>
-          </div>
+        {/* 1. MOBILE TOP EDITORIAL HEADER (< md) — Pure Minimalist Light */}
+        <div className="md:hidden w-full px-5 py-4 border-b border-slate-200/80 bg-[#FAF8F5] flex items-center justify-between shrink-0">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 hover:text-slate-900 uppercase font-semibold"
+          >
+            <span>&larr;</span> Overview
+          </Link>
+          <Link to="/" className="flex items-center gap-1">
+            <span className="font-display font-black tracking-[0.25em] text-base text-slate-900">STAYZA</span>
+          </Link>
+          <span className="w-2 h-2 rounded-full bg-emerald-600" />
         </div>
 
         {/* 2. DESKTOP LEFT 5 COLUMNS — Local Photographic Stage */}
@@ -220,32 +211,35 @@ export default function RegisterPage() {
         </aside>
 
         {/* 3. RIGHT FORM PANEL — Clean Minimalist Registration Form */}
-        <section className="md:col-span-7 p-6 sm:p-8 md:p-10 lg:p-12 flex flex-col justify-center flex-1 md:flex-initial bg-[#FAF8F5] space-y-4 pb-10 sm:pb-8">
+        <section className="md:col-span-7 p-6 sm:p-8 md:p-10 lg:p-12 flex flex-col justify-center flex-1 md:flex-initial bg-[#FAF8F5] space-y-4 pb-8">
           
           <div>
-            <h1 className="font-serif-grand text-3xl sm:text-4xl text-slate-900 font-bold tracking-tight">
+            <span className="md:hidden block text-[10px] font-mono uppercase tracking-widest text-slate-400 font-semibold mb-1">
+              New Guest Registration &bull; Sanctuary Suites
+            </span>
+            <h1 className="font-serif-grand text-2xl sm:text-3xl md:text-4xl text-slate-900 font-bold tracking-tight">
               Create Account
             </h1>
             <p className="text-xs text-slate-500 font-mono mt-1">
-              Join Stayza to manage your reservations and hotel services
+              Join Stayza to manage your reservations and in-suite services.
             </p>
           </div>
 
           {/* Backend API Error Banner */}
           {apiError && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-900 text-xs font-mono rounded-[2px]">
+            <div className="p-3 bg-red-50 border border-red-200 text-red-900 text-xs font-mono rounded-xl md:rounded-[2px]">
               {apiError}
             </div>
           )}
 
           {/* The Registration Form (noValidate disables generic browser bubbles) */}
-          <form onSubmit={handleSubmit} noValidate className="space-y-3">
+          <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
             
             {/* Full Name */}
             <div>
               <label
                 htmlFor="reg-name"
-                className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1"
+                className="text-[10px] font-mono uppercase tracking-wider text-slate-600 font-bold block mb-1"
               >
                 Full Legal Name
               </label>
@@ -257,7 +251,7 @@ export default function RegisterPage() {
                 value={name}
                 onChange={(e) => handleChange('name', e.target.value)}
                 onBlur={() => handleBlur('name')}
-                className={`w-full py-2 px-3 bg-white border rounded-[2px] text-xs sm:text-sm font-medium text-slate-900 focus:outline-none transition-colors ${
+                className={`w-full py-2.5 px-3.5 bg-white border rounded-xl md:rounded-[2px] text-xs sm:text-sm font-medium text-slate-900 focus:outline-none transition-colors shadow-2xs ${
                   touched.name && errors.name
                     ? 'border-red-400 focus:border-red-600 bg-red-50/20'
                     : 'border-slate-300 focus:border-slate-900'
@@ -275,7 +269,7 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="reg-email"
-                  className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1"
+                  className="text-[10px] font-mono uppercase tracking-wider text-slate-600 font-bold block mb-1"
                 >
                   Email Address
                 </label>
@@ -287,7 +281,7 @@ export default function RegisterPage() {
                   value={email}
                   onChange={(e) => handleChange('email', e.target.value)}
                   onBlur={() => handleBlur('email')}
-                  className={`w-full py-2 px-3 bg-white border rounded-[2px] text-xs sm:text-sm text-slate-900 focus:outline-none transition-colors font-mono ${
+                  className={`w-full py-2.5 px-3.5 bg-white border rounded-xl md:rounded-[2px] text-xs sm:text-sm text-slate-900 focus:outline-none transition-colors font-mono shadow-2xs ${
                     touched.email && errors.email
                       ? 'border-red-400 focus:border-red-600 bg-red-50/20'
                       : 'border-slate-300 focus:border-slate-900'
@@ -303,7 +297,7 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="reg-phone"
-                  className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1"
+                  className="text-[10px] font-mono uppercase tracking-wider text-slate-600 font-bold block mb-1"
                 >
                   Contact Phone (Max 15 Digits)
                 </label>
@@ -315,7 +309,7 @@ export default function RegisterPage() {
                   value={phone}
                   onChange={(e) => handleChange('phone', e.target.value)}
                   onBlur={() => handleBlur('phone')}
-                  className={`w-full py-2 px-3 bg-white border rounded-[2px] text-xs sm:text-sm text-slate-900 focus:outline-none transition-colors ${
+                  className={`w-full py-2.5 px-3.5 bg-white border rounded-xl md:rounded-[2px] text-xs sm:text-sm text-slate-900 focus:outline-none transition-colors shadow-2xs ${
                     touched.phone && errors.phone
                       ? 'border-red-400 focus:border-red-600 bg-red-50/20'
                       : 'border-slate-300 focus:border-slate-900'
@@ -334,7 +328,7 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="reg-pass"
-                  className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1"
+                  className="text-[10px] font-mono uppercase tracking-wider text-slate-600 font-bold block mb-1"
                 >
                   Password
                 </label>
@@ -349,7 +343,7 @@ export default function RegisterPage() {
                     value={password}
                     onChange={(e) => handleChange('password', e.target.value)}
                     onBlur={() => handleBlur('password')}
-                    className={`w-full py-2 px-3 pr-9 bg-white border rounded-[2px] text-xs sm:text-sm text-slate-900 focus:outline-none transition-colors ${
+                    className={`w-full py-2.5 px-3.5 pr-9 bg-white border rounded-xl md:rounded-[2px] text-xs sm:text-sm text-slate-900 focus:outline-none transition-colors shadow-2xs ${
                       touched.password && errors.password
                         ? 'border-red-400 focus:border-red-600 bg-red-50/20'
                         : 'border-slate-300 focus:border-slate-900'
@@ -384,7 +378,7 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="reg-confirm"
-                  className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1"
+                  className="text-[10px] font-mono uppercase tracking-wider text-slate-600 font-bold block mb-1"
                 >
                   Confirm Password
                 </label>
@@ -399,7 +393,7 @@ export default function RegisterPage() {
                     value={confirmPassword}
                     onChange={(e) => handleChange('confirmPassword', e.target.value)}
                     onBlur={() => handleBlur('confirmPassword')}
-                    className={`w-full py-2 px-3 pr-9 bg-white border rounded-[2px] text-xs sm:text-sm text-slate-900 focus:outline-none transition-colors ${
+                    className={`w-full py-2.5 px-3.5 pr-9 bg-white border rounded-xl md:rounded-[2px] text-xs sm:text-sm text-slate-900 focus:outline-none transition-colors shadow-2xs ${
                       touched.confirmPassword && errors.confirmPassword
                         ? 'border-red-400 focus:border-red-600 bg-red-50/20'
                         : 'border-slate-300 focus:border-slate-900'
@@ -458,7 +452,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="group relative w-full py-3.5 bg-slate-900 hover:bg-[#0E1201] text-[#FAF8F5] font-mono text-xs font-bold uppercase tracking-[0.2em] rounded-[2px] transition-all cursor-pointer shadow-md hover:shadow-xl active:scale-[0.98] mt-2 flex items-center justify-center gap-2 disabled:opacity-50 min-h-[44px]"
+              className="group relative w-full py-3.5 bg-slate-900 hover:bg-[#0E1201] text-[#FAF8F5] font-mono text-xs font-bold uppercase tracking-[0.2em] rounded-xl md:rounded-[2px] transition-all cursor-pointer shadow-md hover:shadow-xl active:scale-[0.98] mt-2 flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px] md:min-h-[44px]"
             >
               <span>{isSubmitting ? 'Creating Account...' : 'Create Account'}</span>
               <span className="text-xs">&rarr;</span>
@@ -466,7 +460,7 @@ export default function RegisterPage() {
           </form>
 
           {/* Switch to Sign In */}
-          <div className="pt-3 border-t border-slate-200/80 text-center">
+          <div className="pt-2 border-t border-slate-200/80 text-center">
             <p className="text-xs text-slate-600 font-normal">
               Already have an account?{' '}
               <Link
@@ -476,6 +470,13 @@ export default function RegisterPage() {
                 Sign In &rarr;
               </Link>
             </p>
+          </div>
+
+          {/* Mobile Bottom Security Protocol Strip */}
+          <div className="md:hidden pt-2 border-t border-slate-200/80 text-center">
+            <span className="text-[9px] font-mono uppercase tracking-widest text-slate-400">
+              Sindh Hospitality Protocol &bull; 256-Bit SSL
+            </span>
           </div>
 
         </section>
