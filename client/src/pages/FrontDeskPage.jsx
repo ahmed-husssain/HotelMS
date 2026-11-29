@@ -168,17 +168,20 @@ export default function FrontDeskPage() {
             </div>
           </div>
 
-          {/* Sub Row: Shift Closing Button & Property Selector */}
-          <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/50">
-            <BranchSelectDropdown
-              value={selectedLocation}
-              onChange={setSelectedLocation}
-              ariaLabel="Filter by Property Mobile"
-            />
+          {/* Sub Row: Shift Closing Button & Property Selector (Mobile-First 100% Fit) */}
+          <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/50 w-full min-w-0">
+            <div className="flex-1 min-w-0">
+              <BranchSelectDropdown
+                value={selectedLocation}
+                onChange={setSelectedLocation}
+                ariaLabel="Filter by Property Mobile"
+                mobileFullWidth={true}
+              />
+            </div>
             <button
               type="button"
               onClick={() => setIsZReportOpen(true)}
-              className={`px-3.5 py-2 text-xs font-mono uppercase font-bold tracking-wider rounded-xl transition-all cursor-pointer shadow-xs min-h-[40px] flex items-center shrink-0 active:scale-95 ${
+              className={`px-2.5 sm:px-3.5 py-2 text-[11px] sm:text-xs font-mono uppercase font-bold tracking-wider rounded-xl transition-all cursor-pointer shadow-xs min-h-[40px] flex items-center shrink-0 active:scale-95 ${
                 shiftSession?.status === 'CLOSED'
                   ? 'bg-amber-800 hover:bg-amber-900 text-white'
                   : 'bg-slate-900 hover:bg-slate-800 text-[#FFF0CA]'

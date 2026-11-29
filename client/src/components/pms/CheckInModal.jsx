@@ -104,7 +104,7 @@ export default function CheckInModal({
       <div
         data-lenis-prevent="true"
         onClick={(e) => e.stopPropagation()}
-        className={`bg-[#FAF8F5] border-t sm:border border-slate-300 rounded-t-2xl sm:rounded-[3px] shadow-xl max-w-lg w-full max-h-[92vh] overflow-y-auto overscroll-contain p-5 sm:p-8 space-y-5 sm:space-y-6 transition-[opacity,transform] duration-150 ease-out cursor-default ${
+        className={`bg-[#FAF8F5] border-t sm:border border-slate-300 rounded-t-2xl sm:rounded-[3px] shadow-xl max-w-lg w-full min-w-0 max-h-[92vh] overflow-y-auto overflow-x-hidden overscroll-contain p-5 sm:p-8 space-y-5 sm:space-y-6 transition-[opacity,transform] duration-150 ease-out cursor-default ${
           isVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
         }`}
       >
@@ -161,30 +161,32 @@ export default function CheckInModal({
 
         <form onSubmit={handleProcess} className="space-y-5">
           {/* 1. ROOM ASSIGNMENT & DIRTY ROOM GUARD */}
-          <div className="space-y-2">
+          <div className="space-y-2 w-full min-w-0">
             <label className="text-[10px] font-mono uppercase tracking-wider font-semibold text-slate-600 block">
               Assigned Suite (Reassign or Upgrade if Needed):
             </label>
-            <select
-              value={selectedRoomNumber}
-              onChange={(e) => setSelectedRoomNumber(e.target.value)}
-              className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-[2px] text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-900"
-            >
-              {/* Currently Assigned Room Option */}
-              {selectedRoomNumber && (
-                <option value={selectedRoomNumber}>
-                  {selectedRoomNumber} &bull; {currentRoom?.tier || 'Assigned Suite'} {currentRoom ? `[${currentRoom.status}]` : ''}
-                </option>
-              )}
-              {/* Clean Available Suites */}
-              {cleanSuites
-                .filter((r) => r.roomNumber !== selectedRoomNumber)
-                .map((r) => (
-                  <option key={r.roomNumber} value={r.roomNumber}>
-                    {r.roomNumber} &bull; {r.name} [CLEAN &amp; AVAILABLE]
+            <div className="w-full min-w-0 max-w-full">
+              <select
+                value={selectedRoomNumber}
+                onChange={(e) => setSelectedRoomNumber(e.target.value)}
+                className="w-full max-w-full min-w-0 truncate px-3 py-2.5 bg-white border border-slate-300 rounded-[2px] text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-900 cursor-pointer"
+              >
+                {/* Currently Assigned Room Option */}
+                {selectedRoomNumber && (
+                  <option value={selectedRoomNumber}>
+                    {selectedRoomNumber} &bull; {currentRoom?.tier || 'Assigned Suite'} {currentRoom ? `[${currentRoom.status}]` : ''}
                   </option>
-                ))}
-            </select>
+                )}
+                {/* Clean Available Suites */}
+                {cleanSuites
+                  .filter((r) => r.roomNumber !== selectedRoomNumber)
+                  .map((r) => (
+                    <option key={r.roomNumber} value={r.roomNumber}>
+                      {r.roomNumber} &bull; {r.name} [CLEAN &amp; AVAILABLE]
+                    </option>
+                  ))}
+              </select>
+            </div>
 
             {/* Dirty Room Alert Barrier */}
             {isDirty && (
