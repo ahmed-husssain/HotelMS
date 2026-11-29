@@ -25,6 +25,18 @@ export const INITIAL_STAFF_ACCOUNTS = [
   {
     id: 'usr-guest-001',
     name: 'Dr. Tariq Khan',
+    email: 'guest@gmail.com',
+    role: 'guest',
+    roleLabel: 'Verified Guest',
+    phone: '+92 300 8219401',
+    activeReservationCode: 'TH-301-9041',
+    suiteNumber: 'Suite 301',
+    status: 'active',
+    password: 'guest123',
+  },
+  {
+    id: 'usr-guest-002',
+    name: 'Dr. Tariq Khan',
     email: 'guest@stayza.com',
     role: 'guest',
     roleLabel: 'Verified Guest',
@@ -32,17 +44,18 @@ export const INITIAL_STAFF_ACCOUNTS = [
     activeReservationCode: 'TH-301-9041',
     suiteNumber: 'Suite 301',
     status: 'active',
+    password: 'guest123',
   },
   {
-    id: 'usr-guest-002',
-    name: 'Tariq Khan',
-    email: 'tariq@luxury.pk',
-    role: 'guest',
-    roleLabel: 'Verified Guest',
-    phone: '+92 300 8921455',
-    activeReservationCode: 'ST-301-9041',
-    suiteNumber: 'Suite 301',
+    id: 'usr-rec-001',
+    name: 'Sara Ahmed',
+    email: 'reception@gmail.com',
+    role: 'receptionist',
+    roleLabel: 'Front Desk Receptionist',
+    phone: '+92 321 4455667',
+    shiftStatus: 'Morning Shift (Active)',
     status: 'active',
+    password: 'reception123',
   },
   {
     id: 'usr-rec-002',
@@ -53,9 +66,21 @@ export const INITIAL_STAFF_ACCOUNTS = [
     phone: '+92 321 4455667',
     shiftStatus: 'Morning Shift (Active)',
     status: 'active',
+    password: 'reception123',
   },
   {
-    id: 'usr-hk-003',
+    id: 'usr-hk-001',
+    name: 'Bilal Farooq',
+    email: 'housekeeping@gmail.com',
+    role: 'housekeeping',
+    roleLabel: 'Housekeeping Lead',
+    phone: '+92 333 1122334',
+    shiftStatus: 'Active Duty',
+    status: 'active',
+    password: 'housekeeping123',
+  },
+  {
+    id: 'usr-hk-002',
     name: 'Bilal Farooq',
     email: 'cleaning@stayza.com',
     role: 'housekeeping',
@@ -63,9 +88,21 @@ export const INITIAL_STAFF_ACCOUNTS = [
     phone: '+92 333 1122334',
     shiftStatus: 'Active Duty',
     status: 'active',
+    password: 'housekeeping123',
   },
   {
-    id: 'usr-adm-004',
+    id: 'usr-adm-001',
+    name: 'Karim Mansoor',
+    email: 'admin@gmail.com',
+    role: 'admin',
+    roleLabel: 'General Manager',
+    phone: '+92 300 0001122',
+    department: 'Executive Operations',
+    status: 'active',
+    password: 'admin123',
+  },
+  {
+    id: 'usr-adm-002',
     name: 'Karim Mansoor',
     email: 'admin@stayza.com',
     role: 'admin',
@@ -73,6 +110,7 @@ export const INITIAL_STAFF_ACCOUNTS = [
     phone: '+92 300 0001122',
     department: 'Executive Operations',
     status: 'active',
+    password: 'admin123',
   },
 ]
 
@@ -288,8 +326,13 @@ export function AuthProvider({ children }) {
     const matchedAccount = staffAccounts.find(
       (acc) =>
         acc.email.toLowerCase() === cleanEmail ||
+        acc.email.toLowerCase() === cleanEmail.replace('@gmail.com', '@stayza.com') ||
+        acc.email.toLowerCase() === cleanEmail.replace('@stayza.com', '@gmail.com') ||
         acc.email.toLowerCase() === cleanEmail.replace('@habitas.com', '@stayza.com') ||
-        acc.email.toLowerCase() === cleanEmail.replace('@stayza.com', '@habitas.com')
+        acc.email.toLowerCase() === cleanEmail.replace('@stayza.com', '@habitas.com') ||
+        (cleanEmail === 'cleaning@gmail.com' && acc.email.includes('cleaning')) ||
+        (cleanEmail === 'housekeeping@gmail.com' && acc.email.includes('cleaning')) ||
+        (cleanEmail === 'housekeeping@stayza.com' && acc.email.includes('cleaning'))
     )
 
     if (!matchedAccount) {
@@ -300,10 +343,17 @@ export function AuthProvider({ children }) {
       throw new Error('This account has been deactivated by the General Manager.')
     }
 
-    // Check password: match registered password if present, or canonical demo password
-    const isPasswordValid = matchedAccount.password
-      ? matchedAccount.password === password
-      : password === 'Password123!'
+    // Check password: match registered password, role-specific simple password, or legacy Password123!
+    const validPasswords = [
+      matchedAccount.password,
+      'Password123!',
+      matchedAccount.role === 'admin' ? 'admin123' : null,
+      matchedAccount.role === 'receptionist' ? 'reception123' : null,
+      matchedAccount.role === 'housekeeping' ? 'housekeeping123' : null,
+      matchedAccount.role === 'guest' ? 'guest123' : null,
+    ].filter(Boolean)
+
+    const isPasswordValid = validPasswords.includes(password)
 
     if (!isPasswordValid) {
       throw new Error('Invalid email or password.')

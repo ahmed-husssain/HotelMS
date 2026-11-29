@@ -17,8 +17,8 @@ export default function LoginPage() {
   const redirectUrl = searchParams.get('redirect')
   const { login } = useAuth()
 
-  const [email, setEmail] = useState('admin@stayza.com')
-  const [password, setPassword] = useState('Password123!')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
@@ -72,17 +72,6 @@ export default function LoginPage() {
     else if (clean.includes('reception') || clean.includes('pms') || clean.includes('desk')) import('./FrontDeskPage')
     else if (clean.includes('admin') || clean.includes('manager')) import('./AdminPage')
     else if (clean.includes('guest')) import('./GuestPortalPage')
-  }
-
-  // 1-Click Role Quick Fill for testing
-  const handleQuickFill = (roleEmail) => {
-    preloadPanel(roleEmail)
-    setEmail(roleEmail)
-    setPassword('Password123!')
-    setErrorMsg('')
-    setSuccessMsg('')
-    setErrors({})
-    setTouched({})
   }
 
   const handleSubmit = async (e) => {
@@ -309,59 +298,6 @@ export default function LoginPage() {
               <span className="text-xs">&rarr;</span>
             </button>
           </form>
-
-          {/* Quick 1-Click Role Testing Badges */}
-          <div className="pt-3 border-t border-slate-200/80 font-mono">
-            <span className="text-[10px] text-slate-400 block mb-2 uppercase tracking-widest font-bold text-center">
-              1-Click Panel Quick Fill:
-            </span>
-            <div className="grid grid-cols-2 md:flex md:flex-wrap items-center justify-center gap-2 text-xs md:text-[11px]">
-              <button
-                type="button"
-                onClick={() => handleQuickFill('admin@stayza.com')}
-                className={`py-2 px-2.5 rounded-lg md:rounded-[2px] transition-all cursor-pointer font-bold text-center ${
-                  email === 'admin@stayza.com'
-                    ? 'bg-slate-900 text-[#FFF0CA] shadow-xs'
-                    : 'bg-white md:bg-stone-100 border md:border-transparent border-slate-200 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                Admin (GM)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickFill('reception@stayza.com')}
-                className={`py-2 px-2.5 rounded-lg md:rounded-[2px] transition-all cursor-pointer font-bold text-center ${
-                  email === 'reception@stayza.com'
-                    ? 'bg-slate-900 text-[#FFF0CA] shadow-xs'
-                    : 'bg-white md:bg-stone-100 border md:border-transparent border-slate-200 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                Reception
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickFill('cleaning@stayza.com')}
-                className={`py-2 px-2.5 rounded-lg md:rounded-[2px] transition-all cursor-pointer font-bold text-center ${
-                  email === 'cleaning@stayza.com'
-                    ? 'bg-slate-900 text-[#FFF0CA] shadow-xs'
-                    : 'bg-white md:bg-stone-100 border md:border-transparent border-slate-200 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                Housekeeping
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickFill('guest@stayza.com')}
-                className={`py-2 px-2.5 rounded-lg md:rounded-[2px] transition-all cursor-pointer font-bold text-center ${
-                  email === 'guest@stayza.com'
-                    ? 'bg-slate-900 text-[#FFF0CA] shadow-xs'
-                    : 'bg-white md:bg-stone-100 border md:border-transparent border-slate-200 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                Guest Portal
-              </button>
-            </div>
-          </div>
 
           {/* Switch to Register */}
           <div className="text-center pt-1">

@@ -173,11 +173,11 @@ npm run dev
 
 Run `npm run seed` in `server/` to load these accounts:
 
-| Role | Email | Password | Access Page |
-| :--- | :--- | :--- | :--- |
-| **Admin (Manager)** | `admin@stayza.com` | `Password123!` | `/admin` |
-| **Front Desk** | `reception@stayza.com` | `Password123!` | `/front-desk` |
-| **Housekeeping** | `cleaning@stayza.com` | `Password123!` | `/housekeeping` |
-| **Guest** | `guest@stayza.com` | `Password123!` | `/my-stay` |
+| Role | Email (Primary) | Legacy / Alias Email | Password | Access Page |
+| :--- | :--- | :--- | :--- | :--- |
+| **Admin (General Manager)** | `admin@gmail.com` | `admin@stayza.com` | `admin123` | `/admin` |
+| **Front Desk (Receptionist)** | `reception@gmail.com` | `reception@stayza.com` | `reception123` | `/reception` |
+| **Housekeeping Lead** | `housekeeping@gmail.com` | `cleaning@stayza.com` | `housekeeping123` | `/housekeeping` |
+| **Verified Guest** | `guest@gmail.com` | `guest@stayza.com` | `guest123` | `/my-stay` |
 
-*(You can also register a fresh guest account anytime at `/register`)*
+*(Note: Fields on `/login` are blank by default for public security compliance. You can also register a fresh guest account anytime at `/register`)*

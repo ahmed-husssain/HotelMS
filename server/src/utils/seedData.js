@@ -49,8 +49,8 @@ const seedDatabase = async () => {
     const users = await User.create([
       {
         name: 'Dr. Tariq Khan',
-        email: 'guest@stayza.com',
-        password: 'Password123!',
+        email: 'guest@gmail.com',
+        password: 'guest123',
         role: 'guest',
         phone: '+92 300 8219401',
         address: 'Defence Phase VIII, Karachi, Pakistan',
@@ -59,68 +59,68 @@ const seedDatabase = async () => {
         preferences: { pillowType: 'Feather & Down', climatePreference: '21°C' },
       },
       {
-        name: 'Dr. Tariq Khan',
-        email: 'tariq@luxury.pk',
-        password: 'Password123!',
+        name: 'Dr. Tariq Khan (Legacy)',
+        email: 'guest@stayza.com',
+        password: 'guest123',
         role: 'guest',
-        phone: '+92 300 8921455',
+        phone: '+92 300 8219401',
         address: 'Defence Phase VIII, Karachi, Pakistan',
         activeReservationCode: 'TH-301-9041',
         assignedLocation: 'all',
         preferences: { pillowType: 'Feather & Down', climatePreference: '21°C' },
       },
       {
-        name: 'Ali Raza',
-        email: 'reception@stayza.com',
-        password: 'Password123!',
+        name: 'Sara Ahmed',
+        email: 'reception@gmail.com',
+        password: 'reception123',
         role: 'receptionist',
         phone: '+92 321 4458921',
         address: 'Clifton Block 4, Karachi, Pakistan',
         assignedLocation: 'sindh-coast',
       },
       {
-        name: 'Sara Ahmed',
-        email: 'reception@habitas.com',
-        password: 'Password123!',
+        name: 'Sara Ahmed (Legacy)',
+        email: 'reception@stayza.com',
+        password: 'reception123',
         role: 'receptionist',
         phone: '+92 321 4455667',
         address: 'Clifton Block 4, Karachi, Pakistan',
-        assignedLocation: 'hunza',
+        assignedLocation: 'sindh-coast',
       },
       {
         name: 'Bilal Farooq',
-        email: 'cleaning@stayza.com',
-        password: 'Password123!',
+        email: 'housekeeping@gmail.com',
+        password: 'housekeeping123',
         role: 'housekeeping',
         phone: '+92 333 9012488',
         address: 'PECHS Block 2, Karachi, Pakistan',
         assignedLocation: 'sindh-coast',
       },
       {
-        name: 'Khurram Ali',
-        email: 'cleaning@habitas.com',
-        password: 'Password123!',
+        name: 'Bilal Farooq (Legacy)',
+        email: 'cleaning@stayza.com',
+        password: 'housekeeping123',
         role: 'housekeeping',
         phone: '+92 333 1122334',
-        address: 'Karimabad, Hunza, Pakistan',
-        assignedLocation: 'hunza',
+        address: 'PECHS Block 2, Karachi, Pakistan',
+        assignedLocation: 'sindh-coast',
       },
       {
         name: 'General Manager Tariq J.',
-        email: 'admin@stayza.com',
-        password: 'Password123!',
+        email: 'admin@gmail.com',
+        password: 'admin123',
         role: 'admin',
         phone: '+92 300 8921455',
-        address: 'Stayza Sanctuary Headquarters, Sindh Coast',
+        address: 'Stayza Sanctuary Headquarters, Sindh',
         assignedLocation: 'all',
       },
       {
-        name: 'Karim Mansoor',
-        email: 'admin@habitas.com',
-        password: 'Password123!',
+        name: 'General Manager Tariq J. (Legacy)',
+        email: 'admin@stayza.com',
+        password: 'admin123',
         role: 'admin',
         phone: '+92 300 0001122',
-        address: 'Habitas Executive Operations, Sindh Coast',
+        address: 'Stayza Sanctuary Headquarters, Sindh',
         assignedLocation: 'all',
       },
     ])
@@ -936,10 +936,10 @@ const seedDatabase = async () => {
     console.log('4. Murree:        4 Suites (MR-101, MR-102, MR-201, MR-202)')
     console.log('------------------------------------------------------')
     console.log('Demo Credentials for Evaluation & Testing:')
-    console.log('1. Guest:        guest@stayza.com      / Password123!')
-    console.log('2. Front Desk:   reception@stayza.com  / Password123!')
-    console.log('3. Housekeeping: cleaning@stayza.com   / Password123!')
-    console.log('4. Admin / GM:   admin@stayza.com      / Password123!')
+    console.log('1. Guest:        guest@gmail.com        / guest123')
+    console.log('2. Front Desk:   reception@gmail.com    / reception123')
+    console.log('3. Housekeeping: housekeeping@gmail.com / housekeeping123')
+    console.log('4. Admin / GM:   admin@gmail.com        / admin123')
     console.log('Active Stay Ref: TH-301-9041 (Suite SC-301)')
     console.log('======================================================\n')
 
