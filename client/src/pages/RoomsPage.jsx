@@ -13,8 +13,8 @@ import { useAuth } from '../context/AuthContext'
  * Groups 18 suites into 4 physical hotel sanctuary locations across Pakistan:
  * - Sindh Coast (Karachi, Sindh) — 5 Suites
  * - Hunza Valley (Gilgit-Baltistan) — 5 Suites
- * - Lahore Estate (Old Lahore, Punjab) — 4 Suites
- * - Murree Pines (Bhurban, Punjab) — 4 Suites
+ * - Lahore (Lahore, Punjab) — 4 Suites
+ * - Murree (Murree, Punjab) — 4 Suites
  */
 const ARCHITECTURAL_COLLECTIONS = [
   {

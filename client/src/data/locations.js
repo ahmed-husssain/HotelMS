@@ -4,8 +4,8 @@
  * Defines the 4 physical hotel sanctuary locations across Pakistan:
  * 1. Sindh Coast (Flagship Ocean Sanctuary, Karachi)
  * 2. Hunza Valley (Karakoram Alpine Glacial Sanctuary)
- * 3. Lahore Estate (Heritage Mughal Courtyard Estate, Walled City)
- * 4. Murree Pines (Cedar Forest Mountain Chalet, Bhurban)
+ * 3. Lahore (Heritage Mughal Courtyard Estate, Walled City)
+ * 4. Murree (Cedar Forest Mountain Chalet, Bhurban)
  */
 export const LOCATIONS = [
   {

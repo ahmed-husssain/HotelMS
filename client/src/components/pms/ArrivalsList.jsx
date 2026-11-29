@@ -61,7 +61,7 @@ export default function ArrivalsList({
         ) : (
           <>
             {/* Desktop View (>=768px): Full 6-Column Operational Table */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden md:block overflow-x-auto scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <table className="w-full text-left text-xs font-mono">
                 <thead className="bg-[#FAF8F5] border-b border-slate-200/80 text-[10px] text-slate-500 uppercase tracking-wider">
                   <tr>
@@ -259,7 +259,7 @@ export default function ArrivalsList({
         ) : (
           <>
             {/* Desktop View (>=768px): Full 6-Column Operational Table */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden md:block overflow-x-auto scrollbar-none no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <table className="w-full text-left text-xs font-mono">
                 <thead className="bg-[#FAF8F5] border-b border-slate-200/80 text-[10px] text-slate-500 uppercase tracking-wider">
                   <tr>
