@@ -63,7 +63,7 @@ export default function HousekeepingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-slate-900 font-sans-clean antialiased selection:bg-emerald-100 selection:text-emerald-950">
+    <div className="min-h-screen bg-[#FAF8F5] text-slate-900 font-sans-clean antialiased selection:bg-emerald-100 selection:text-emerald-950 overflow-x-hidden">
       {/* 1. TOP OPERATIONAL HEADER (Admin Panel Style — Zero Forward Slashes) */}
       {/* Desktop & Laptop View (md:flex) — Responsive with zero text collision */}
       <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-slate-200/60 px-4 sm:px-6 lg:px-12 py-3 hidden md:flex items-center justify-between gap-4">

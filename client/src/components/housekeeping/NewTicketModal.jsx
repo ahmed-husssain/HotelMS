@@ -153,19 +153,19 @@ export default function NewTicketModal({ isOpen, onClose, rooms = [], onSubmitTi
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
-      className={`fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity duration-300 ease-out cursor-pointer ${
-        isVisible ? 'opacity-100' : 'opacity-0'
+      className={`fixed inset-0 z-50 bg-slate-950/65 flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity duration-180 ease-out cursor-pointer ${
+        isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
       }`}
     >
       <div 
         data-lenis-prevent="true"
         onClick={(e) => e.stopPropagation()}
-        className={`bg-[#FAF8F5] border-t sm:border border-slate-300 rounded-t-2xl sm:rounded-[3px] shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto overscroll-contain p-5 sm:p-8 space-y-5 sm:space-y-6 will-change-transform transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-default ${
-          isVisible ? 'translate-y-0 opacity-100 sm:scale-100' : 'translate-y-8 opacity-0 sm:translate-y-0 sm:scale-95'
+        className={`bg-[#FAF8F5] border-t sm:border border-slate-300 rounded-t-3xl sm:rounded-lg shadow-2xl max-w-lg w-full max-h-[92vh] sm:max-h-[90vh] overflow-y-auto overscroll-contain p-4 sm:p-7 space-y-4 sm:space-y-5 will-change-transform transition-all duration-180 ease-out cursor-default ${
+          isVisible ? 'translate-y-0 opacity-100 sm:scale-100' : 'translate-y-8 opacity-0 sm:translate-y-2 sm:scale-95'
         }`}
       >
         {/* Mobile Sheet Grab Handle */}
-        <div className="sm:hidden flex justify-center -mt-1 mb-2">
+        <div className="sm:hidden flex justify-center pt-0.5 pb-1">
           <div className="w-10 h-1 bg-slate-300 rounded-full" />
         </div>
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -173,7 +173,7 @@ export default function NewTicketModal({ isOpen, onClose, rooms = [], onSubmitTi
             <span className="text-[10px] font-mono tracking-widest text-emerald-900 font-extrabold uppercase">
               ENGINEERING &bull; MAINTENANCE WORK ORDER
             </span>
-            <h3 className="font-serif-grand text-2xl text-slate-900 mt-0.5">
+            <h3 className="font-serif-grand text-xl sm:text-2xl text-slate-900 mt-0.5">
               New Engineering Ticket
             </h3>
           </div>
@@ -181,15 +181,15 @@ export default function NewTicketModal({ isOpen, onClose, rooms = [], onSubmitTi
             type="button"
             onClick={onClose}
             aria-label="Close maintenance ticket modal"
-            className="w-8 h-8 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-900 text-lg cursor-pointer font-bold transition-colors"
+            className="w-8 h-8 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-900 text-lg cursor-pointer font-bold transition-colors shrink-0"
           >
             &times;
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs font-mono">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <div className="min-w-0">
               <TicketSelectDropdown
                 label="Suite Affected:"
                 value={roomNumber}
@@ -201,7 +201,7 @@ export default function NewTicketModal({ isOpen, onClose, rooms = [], onSubmitTi
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <TicketSelectDropdown
                 label="Category:"
                 value={category}
@@ -215,17 +215,17 @@ export default function NewTicketModal({ isOpen, onClose, rooms = [], onSubmitTi
             <label className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold block mb-1">
               Urgency Level:
             </label>
-            <div className="flex gap-2">
+            <div className="grid grid-cols-4 gap-1.5 w-full">
               {['LOW', 'MEDIUM', 'HIGH', 'URGENT'].map((u) => (
                 <button
                   key={u}
                   type="button"
                   onClick={() => setUrgency(u)}
-                  className={`flex-1 py-1.5 rounded-[2px] font-bold text-[10px] uppercase tracking-wider transition-colors cursor-pointer border ${
+                  className={`w-full py-2 px-1 rounded font-mono font-bold text-[10px] uppercase tracking-wider text-center transition-colors cursor-pointer border truncate ${
                     urgency === u
                       ? u === 'URGENT'
-                        ? 'bg-red-900 text-white border-red-900'
-                        : 'bg-slate-900 text-white border-slate-900'
+                        ? 'bg-red-900 text-white border-red-900 shadow-2xs'
+                        : 'bg-slate-900 text-white border-slate-900 shadow-2xs'
                       : 'bg-white border-slate-200 text-slate-600 hover:border-slate-400'
                   }`}
                 >
@@ -269,17 +269,17 @@ export default function NewTicketModal({ isOpen, onClose, rooms = [], onSubmitTi
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs uppercase text-slate-600 hover:text-slate-900 cursor-pointer"
+              className="px-4 py-2.5 text-xs font-mono uppercase font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] text-xs uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer"
+              className="flex-1 sm:flex-initial px-5 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer text-center shadow-2xs"
             >
               Dispatch Work Order →
             </button>
