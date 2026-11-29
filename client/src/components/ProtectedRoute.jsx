@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import BrandLogo from './BrandLogo'
 
@@ -13,10 +13,21 @@ import BrandLogo from './BrandLogo'
  */
 export default function ProtectedRoute({ allowedRoles, children }) {
   const { currentUser, logout } = useAuth()
+  const location = useLocation()
 
-  // 1. Not authenticated -> Redirect to unified /login
+  // 1. Not authenticated -> Redirect to unified /login with explicit security reason
   if (!currentUser) {
-    return <Navigate to="/login" replace />
+    let reason = ''
+    if (location.pathname.startsWith('/reception') || allowedRoles?.includes('receptionist')) {
+      reason = 'Staff Terminal: Front Desk requires Receptionist or General Manager login.'
+    } else if (location.pathname.startsWith('/housekeeping') || (allowedRoles?.includes('housekeeping') && !allowedRoles?.includes('receptionist'))) {
+      reason = 'Staff Terminal: Housekeeping requires Housekeeping Specialist or General Manager login.'
+    } else if (location.pathname.startsWith('/admin')) {
+      reason = 'Staff Terminal: Executive Console requires General Manager login.'
+    }
+
+    const redirectPath = `/login?redirect=${encodeURIComponent(location.pathname)}${reason ? `&reason=${encodeURIComponent(reason)}` : ''}`
+    return <Navigate to={redirectPath} state={{ from: location, reason }} replace />
   }
 
   // 2. Authenticated but unauthorized role -> Show luxury access denied guard

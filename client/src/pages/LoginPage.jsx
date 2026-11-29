@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import BrandLogo from '../components/BrandLogo'
 import { useAuth } from '../context/AuthContext'
 
@@ -13,8 +13,10 @@ import { useAuth } from '../context/AuthContext'
  */
 export default function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const redirectUrl = searchParams.get('redirect')
+  const noticeMsg = searchParams.get('reason') || location.state?.reason || ''
   const { login } = useAuth()
 
   const [email, setEmail] = useState('')
@@ -106,14 +108,31 @@ export default function LoginPage() {
       const target = roleDestinations[user.role] || roleDestinations.guest
 
       // Direct staff to their respective role terminals; guests to their destination or /my-stay
+      if (redirectUrl && user.role) {
+        if (redirectUrl.startsWith('/reception') && (user.role === 'receptionist' || user.role === 'admin')) {
+          navigate('/reception')
+          return
+        }
+        if (redirectUrl.startsWith('/housekeeping') && (user.role === 'housekeeping' || user.role === 'admin')) {
+          navigate('/housekeeping')
+          return
+        }
+        if (redirectUrl.startsWith('/admin') && user.role === 'admin') {
+          navigate('/admin')
+          return
+        }
+        if (!['/admin', '/reception', '/housekeeping', '/pms'].includes(redirectUrl)) {
+          navigate(redirectUrl)
+          return
+        }
+      }
+
       if (user.role === 'admin') {
         navigate('/admin')
       } else if (user.role === 'receptionist') {
         navigate('/reception')
       } else if (user.role === 'housekeeping') {
         navigate('/housekeeping')
-      } else if (redirectUrl && !['/admin', '/reception', '/housekeeping', '/pms'].includes(redirectUrl)) {
-        navigate(redirectUrl)
       } else {
         navigate(target.path)
       }
@@ -192,6 +211,17 @@ export default function LoginPage() {
           </div>
 
           {/* Feedback Banners */}
+          {noticeMsg && (
+            <div className="p-3 bg-amber-50 border border-amber-300 text-amber-950 text-xs font-mono rounded-xl md:rounded-[2px] flex items-start gap-2.5 shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-600 mt-1.5 shrink-0" />
+              <div className="leading-relaxed">
+                <span className="font-bold block uppercase tracking-wider text-[10px] text-amber-800">
+                  Access Restricted
+                </span>
+                <span>{noticeMsg}</span>
+              </div>
+            </div>
+          )}
           {errorMsg && (
             <div className="p-3 bg-red-50 border border-red-200 text-red-900 text-xs font-mono rounded-xl md:rounded-[2px]">
               {errorMsg}
