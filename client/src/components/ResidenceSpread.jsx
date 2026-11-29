@@ -2,6 +2,7 @@ import useEmblaCarousel from 'embla-carousel-react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import AnimatedButton from './AnimatedButton'
 import { getOptimizedImageUrl, getResponsiveSrcSet } from '../utils/cloudinary'
 
@@ -369,14 +370,14 @@ export default function ResidenceSpread({ residence, index, onReserve, onOpenSpe
                   Room Details
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => onReserve(residence)}
+              <Link
+                to={`/reserve?room=${residence.roomNumber}`}
+                onClick={() => onReserve && onReserve(residence)}
                 className="px-4 py-2.5 bg-slate-900 text-[#FAF8F5] font-mono text-[11px] font-bold uppercase tracking-wider rounded-[2px] min-h-[44px] flex items-center gap-1 shadow-sm active:scale-95"
               >
                 <span>Book</span>
                 <span>&rarr;</span>
-              </button>
+              </Link>
             </div>
           </div>
 
@@ -393,7 +394,8 @@ export default function ResidenceSpread({ residence, index, onReserve, onOpenSpe
             )}
             <AnimatedButton
               text="Book Suite"
-              onClick={() => onReserve(residence)}
+              to={`/reserve?room=${residence.roomNumber}`}
+              onClick={() => onReserve && onReserve(residence)}
             />
           </div>
         </div>

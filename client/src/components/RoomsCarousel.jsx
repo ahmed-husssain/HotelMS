@@ -378,6 +378,7 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
                 <div className="pointer-events-auto">
                   <AnimatedButton
                     text="Book Suite"
+                    to={`/reserve?room=${residence.roomNumber}`}
                     onClick={() => onReserve(residence)}
                   />
                 </div>

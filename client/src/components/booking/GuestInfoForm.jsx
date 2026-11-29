@@ -193,15 +193,44 @@ export default function GuestInfoForm({
           )}
         </div>
 
-        {/* 5. Optional Account Password for Auto-Registration */}
-        {!currentUser && (
-          <div className="sm:col-span-2 p-3 bg-slate-50 border border-slate-200/80 rounded-lg space-y-1.5">
+        {/* 5. Account Password & Access (Always rendered for consistency across all suites) */}
+        {currentUser ? (
+          <div className="sm:col-span-2 p-3.5 bg-emerald-50/60 border border-emerald-200/80 rounded-lg space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-mono text-emerald-950 uppercase tracking-wider font-semibold block">
+                Account &amp; Digital Room Key Access
+              </label>
+              <span className="text-[10px] font-mono text-emerald-800 bg-emerald-100/70 border border-emerald-300 px-2 py-0.5 rounded font-bold">
+                Active Session ✓
+              </span>
+            </div>
+            <div className="flex items-center justify-between p-3 bg-white border border-emerald-100 rounded-md">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs shrink-0">
+                  ✓
+                </div>
+                <div className="truncate min-w-0">
+                  <div className="text-xs font-semibold text-slate-900 font-mono truncate">
+                    {currentUser.email}
+                  </div>
+                  <div className="text-[10px] text-slate-500 font-mono">
+                    Logged in as {currentUser.name} &bull; Password securely linked
+                  </div>
+                </div>
+              </div>
+              <span className="text-[10px] font-mono text-slate-400 shrink-0 ml-2">
+                In-Suite Key Linked
+              </span>
+            </div>
+          </div>
+        ) : (
+          <div className="sm:col-span-2 p-3.5 bg-slate-50 border border-slate-200/80 rounded-lg space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-[11px] font-mono text-slate-700 uppercase tracking-wider font-semibold block">
-                Create Account Password (Optional)
+                Create Account Password <span className="text-rose-500">*</span>
               </label>
               <span className="text-[10px] font-mono text-slate-600 bg-slate-200/70 px-2 py-0.5 rounded font-medium">
-                Instant Auto-Login
+                For /login &amp; Digital Key
               </span>
             </div>
             <div className="relative">
@@ -209,15 +238,21 @@ export default function GuestInfoForm({
                 type={showPassword ? 'text' : 'password'}
                 minLength={6}
                 maxLength={100}
+                required
                 value={guestDossier.password || ''}
                 onChange={(e) => setGuestDossier((prev) => ({ ...prev, password: e.target.value }))}
-                placeholder="Min. 6 characters (for digital key & in-suite controls)"
-                className="w-full px-3.5 py-2 pr-9 bg-white border border-slate-200 rounded-md text-xs sm:text-sm font-medium text-slate-900 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 focus:outline-none transition-all placeholder:text-slate-400"
+                onBlur={() => handleBlur('password')}
+                placeholder="Min. 6 characters (e.g. Stayza@2026)"
+                className={`w-full px-3.5 py-2.5 pr-10 bg-white border rounded-lg text-xs sm:text-sm font-medium text-slate-900 focus:outline-none transition-all placeholder:text-slate-400 touch-target ${
+                  touched.password && errors.password
+                    ? 'border-rose-500 ring-1 ring-rose-500 bg-rose-50/20'
+                    : 'border-slate-200 focus:border-slate-900 focus:ring-1 focus:ring-slate-900'
+                }`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-800 p-1 cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-800 p-1 cursor-pointer"
                 aria-label="Toggle password visibility"
               >
                 {showPassword ? (
@@ -233,6 +268,15 @@ export default function GuestInfoForm({
                 )}
               </button>
             </div>
+            {touched.password && errors.password ? (
+              <p className="text-[11px] font-mono text-rose-600 mt-1 flex items-center gap-1">
+                <span>&bull;</span> {errors.password}
+              </p>
+            ) : (
+              <p className="text-[10px] font-mono text-slate-500 pt-0.5">
+                &bull; Use this password and your email to sign in at /login anytime to access your digital room key, view invoices, and request services.
+              </p>
+            )}
           </div>
         )}
       </div>

@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 
 /**
  * AnimatedButton
@@ -12,10 +13,12 @@ import React from 'react'
  * - The diagonal arrow (↗) follows the wave, sliding up-right out of view while
  *   a secondary arrow enters from bottom-left into position.
  * - Supports outline (Concept 2 / Image 2 reference) and solid luxury obsidian.
+ * - Supports both semantic React Router `<Link to="...">` and standard `<button>`.
  */
 export default function AnimatedButton({
   text = 'Reserve',
   onClick,
+  to,
   className = '',
   variant = 'primary',
   size = 'md',
@@ -38,14 +41,8 @@ export default function AnimatedButton({
 
   const letters = Array.from(text)
 
-  return (
-    <button
-      type={type}
-      onClick={onClick}
-      aria-label={text}
-      title={text}
-      className={`group relative inline-flex items-center justify-center border font-mono uppercase font-bold overflow-hidden cursor-pointer active:scale-[0.97] transition-all duration-300 shadow-xs rounded-[2px] ${sizeStyles} ${baseStyles} ${className}`}
-    >
+  const innerContent = (
+    <>
       {/* 1. Staggered Cascading Wave Text (Single DOM Text Node per Character) */}
       <span className="relative inline-flex items-center select-none overflow-hidden h-[1.3em] leading-tight">
         {letters.map((char, index) => {
@@ -106,6 +103,34 @@ export default function AnimatedButton({
           <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4.5M9.5 2.5V7.5" />
         </svg>
       </span>
+    </>
+  )
+
+  const combinedClasses = `group relative inline-flex items-center justify-center border font-mono uppercase font-bold overflow-hidden cursor-pointer active:scale-[0.97] transition-all duration-300 shadow-xs rounded-[2px] ${sizeStyles} ${baseStyles} ${className}`
+
+  if (to) {
+    return (
+      <Link
+        to={to}
+        onClick={onClick}
+        aria-label={text}
+        title={text}
+        className={combinedClasses}
+      >
+        {innerContent}
+      </Link>
+    )
+  }
+
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      aria-label={text}
+      title={text}
+      className={combinedClasses}
+    >
+      {innerContent}
     </button>
   )
 }

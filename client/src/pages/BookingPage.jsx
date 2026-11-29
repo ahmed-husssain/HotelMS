@@ -169,6 +169,16 @@ export default function BookingPage() {
       errors.phone = 'Phone number cannot exceed 15 digits'
     }
 
+    // Password validation for new guests to ensure account creation succeeds
+    if (!currentUser) {
+      const pass = (guestDossier.password || '').trim()
+      if (!pass) {
+        errors.password = 'Password is required to create your guest account'
+      } else if (pass.length < 6) {
+        errors.password = 'Password must be at least 6 characters'
+      }
+    }
+
     setFormErrors(errors)
     return errors
   }
@@ -231,6 +241,7 @@ export default function BookingPage() {
       identificationNumber: true,
       email: true,
       phone: true,
+      password: true,
     })
 
     if (Object.keys(errors).length > 0) return
