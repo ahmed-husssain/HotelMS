@@ -157,16 +157,24 @@ export default function RoomRack({
 
       {/* Comprehensive Suite Inventory Table */}
       <div className="bg-white border border-slate-200/90 rounded-[2px] shadow-xs overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-slate-200/80 bg-[#FAF8F5]/60 flex items-center justify-between gap-4">
-          <div className="min-w-0 pr-2">
-            <h3 className="font-serif-grand text-base font-bold text-slate-900">
-              Comprehensive Suite Inventory ({rooms.length} Residences)
-            </h3>
-            <p className="text-xs font-mono text-slate-500 mt-0.5">
+        <div className="p-4 sm:p-5 border-b border-slate-200/80 bg-[#FAF8F5]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 shrink-0" />
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
+                Comprehensive Suite Inventory
+              </h3>
+              <span className="px-2 py-0.5 bg-white border border-slate-200 rounded-[2px] text-[11px] font-mono font-bold text-slate-800 shrink-0 shadow-2xs">
+                {rooms.length} Residences
+              </span>
+            </div>
+            <p className="text-xs font-mono text-slate-500 mt-1 leading-relaxed">
               Live physical room statuses, housekeeping clearances, and occupancy.
             </p>
           </div>
-          <span className="text-xs font-mono text-slate-500 whitespace-nowrap shrink-0">Floor-by-Floor Hierarchy</span>
+          <span className="px-2.5 py-1 bg-white border border-slate-200/90 rounded-[2px] text-xs font-mono font-medium text-slate-600 whitespace-nowrap shrink-0 shadow-2xs self-start sm:self-auto">
+            Floor-by-Floor Hierarchy
+          </span>
         </div>
 
         {filteredRooms.length === 0 ? (

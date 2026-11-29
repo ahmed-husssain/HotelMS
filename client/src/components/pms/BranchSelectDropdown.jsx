@@ -28,10 +28,27 @@ export default function BranchSelectDropdown({
   align = 'left',
 }) {
   const [isOpen, setIsOpen] = useState(false)
+  const [menuPlacement, setMenuPlacement] = useState(align === 'right' ? 'right' : 'left')
   const dropdownRef = useRef(null)
   const listboxId = useId()
 
   const selectedBranch = BRANCHES.find((b) => b.id === value) || BRANCHES[0]
+
+  // Automatically calculate placement so dropdown popover never overflows viewport bounds
+  useEffect(() => {
+    if (isOpen && dropdownRef.current) {
+      const rect = dropdownRef.current.getBoundingClientRect()
+      // If the right edge of the button is closer than 270px from the left edge of the screen,
+      // right-aligning (right-0) will push the 256px menu off-screen to the left!
+      if (rect.right < 270) {
+        setMenuPlacement('left')
+      } else if (window.innerWidth - rect.left < 270) {
+        setMenuPlacement('right')
+      } else {
+        setMenuPlacement(align === 'right' ? 'right' : 'left')
+      }
+    }
+  }, [isOpen, align])
 
   // Close when clicked outside
   useEffect(() => {
@@ -131,8 +148,8 @@ export default function BranchSelectDropdown({
           tabIndex={-1}
           aria-label={ariaLabel}
           className={`absolute ${
-            align === 'right' ? 'right-0' : 'left-0'
-          } mt-1.5 w-64 max-w-[calc(100vw-32px)] bg-white border border-slate-200/90 rounded-xl shadow-xl py-1 z-50 overflow-hidden`}
+            menuPlacement === 'right' ? 'right-0' : 'left-0'
+          } mt-1.5 w-64 max-w-[calc(100vw-2rem)] bg-white border border-slate-200/90 rounded-xl shadow-xl py-1 z-50 overflow-hidden`}
         >
           {BRANCHES.map((branch) => {
             const isSelected = branch.id === value

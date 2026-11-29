@@ -43,7 +43,7 @@ export default function ArrivalsList({
     <div className="space-y-8">
       {/* SECTION A: ARRIVING TODAY */}
       <div className="bg-white border border-slate-200/90 rounded-[2px] shadow-xs overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-slate-200/80 bg-[#FAF8F5]/60 flex items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 border-b border-slate-200/80 bg-[#FAF8F5]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="min-w-0 pr-2">
             <h3 className="font-serif-grand text-base font-bold text-slate-900">
               Arriving Today &bull; Check-In Queue
@@ -52,7 +52,7 @@ export default function ArrivalsList({
               Guests scheduled to arrive with verified Safepay 30% online deposit.
             </p>
           </div>
-          <span className="px-2.5 py-1 bg-white border border-slate-200/90 rounded-[2px] text-xs font-mono font-bold text-slate-700 whitespace-nowrap shrink-0 shadow-2xs">
+          <span className="px-2.5 py-1 bg-white border border-slate-200/90 rounded-[2px] text-xs font-mono font-bold text-slate-700 whitespace-nowrap shrink-0 shadow-2xs self-start sm:self-auto">
             {filteredArrivals.length} {filteredArrivals.length === 1 ? 'Guest' : 'Guests'}
           </span>
         </div>
@@ -244,7 +244,7 @@ export default function ArrivalsList({
 
       {/* SECTION B: DEPARTING RESIDENTS (SETTLEMENT) */}
       <div className="bg-white border border-slate-200/90 rounded-[2px] shadow-xs overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-slate-200/80 bg-[#FAF8F5]/60 flex items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 border-b border-slate-200/80 bg-[#FAF8F5]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="min-w-0 pr-2">
             <h3 className="font-serif-grand text-base font-bold text-slate-900">
               Departing Today &bull; Residence Folio Settlement
@@ -253,7 +253,7 @@ export default function ArrivalsList({
               Collect remaining stay balance, post incidentals, and finalize checkout.
             </p>
           </div>
-          <span className="px-2.5 py-1 bg-white border border-slate-200/90 rounded-[2px] text-xs font-mono font-bold text-slate-700 whitespace-nowrap shrink-0 shadow-2xs">
+          <span className="px-2.5 py-1 bg-white border border-slate-200/90 rounded-[2px] text-xs font-mono font-bold text-slate-700 whitespace-nowrap shrink-0 shadow-2xs self-start sm:self-auto">
             {departingRooms.length} {departingRooms.length === 1 ? 'Departure' : 'Departures'}
           </span>
         </div>
