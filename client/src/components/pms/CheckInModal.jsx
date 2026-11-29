@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 
 export default function CheckInModal({
   isOpen,
@@ -15,6 +15,21 @@ export default function CheckInModal({
   const [isRendered, setIsRendered] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
   const [rushRequested, setRushRequested] = useState(false)
+  const [isSuiteDropdownOpen, setIsSuiteDropdownOpen] = useState(false)
+  const suiteDropdownRef = useRef(null)
+
+  // Close suite dropdown on click outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (suiteDropdownRef.current && !suiteDropdownRef.current.contains(e.target)) {
+        setIsSuiteDropdownOpen(false)
+      }
+    }
+    if (isSuiteDropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [isSuiteDropdownOpen])
 
   // Sync selected room when arrival opens
   useEffect(() => {
@@ -23,6 +38,7 @@ export default function CheckInModal({
       setSettleBalanceNow(false)
       setPaymentMethod('CASH')
       setRushRequested(false)
+      setIsSuiteDropdownOpen(false)
     }
   }, [selectedArrival])
 
@@ -160,32 +176,123 @@ export default function CheckInModal({
         </div>
 
         <form onSubmit={handleProcess} className="space-y-5">
-          {/* 1. ROOM ASSIGNMENT & DIRTY ROOM GUARD */}
-          <div className="space-y-2 w-full min-w-0">
+          {/* 1. ROOM ASSIGNMENT & DIRTY ROOM GUARD (Custom Luxury Dropdown - Zero Overflow) */}
+          <div className="space-y-2 w-full min-w-0" ref={suiteDropdownRef}>
             <label className="text-[10px] font-mono uppercase tracking-wider font-semibold text-slate-600 block">
               Assigned Suite (Reassign or Upgrade if Needed):
             </label>
-            <div className="w-full min-w-0 max-w-full">
-              <select
-                value={selectedRoomNumber}
-                onChange={(e) => setSelectedRoomNumber(e.target.value)}
-                className="w-full max-w-full min-w-0 truncate px-3 py-2.5 bg-white border border-slate-300 rounded-[2px] text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-900 cursor-pointer"
+            <div className="relative w-full min-w-0 max-w-full">
+              {/* Custom Luxury Dropdown Trigger */}
+              <button
+                type="button"
+                onClick={() => setIsSuiteDropdownOpen((prev) => !prev)}
+                className="w-full max-w-full min-w-0 px-3 py-2.5 bg-white border border-slate-300 hover:border-slate-800 rounded-[2px] text-xs font-mono text-slate-900 flex items-center justify-between gap-2 cursor-pointer shadow-2xs focus:outline-none focus:border-slate-900"
               >
-                {/* Currently Assigned Room Option */}
-                {selectedRoomNumber && (
-                  <option value={selectedRoomNumber}>
-                    {selectedRoomNumber} &bull; {currentRoom?.tier || 'Assigned Suite'} {currentRoom ? `[${currentRoom.status}]` : ''}
-                  </option>
-                )}
-                {/* Clean Available Suites */}
-                {cleanSuites
-                  .filter((r) => r.roomNumber !== selectedRoomNumber)
-                  .map((r) => (
-                    <option key={r.roomNumber} value={r.roomNumber}>
-                      {r.roomNumber} &bull; {r.name} [CLEAN &amp; AVAILABLE]
-                    </option>
-                  ))}
-              </select>
+                <div className="flex items-center gap-2 min-w-0 truncate">
+                  <span className="font-bold truncate">
+                    {selectedRoomNumber
+                      ? `${selectedRoomNumber} • ${currentRoom?.name || currentRoom?.tier || 'Assigned Suite'}`
+                      : 'Select a Suite'}
+                  </span>
+                  {currentRoom && (
+                    <span
+                      className={`text-[9px] px-1.5 py-0.5 rounded-[2px] font-bold uppercase shrink-0 ${
+                        currentRoom.status === 'DIRTY'
+                          ? 'bg-red-100 text-red-900'
+                          : currentRoom.status === 'CLEANING'
+                          ? 'bg-blue-100 text-blue-900'
+                          : 'bg-emerald-100 text-emerald-900'
+                      }`}
+                    >
+                      {currentRoom.status}
+                    </span>
+                  )}
+                </div>
+                <svg
+                  className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 shrink-0 ${
+                    isSuiteDropdownOpen ? 'rotate-180 text-slate-900' : ''
+                  }`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              {/* Custom Popover Menu (100% Locked to Input Width, Zero Overflow) */}
+              {isSuiteDropdownOpen && (
+                <div className="absolute left-0 right-0 top-full mt-1 w-full bg-white border border-slate-300 rounded-[2px] shadow-xl z-50 overflow-hidden divide-y divide-slate-100">
+                  <div className="max-h-56 overflow-y-auto overscroll-contain">
+                    {/* Currently Assigned Room Option */}
+                    {selectedRoomNumber && currentRoom && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedRoomNumber(selectedRoomNumber)
+                          setIsSuiteDropdownOpen(false)
+                        }}
+                        className={`w-full text-left px-3 py-2 text-xs font-mono flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                          selectedRoomNumber === currentRoom.roomNumber ? 'bg-slate-50' : 'hover:bg-slate-50/70'
+                        }`}
+                      >
+                        <div className="truncate min-w-0 pr-2">
+                          <strong className="text-slate-900">{currentRoom.roomNumber}</strong>
+                          <span className="text-slate-600 ml-1.5 truncate">
+                            &bull; {currentRoom.name || currentRoom.tier || 'Assigned Suite'}
+                          </span>
+                        </div>
+                        <span
+                          className={`text-[9px] px-1.5 py-0.5 rounded-[2px] font-bold uppercase shrink-0 ${
+                            currentRoom.status === 'DIRTY'
+                              ? 'bg-red-100 text-red-900'
+                              : currentRoom.status === 'CLEANING'
+                              ? 'bg-blue-100 text-blue-900'
+                              : 'bg-emerald-100 text-emerald-900'
+                          }`}
+                        >
+                          {currentRoom.status}
+                        </span>
+                      </button>
+                    )}
+
+                    {/* Clean Available Suites Section Header */}
+                    {cleanSuites.filter((r) => r.roomNumber !== selectedRoomNumber).length > 0 && (
+                      <div className="px-3 py-1 bg-slate-100/70 text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold border-y border-slate-200/60">
+                        Available Clean Suites ({cleanSuites.filter((r) => r.roomNumber !== selectedRoomNumber).length})
+                      </div>
+                    )}
+
+                    {/* Available Clean Suites List */}
+                    {cleanSuites
+                      .filter((r) => r.roomNumber !== selectedRoomNumber)
+                      .map((r) => (
+                        <button
+                          key={r.roomNumber}
+                          type="button"
+                          onClick={() => {
+                            setSelectedRoomNumber(r.roomNumber)
+                            setIsSuiteDropdownOpen(false)
+                          }}
+                          className={`w-full text-left px-3 py-2 text-xs font-mono flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                            selectedRoomNumber === r.roomNumber ? 'bg-slate-100 font-bold' : 'hover:bg-slate-50'
+                          }`}
+                        >
+                          <div className="truncate min-w-0 pr-2">
+                            <strong className="text-slate-900">{r.roomNumber}</strong>
+                            <span className="text-slate-600 ml-1.5 truncate">
+                              &bull; {r.name}
+                            </span>
+                          </div>
+                          <span className="text-[9px] px-1.5 py-0.5 rounded-[2px] font-bold uppercase shrink-0 bg-emerald-100 text-emerald-900">
+                            CLEAN
+                          </span>
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Dirty Room Alert Barrier */}
