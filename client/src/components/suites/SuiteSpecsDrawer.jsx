@@ -64,8 +64,15 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
   const branchLabel = locMap[residence?.locationId] || residence?.locationName || 'Stayza Sanctuary'
   const locationAddress = residence?.city || (residence?.locationId === 'hunza' ? 'Karimabad, Hunza, Gilgit-Baltistan' : 'Sindh, Pakistan')
 
-  // Architectural specifications mapped by suite tier for all 7 keys
-  const specs = {
+  // Derive dynamic interior area directly from the single source of truth in residence.specs
+  const rawArea = residence?.specs?.find((s) => s.label === 'AREA')?.value
+  const areaNum = parseInt(rawArea?.replace(/\D/g, '') || '', 10)
+  const dynamicInteriorArea = areaNum
+    ? `${areaNum} m² (${Math.round(areaNum * 10.7639).toLocaleString()} sq ft)`
+    : null
+
+  // Architectural specifications mapped by suite tier and room number
+  const specsMap = {
     '301': {
       interiorArea: '210 m² (2,260 sq ft)',
       terraceArea: '65 m² cantilevered rooftop deck',
@@ -74,10 +81,10 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
       orientation: '180° Arabian Sunset & Ocean Panorama',
       acoustics: 'STC 64 triple-glazed ocean acoustic isolation',
       valetBay: 'Dedicated Bay #301 (EV Ultra-Fast 150kW)',
-      maxOccupancy: '4 Guests • Presidential Suite',
+      maxOccupancy: '4 Guests • Presidential Penthouse',
     },
     '302': {
-      interiorArea: '240 m² (2,583 sq ft) duplex',
+      interiorArea: '240 m² (2,583 sq ft)',
       terraceArea: '70 m² dual-level terrace',
       ceilingHeight: '5.5m double-height sculptural atrium',
       plungePool: '15 m² private thermal plunge pool',
@@ -87,7 +94,7 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
       maxOccupancy: '2 Guests • Duplex Suite',
     },
     '204': {
-      interiorArea: '140 m² (1,506 sq ft)',
+      interiorArea: '160 m² (1,722 sq ft)',
       terraceArea: '48 m² enclosed basalt garden court',
       ceilingHeight: '3.8m acoustic cedar beams',
       plungePool: '10 m² heated cedar hydrotherapy tub',
@@ -107,7 +114,7 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
       maxOccupancy: '4 Guests • Garden Privacy',
     },
     '501': {
-      interiorArea: '290 m² (3,121 sq ft) estate',
+      interiorArea: '290 m² (3,121 sq ft)',
       terraceArea: '95 m² basalt terrace with fire basin',
       ceilingHeight: '4.5m charred timber & travertine',
       plungePool: '25 m² private Olympic-grade lap pool',
@@ -117,7 +124,7 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
       maxOccupancy: '4 Guests • Maximum Privacy',
     },
     '102': {
-      interiorArea: '160 m² (1,722 sq ft)',
+      interiorArea: '185 m² (1,991 sq ft)',
       terraceArea: '55 m² tide-line stone terrace',
       ceilingHeight: '4.0m architectural travertine',
       plungePool: '12 m² tidal infinity plunge pool',
@@ -136,15 +143,45 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
       valetBay: 'Dedicated Bay #201 (EV Ready)',
       maxOccupancy: '4 Guests • Clifftop Residence',
     },
-  }[residence.roomNumber] || {
-    interiorArea: '160 m² (1,722 sq ft)',
-    terraceArea: '55 m² panoramic terrace',
-    ceilingHeight: '4.0m basalt concrete',
-    plungePool: '12 m² heated saltwater plunge',
-    orientation: 'Arabian Coastal Panorama',
-    acoustics: 'Acoustic privacy barrier',
-    valetBay: 'Dedicated Guest Bay',
-    maxOccupancy: '2 Adults',
+    '101': {
+      interiorArea: '220 m² (2,368 sq ft)',
+      terraceArea: '55 m² panoramic mountain terrace',
+      ceilingHeight: '4.0m timber & carved granite',
+      plungePool: '12 m² thermal mineral hot tub',
+      orientation: 'Rakaposhi Peak & Valley Vista',
+      acoustics: 'STC 62 alpine acoustic barrier',
+      valetBay: 'Dedicated Bay #101',
+      maxOccupancy: '2 Guests • Mountain Sanctuary',
+    },
+    '202': {
+      interiorArea: '230 m² (2,476 sq ft)',
+      terraceArea: '60 m² mountain balcony',
+      ceilingHeight: '4.2m walnut & stone',
+      plungePool: '14 m² heated plunge pool',
+      orientation: 'Glacier & Peak Panorama',
+      acoustics: 'STC 64 high-insulation glazing',
+      valetBay: 'Dedicated Bay #202',
+      maxOccupancy: '4 Guests • Valley Residence',
+    },
+  }
+
+  // Robust multi-key resolution: matches full roomNumber (SC-301), displayNumber (301), or numeric digits (301)
+  const roomNumberKey = residence?.roomNumber || ''
+  const displayNumberKey = residence?.displayNumber || ''
+  const digitsKey = roomNumberKey.replace(/\D/g, '')
+
+  const matchedSpecs =
+    specsMap[roomNumberKey] ||
+    specsMap[displayNumberKey] ||
+    specsMap[digitsKey] ||
+    specsMap['301']
+
+  const specs = {
+    ...matchedSpecs,
+    interiorArea: dynamicInteriorArea || matchedSpecs.interiorArea || '210 m² (2,260 sq ft)',
+    maxOccupancy: residence?.maxGuests
+      ? `${residence.maxGuests} Guests • ${residence.tier || 'Luxury Suite'}`
+      : matchedSpecs.maxOccupancy,
   }
 
   return (
@@ -251,7 +288,9 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
               </div>
 
               <div className="p-3 bg-white border border-[#E5DFD5] rounded-[2px]">
-                <span className="text-[11px] font-mono text-slate-600 uppercase tracking-wider block">Oceanfront Terrace Deck</span>
+                <span className="text-[11px] font-mono text-slate-600 uppercase tracking-wider block">
+                  {residence?.locationId === 'hunza' ? 'Mountain Terrace Deck' : residence?.locationId === 'lahore' ? 'Courtyard Garden Deck' : residence?.locationId === 'murree' ? 'Pine Forest Balcony Deck' : 'Oceanfront Terrace Deck'}
+                </span>
                 <span className="font-semibold text-slate-900 mt-0.5 block">{specs.terraceArea}</span>
               </div>
 
