@@ -90,7 +90,7 @@ export default function HeroSection({ onQuickReserve, onExplore }) {
   return (
     <section
       ref={heroRef}
-      className="relative min-h-[92dvh] sm:min-h-[95vh] pt-24 sm:pt-28 flex flex-col justify-between overflow-hidden bg-[#FAF8F5]"
+      className="relative h-[100dvh] sm:h-auto sm:min-h-[95vh] pt-20 sm:pt-28 flex flex-col justify-between overflow-hidden bg-[#FAF8F5]"
     >
       {/* Background Hero Cinematic Media Layer with Decoupled Hardware-Accelerated Wrapper */}
       <div 
@@ -117,18 +117,18 @@ export default function HeroSection({ onQuickReserve, onExplore }) {
       </div>
 
       {/* Hero Editorial Header */}
-      <div ref={titleRef} className="relative z-10 max-w-7xl mx-auto px-6 pt-16 sm:pt-20 w-full text-center">
+      <div ref={titleRef} className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-20 w-full text-center my-auto sm:my-0">
         <h1 className="font-serif-grand text-4xl sm:text-6xl md:text-7xl font-bold tracking-[0.02em] text-slate-900 leading-[1.08] max-w-4xl mx-auto">
           Where Architecture Meets Silence.
         </h1>
 
-        <p className="mt-4 text-xs sm:text-sm tracking-[0.25em] text-slate-800 uppercase font-medium">
+        <p className="mt-3 sm:mt-4 text-[11px] sm:text-sm tracking-[0.14em] sm:tracking-[0.25em] text-slate-800 uppercase font-medium max-w-xs sm:max-w-none mx-auto leading-relaxed">
           Luxury Suites & Villas &bull; Ocean Views &bull; Complete Privacy
         </p>
       </div>
 
       {/* Sculptural Arch Stamp — Solution A: Discover Residences Invitation */}
-      <div className="relative z-20 w-full px-4 sm:px-6 pb-8 sm:pb-12 flex flex-col items-center">
+      <div className="relative z-20 w-full px-4 sm:px-6 pb-6 sm:pb-12 flex flex-col items-center shrink-0">
         <button
           type="button"
           onClick={() => {

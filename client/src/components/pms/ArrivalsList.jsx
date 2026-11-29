@@ -1,5 +1,12 @@
 import React from 'react'
 
+function formatStayDate(dateVal, fallback = 'Today') {
+  if (!dateVal) return fallback
+  const d = new Date(dateVal)
+  if (isNaN(d.getTime())) return String(dateVal)
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
+}
+
 export default function ArrivalsList({
   arrivals = [],
   rooms = [],
@@ -349,6 +356,8 @@ export default function ArrivalsList({
                 const incidentalsSum = room.incidentals
                   ? room.incidentals.reduce((sum, item) => sum + (item.amount || 0), 0)
                   : 0
+                const checkInFormatted = formatStayDate(room.checkIn, '01 Dec')
+                const checkOutFormatted = formatStayDate(room.checkOut, 'Today')
 
                 return (
                   <div key={room.roomNumber} className="pt-4 first:pt-0 space-y-3">
@@ -377,24 +386,24 @@ export default function ArrivalsList({
                           {room.nights || 1} {room.nights === 1 ? 'Night' : 'Nights'}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-500">
-                        Stay: {room.checkIn || '15 Nov'} &rarr; {room.checkOut || 'Today'}
+                      <div className="text-[11px] text-slate-600 font-mono">
+                        Stay: {checkInFormatted} &rarr; {checkOutFormatted}
                       </div>
                     </div>
 
                     {/* Financial Summary */}
                     <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                      <div className="p-2 bg-slate-100/80 border border-slate-200 rounded-[2px]">
+                      <div className="p-2.5 bg-slate-100/80 border border-slate-200 rounded-[2px]">
                         <span className="text-[10px] text-slate-500 uppercase block font-semibold">Incidentals Posted</span>
-                        <strong className="text-slate-900 font-bold text-sm block">PKR {incidentalsSum.toLocaleString()}</strong>
-                        <span className="text-[9px] text-slate-400 block">{incidentalsCount} services</span>
+                        <strong className="text-slate-900 font-bold text-sm block mt-0.5">PKR {incidentalsSum.toLocaleString()}</strong>
+                        <span className="text-[10px] text-slate-400 block mt-0.5">{incidentalsCount} {incidentalsCount === 1 ? 'service' : 'services'}</span>
                       </div>
-                      <div className="p-2 bg-amber-50/80 border border-amber-200 rounded-[2px]">
+                      <div className="p-2.5 bg-amber-50/80 border border-amber-200 rounded-[2px]">
                         <span className="text-[10px] text-amber-800 uppercase block font-semibold">Total Balance Due</span>
-                        <strong className="text-amber-950 font-bold text-sm block">
+                        <strong className="text-amber-950 font-bold text-sm block mt-0.5">
                           PKR {room.balanceDue ? room.balanceDue.toLocaleString() : '0'}
                         </strong>
-                        <span className="text-[9px] text-slate-400 block">All-Inclusive</span>
+                        <span className="text-[10px] text-slate-500 block mt-0.5">All-Inclusive</span>
                       </div>
                     </div>
 
@@ -403,7 +412,7 @@ export default function ArrivalsList({
                       <button
                         type="button"
                         onClick={() => onOpenFolio(room)}
-                        className="flex-1 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-mono uppercase font-bold rounded-[2px] transition-colors cursor-pointer text-center min-h-[44px] flex items-center justify-center"
+                        className="flex-1 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-mono uppercase font-bold rounded-[2px] transition-colors cursor-pointer text-center min-h-[44px] flex items-center justify-center border border-slate-200"
                       >
                         + Charge
                       </button>
