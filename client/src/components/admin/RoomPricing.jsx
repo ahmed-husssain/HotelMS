@@ -82,7 +82,7 @@ export default function RoomPricing({
         </div>
 
         {/* Branch Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto text-xs font-mono shrink-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto text-xs font-mono shrink-0 max-w-full pb-1 sm:pb-0">
           {[
             { id: 'all', label: `All Branches (${rooms.length || 18})` },
             { id: 'sindh-coast', label: 'Sindh Coast' },
@@ -94,7 +94,7 @@ export default function RoomPricing({
               key={loc.id}
               type="button"
               onClick={() => setLocationFilter(loc.id)}
-              className={`px-2.5 py-1 rounded-[2px] cursor-pointer uppercase text-[10px] font-bold transition-colors ${
+              className={`px-2.5 py-1 rounded-[2px] cursor-pointer uppercase text-[10px] font-bold transition-colors whitespace-nowrap shrink-0 ${
                 locationFilter === loc.id
                   ? 'bg-slate-900 text-[#FFF0CA]'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -130,7 +130,7 @@ export default function RoomPricing({
                     </span>
                   </td>
                   <td className="py-3.5 px-4 text-slate-600">{room.tier}</td>
-                  <td className="py-3.5 px-4 font-bold text-slate-900">
+                  <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
                     {isEditing ? (
                       <div className="flex items-center gap-2">
                         <input
@@ -163,9 +163,9 @@ export default function RoomPricing({
                       <span>PKR {room.nightlyRate?.toLocaleString()}</span>
                     )}
                   </td>
-                  <td className="py-3.5 px-4">
+                  <td className="py-3.5 px-4 whitespace-nowrap">
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider whitespace-nowrap inline-block ${
                         room.status === 'MAINTENANCE'
                           ? 'bg-red-100 text-red-900'
                           : 'bg-emerald-100 text-emerald-950'
@@ -174,7 +174,7 @@ export default function RoomPricing({
                       {room.status === 'MAINTENANCE' ? 'UNDER MAINTENANCE' : 'READY FOR GUESTS'}
                     </span>
                   </td>
-                  <td className="py-3.5 px-5 text-right space-x-2">
+                  <td className="py-3.5 px-5 text-right whitespace-nowrap space-x-2">
                     <button
                       type="button"
                       onClick={() => handleStartEdit(room)}

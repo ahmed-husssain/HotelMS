@@ -35,7 +35,8 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-slate-900 font-sans-clean antialiased selection:bg-emerald-100 selection:text-emerald-950">
       {/* 1. TOP EXECUTIVE HEADER */}
-      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-slate-200/60 px-4 sm:px-8 lg:px-12 py-3.5 flex items-center justify-between">
+      {/* Desktop & Laptop View (md:flex) — Kept exactly as current */}
+      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-slate-200/60 px-4 sm:px-8 lg:px-12 py-3.5 hidden md:flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link
             to="/"
@@ -61,7 +62,7 @@ export default function AdminPage() {
             Reception &rarr;
           </Link>
 
-          <div className="hidden sm:flex items-center gap-2 pl-3 border-l border-slate-300 text-xs font-mono">
+          <div className="flex items-center gap-2 pl-3 border-l border-slate-300 text-xs font-mono">
             <span className="text-slate-500">{currentUser?.name || 'Karim Mansoor'} (GM)</span>
             <button
               type="button"
@@ -71,6 +72,40 @@ export default function AdminPage() {
               Exit
             </button>
           </div>
+        </div>
+      </header>
+
+      {/* Mobile-Only Header (< md) — Zero collision, clean alignment, static non-blinking dot */}
+      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-slate-200/60 px-3.5 py-2.5 flex md:hidden items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Link
+            to="/"
+            className="text-xs font-mono text-slate-600 hover:text-slate-950 p-1 shrink-0"
+            title="Hotel Overview"
+          >
+            <span>&larr;</span>
+          </Link>
+          <BrandLogo variant="wordmark" theme="dark" size="sm" />
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-wider uppercase bg-emerald-50 text-emerald-950 border border-emerald-200 shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+            <span>GM</span>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            to="/reception"
+            className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors"
+          >
+            Reception &rarr;
+          </Link>
+          <button
+            type="button"
+            onClick={logout}
+            className="text-[10px] font-mono text-red-700 hover:underline uppercase cursor-pointer px-1 py-1"
+          >
+            Exit
+          </button>
         </div>
       </header>
 

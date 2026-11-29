@@ -208,18 +208,18 @@ export default function StaffList({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
           <input
             type="text"
             placeholder="Search staff by name, email, or role..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-[2px] text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-900 w-52 sm:w-64"
+            className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-[2px] text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-900 w-full sm:w-64"
           />
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-950 text-[#FFF0CA] text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer shrink-0"
+            className="px-4 py-2 bg-slate-900 hover:bg-slate-950 text-[#FFF0CA] text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer shrink-0 text-center"
           >
             + Add Staff Member
           </button>
@@ -437,6 +437,7 @@ export default function StaffList({
                     <select
                       value={role}
                       onChange={(e) => setRole(e.target.value)}
+                      style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none' }}
                       className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
                     >
                       <option value="receptionist">Front Desk Receptionist</option>
@@ -474,6 +475,7 @@ export default function StaffList({
                   <select
                     value={shiftStatus}
                     onChange={(e) => setShiftStatus(e.target.value)}
+                    style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none' }}
                     className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
                   >
                     <option value="Morning Shift (08:00 - 16:00)">Morning Shift (08:00 - 16:00)</option>
@@ -582,6 +584,7 @@ export default function StaffList({
                     <select
                       value={editRole}
                       onChange={(e) => setEditRole(e.target.value)}
+                      style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none' }}
                       className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
                     >
                       <option value="receptionist">Front Desk Receptionist</option>
@@ -619,6 +622,7 @@ export default function StaffList({
                   <select
                     value={editShift}
                     onChange={(e) => setEditShift(e.target.value)}
+                    style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none' }}
                     className="w-full px-3.5 py-2.5 bg-white border border-slate-200/90 hover:border-slate-400 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900 transition-colors shadow-2xs appearance-none pr-9 cursor-pointer truncate"
                   >
                     <option value="Morning Shift (08:00 - 16:00)">Morning Shift (08:00 - 16:00)</option>
