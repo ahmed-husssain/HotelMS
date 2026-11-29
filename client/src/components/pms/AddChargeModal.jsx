@@ -152,7 +152,7 @@ export default function AddChargeModal({ isOpen, onClose, selectedRoom, onAddInc
               placeholder="PKR Amount"
               value={customAmount}
               onChange={(e) => setCustomAmount(e.target.value)}
-              className="px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-900"
+              className="px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-900 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
           <button
