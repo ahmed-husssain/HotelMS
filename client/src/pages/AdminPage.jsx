@@ -76,8 +76,8 @@ export default function AdminPage() {
 
       {/* 2. MAIN EXECUTIVE WORKSPACE */}
       <main className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-8 space-y-8">
-        {/* Navigation Tabs */}
-        <div className="flex border-b border-slate-200 overflow-x-auto text-xs font-mono">
+        {/* Navigation Tabs (Option B: Luxury Pill Tabs with Zero Scrollbar) */}
+        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] text-xs font-mono pb-2 border-b border-slate-200/80">
           {[
             { id: 'ANALYTICS', label: 'Revenue & Performance' },
             { id: 'STAFF', label: `Hotel Staff Team (${staffAccounts?.length || 0})` },
@@ -85,20 +85,23 @@ export default function AdminPage() {
             { id: 'RESIDENCES', label: 'Room Rates & Availability' },
             { id: 'SETTINGS', label: 'Hotel Policies & Taxes' },
             { id: 'AUDIT', label: 'System History & Logs' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-5 py-3 uppercase font-bold tracking-wider whitespace-nowrap cursor-pointer border-b-2 transition-all ${
-                activeTab === tab.id
-                  ? 'border-slate-900 text-slate-900'
-                  : 'border-transparent text-slate-400 hover:text-slate-700'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          ].map((tab) => {
+            const isActive = activeTab === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-4 py-2.5 uppercase font-bold tracking-wider whitespace-nowrap cursor-pointer rounded-xl transition-all shadow-xs min-h-[40px] flex items-center active:scale-95 ${
+                  isActive
+                    ? 'bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-300/80 shadow-inner'
+                    : 'bg-slate-900 hover:bg-slate-800 text-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            )
+          })}
         </div>
 
         {/* Modular Views */}
