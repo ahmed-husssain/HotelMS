@@ -214,10 +214,10 @@ async function updatePassword(req, res) {
   try {
     const { currentPassword, newPassword } = req.body
 
-    if (!currentPassword || !newPassword) {
+    if (!newPassword) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide both current and new passwords.',
+        message: 'Please provide a new password.',
       })
     }
 
@@ -236,13 +236,22 @@ async function updatePassword(req, res) {
       })
     }
 
-    // Verify current password
-    const isMatch = await user.comparePassword(currentPassword)
-    if (!isMatch) {
-      return res.status(401).json({
-        success: false,
-        message: 'The current password you entered is incorrect.',
-      })
+    // Verify current password for staff/admin accounts or if currentPassword was provided.
+    // For authenticated guests in the portal, session token verifies their identity.
+    if (user.role !== 'guest' || currentPassword) {
+      if (!currentPassword) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please provide your current password.',
+        })
+      }
+      const isMatch = await user.comparePassword(currentPassword)
+      if (!isMatch) {
+        return res.status(401).json({
+          success: false,
+          message: 'The current password you entered is incorrect.',
+        })
+      }
     }
 
     // Update password (pre-save hook hashes it automatically)

@@ -63,9 +63,11 @@ export async function fetchCurrentUser() {
 }
 
 export async function updatePassword(currentPassword, newPassword) {
+  const payload = { newPassword }
+  if (currentPassword) payload.currentPassword = currentPassword
   return request('/auth/update-password', {
     method: 'POST',
-    body: JSON.stringify({ currentPassword, newPassword }),
+    body: JSON.stringify(payload),
   })
 }
 

@@ -14,8 +14,6 @@ import {
   orderStayService,
   submitStayFeedback,
   updatePassword,
-  sendPasswordOtp,
-  resetPasswordWithOtp,
 } from '../services/api'
 
 // Bespoke Luxury SVG Icons for Portal Navigation & Services
@@ -387,27 +385,12 @@ export default function GuestPortalPage() {
   const [profileTab, setProfileTab] = useState('account') // 'account' | 'orders' | 'theme' | 'password'
   const profileDropdownRef = useRef(null)
 
-  // Password Management State (Standard vs Option B: Email OTP)
-  const [passwordMode, setPasswordMode] = useState('standard') // 'standard' | 'otp'
-  const [currentPassword, setCurrentPassword] = useState('')
+  // Password Management State (Streamlined Direct Update for Authenticated Guest)
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [showCurrentPass, setShowCurrentPass] = useState(false)
   const [showNewPass, setShowNewPass] = useState(false)
   const [showConfirmPass, setShowConfirmPass] = useState(false)
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false)
-
-  // Option B: Email OTP Reset State
-  const [otpCode, setOtpCode] = useState('')
-  const [otpNewPassword, setOtpNewPassword] = useState('')
-  const [otpConfirmPassword, setOtpConfirmPassword] = useState('')
-  const [showOtpNewPass, setShowOtpNewPass] = useState(false)
-  const [showOtpConfirmPass, setShowOtpConfirmPass] = useState(false)
-  const [isSendingOtp, setIsSendingOtp] = useState(false)
-  const [isResettingWithOtp, setIsResettingWithOtp] = useState(false)
-  const [otpSent, setOtpSent] = useState(false)
-  const [otpCooldown, setOtpCooldown] = useState(0)
-  const [demoOtpHint, setDemoOtpHint] = useState('')
 
   // Close Profile Dropdown on Click Outside or Escape Key
   useEffect(() => {
@@ -435,22 +418,9 @@ export default function GuestPortalPage() {
     }
   }, [isProfileDropdownOpen])
 
-  // OTP 60-Second Cooldown Countdown
-  useEffect(() => {
-    if (otpCooldown <= 0) return
-    const timer = setInterval(() => {
-      setOtpCooldown((prev) => (prev > 0 ? prev - 1 : 0))
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [otpCooldown])
-
-  // Handler: Standard Password Update (when current password is known)
-  const handleStandardPasswordSubmit = async (e) => {
+  // Handler: Direct Password Update for Logged-In Guest
+  const handlePasswordSubmit = async (e) => {
     e.preventDefault()
-    if (!currentPassword) {
-      toast.error('Please enter your current password.', 'Password Update')
-      return
-    }
     if (newPassword.length < 6) {
       toast.error('New password must be at least 6 characters.', 'Password Update')
       return
@@ -462,9 +432,8 @@ export default function GuestPortalPage() {
 
     setIsUpdatingPassword(true)
     try {
-      await updatePassword(currentPassword, newPassword)
+      await updatePassword(null, newPassword)
       toast.success('Your account password has been updated.', 'Password Changed')
-      setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
       setProfileTab('account')
@@ -472,62 +441,6 @@ export default function GuestPortalPage() {
       toast.error(err.message || 'Failed to update password.', 'Update Failed')
     } finally {
       setIsUpdatingPassword(false)
-    }
-  }
-
-  // Handler: Request 6-digit OTP code to registered email (Option B)
-  const handleRequestPasswordOtp = async () => {
-    if (otpCooldown > 0) return
-    setIsSendingOtp(true)
-    try {
-      const res = await sendPasswordOtp()
-      setOtpSent(true)
-      setOtpCooldown(60)
-      if (res.data?.demoOtp) {
-        setDemoOtpHint(res.data.demoOtp)
-      }
-      toast.success(
-        `6-digit verification code sent to ${currentUser?.email || 'your email'}`,
-        'Verification Sent'
-      )
-    } catch (err) {
-      toast.error(err.message || 'Could not send verification code.', 'Dispatch Error')
-    } finally {
-      setIsSendingOtp(false)
-    }
-  }
-
-  // Handler: Verify OTP and reset password (Option B)
-  const handleResetPasswordWithOtpSubmit = async (e) => {
-    e.preventDefault()
-    if (!otpCode || otpCode.trim().length !== 6) {
-      toast.error('Please enter the 6-digit code received in your email.', 'Invalid Code')
-      return
-    }
-    if (otpNewPassword.length < 6) {
-      toast.error('New password must be at least 6 characters.', 'Password Reset')
-      return
-    }
-    if (otpNewPassword !== otpConfirmPassword) {
-      toast.error('New passwords do not match.', 'Password Reset')
-      return
-    }
-
-    setIsResettingWithOtp(true)
-    try {
-      await resetPasswordWithOtp(otpCode.trim(), otpNewPassword)
-      toast.success('Your password has been reset successfully. Please keep it safe.', 'Password Reset')
-      setOtpCode('')
-      setOtpNewPassword('')
-      setOtpConfirmPassword('')
-      setOtpSent(false)
-      setDemoOtpHint('')
-      setPasswordMode('standard')
-      setProfileTab('account')
-    } catch (err) {
-      toast.error(err.message || 'Invalid or expired code. Please try again.', 'Reset Failed')
-    } finally {
-      setIsResettingWithOtp(false)
     }
   }
 
@@ -1680,286 +1593,81 @@ export default function GuestPortalPage() {
                 </div>
               )}
 
-              {/* TAB 3: PASSWORD & SECURITY (OPTION B EMAIL OTP + STANDARD) */}
+              {/* TAB 3: PASSWORD & SECURITY (DIRECT SECURE UPDATE FOR AUTHENTICATED GUEST) */}
               {profileTab === 'password' && (
-                <div className="space-y-3 font-mono text-xs animate-in fade-in duration-150">
-                  {/* Sub-mode selector */}
-                  <div className={`flex items-center p-0.5 rounded-lg border text-[11px] ${
-                    guestTheme === 'dark' ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'
+                <form onSubmit={handlePasswordSubmit} className="space-y-3 font-mono text-xs animate-in fade-in duration-150">
+                  <div className={`p-2.5 rounded-xl border text-[11px] ${
+                    guestTheme === 'dark' ? 'bg-slate-900/60 border-slate-800 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-600'
                   }`}>
-                    <button
-                      type="button"
-                      onClick={() => setPasswordMode('standard')}
-                      className={`flex-1 py-1.5 rounded-md text-center font-semibold transition-all cursor-pointer ${
-                        passwordMode === 'standard'
-                          ? guestTheme === 'dark' ? 'bg-slate-800 text-white shadow-2xs' : 'bg-white text-slate-900 shadow-2xs'
-                          : 'text-slate-400 hover:text-slate-600 dark:hover:text-white'
-                      }`}
-                    >
-                      Standard Update
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPasswordMode('otp')}
-                      className={`flex-1 py-1.5 rounded-md text-center font-semibold transition-all cursor-pointer ${
-                        passwordMode === 'otp'
-                          ? guestTheme === 'dark' ? 'bg-slate-800 text-white shadow-2xs' : 'bg-white text-slate-900 shadow-2xs'
-                          : 'text-slate-400 hover:text-slate-600 dark:hover:text-white'
-                      }`}
-                    >
-                      Email Code (OTP)
-                    </button>
+                    <span className="font-bold">Set New Password</span>
+                    <p className={`text-[10px] mt-0.5 ${guestTheme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>
+                      Update your account password directly. Minimum 6 characters required.
+                    </p>
                   </div>
 
-                  {/* SUBMODE 1: STANDARD PASSWORD UPDATE */}
-                  {passwordMode === 'standard' && (
-                    <form onSubmit={handleStandardPasswordSubmit} className="space-y-3">
-                      <div>
-                        <label className="block text-[10px] uppercase font-bold text-slate-400 mb-1">
-                          Current Password
-                        </label>
-                        <div className="relative">
-                          <input
-                            type={showCurrentPass ? 'text' : 'password'}
-                            value={currentPassword}
-                            onChange={(e) => setCurrentPassword(e.target.value)}
-                            placeholder="Enter current password"
-                            required
-                            className={`w-full px-3 py-2 pr-10 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono ${
-                              guestTheme === 'dark'
-                                ? 'bg-slate-900 border-slate-800 text-white placeholder-slate-500'
-                                : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400'
-                            }`}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowCurrentPass(!showCurrentPass)}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-[10px] font-bold"
-                          >
-                            {showCurrentPass ? 'HIDE' : 'SHOW'}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-[10px] uppercase font-bold text-slate-400 mb-1">
-                          New Password (Min 6 Characters)
-                        </label>
-                        <div className="relative">
-                          <input
-                            type={showNewPass ? 'text' : 'password'}
-                            value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
-                            placeholder="Enter new password"
-                            required
-                            minLength={6}
-                            className={`w-full px-3 py-2 pr-10 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono ${
-                              guestTheme === 'dark'
-                                ? 'bg-slate-900 border-slate-800 text-white placeholder-slate-500'
-                                : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400'
-                            }`}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowNewPass(!showNewPass)}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-[10px] font-bold"
-                          >
-                            {showNewPass ? 'HIDE' : 'SHOW'}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-[10px] uppercase font-bold text-slate-400 mb-1">
-                          Confirm New Password
-                        </label>
-                        <div className="relative">
-                          <input
-                            type={showConfirmPass ? 'text' : 'password'}
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            placeholder="Confirm new password"
-                            required
-                            className={`w-full px-3 py-2 pr-10 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono ${
-                              guestTheme === 'dark'
-                                ? 'bg-slate-900 border-slate-800 text-white placeholder-slate-500'
-                                : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400'
-                            }`}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowConfirmPass(!showConfirmPass)}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-[10px] font-bold cursor-pointer"
-                          >
-                            {showConfirmPass ? 'HIDE' : 'SHOW'}
-                          </button>
-                        </div>
-                      </div>
-
+                  <div>
+                    <label className="block text-[10px] uppercase font-bold text-slate-400 mb-1">
+                      New Password (Min 6 Characters)
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showNewPass ? 'text' : 'password'}
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder="Enter new password"
+                        required
+                        minLength={6}
+                        className={`w-full px-3 py-2 pr-10 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono ${
+                          guestTheme === 'dark'
+                            ? 'bg-slate-900 border-slate-800 text-white placeholder-slate-500'
+                            : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400'
+                        }`}
+                      />
                       <button
-                        type="submit"
-                        disabled={isUpdatingPassword}
-                        className="touch-target w-full py-2.5 px-4 bg-emerald-800 hover:bg-emerald-700 text-white font-mono text-xs uppercase font-bold tracking-wider rounded-xl transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+                        type="button"
+                        onClick={() => setShowNewPass(!showNewPass)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-[10px] font-bold cursor-pointer"
                       >
-                        {isUpdatingPassword ? 'Updating Password...' : 'Update Password'}
+                        {showNewPass ? 'HIDE' : 'SHOW'}
                       </button>
-
-                      <div className="text-center pt-1">
-                        <button
-                          type="button"
-                          onClick={() => setPasswordMode('otp')}
-                          className="text-[11px] text-emerald-600 dark:text-emerald-400 underline hover:opacity-80 cursor-pointer"
-                        >
-                          Don't know current password? Reset with email code &rarr;
-                        </button>
-                      </div>
-                    </form>
-                  )}
-
-                  {/* SUBMODE 2: OPTION B (EMAIL OTP RESET) */}
-                  {passwordMode === 'otp' && (
-                    <div className="space-y-3">
-                      <div className={`p-3 rounded-xl border text-[11px] space-y-2 ${
-                        guestTheme === 'dark' ? 'bg-slate-900/60 border-slate-800 text-slate-300' : 'bg-slate-50 border-slate-200 text-slate-600'
-                      }`}>
-                        <div className={`flex items-center gap-1.5 font-bold ${guestTheme === 'dark' ? 'text-slate-100' : 'text-slate-900'}`}>
-                          <svg className={`w-3.5 h-3.5 ${guestTheme === 'dark' ? 'text-emerald-400' : 'text-emerald-700'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <rect width="20" height="16" x="2" y="4" rx="2" />
-                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                          </svg>
-                          <span>Registered Email Verification</span>
-                        </div>
-                        <p className={`text-[10px] ${guestTheme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>
-                          We will send a 6-digit one-time passcode to:
-                        </p>
-                        <div className={`font-bold break-all ${guestTheme === 'dark' ? 'text-emerald-400' : 'text-emerald-800'}`}>
-                          {currentUser?.email || currentBooking.guestEmail || 'guest@stayza.com'}
-                        </div>
-
-                        {/* Request Code Button */}
-                        <button
-                          type="button"
-                          onClick={handleRequestPasswordOtp}
-                          disabled={isSendingOtp || otpCooldown > 0}
-                          className="touch-target w-full mt-1 py-2 px-3 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-[#FFF0CA] font-mono text-xs uppercase font-bold rounded-lg transition-all disabled:opacity-50 cursor-pointer shadow-xs"
-                        >
-                          {isSendingOtp
-                            ? 'Sending Code...'
-                            : otpCooldown > 0
-                            ? `Resend Code in ${otpCooldown}s`
-                            : otpSent
-                            ? 'Resend Verification Code'
-                            : 'Send 6-Digit Code'}
-                        </button>
-                      </div>
-
-                      {demoOtpHint && (
-                        <div className="p-2 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-emerald-500 text-[10px] flex items-center justify-between">
-                          <span>Demo Verification Code:</span>
-                          <span className="font-mono font-bold tracking-widest text-xs bg-emerald-500/20 px-2 py-0.5 rounded">
-                            {demoOtpHint}
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Reset Password Form once OTP requested or ready */}
-                      <form onSubmit={handleResetPasswordWithOtpSubmit} className="space-y-2.5">
-                        <div>
-                          <label className="block text-[10px] uppercase font-bold text-slate-400 mb-1">
-                            6-Digit Verification Code
-                          </label>
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            maxLength={6}
-                            value={otpCode}
-                            onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                            placeholder="123456"
-                            required
-                            className={`w-full px-3 py-2 text-center text-base tracking-[0.3em] font-bold rounded-xl border focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono ${
-                              guestTheme === 'dark'
-                                ? 'bg-slate-900 border-slate-800 text-white placeholder-slate-600'
-                                : 'bg-white border-slate-200 text-slate-900 placeholder-slate-300'
-                            }`}
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-[10px] uppercase font-bold text-slate-400 mb-1">
-                            New Password (Min 6 Characters)
-                          </label>
-                          <div className="relative">
-                            <input
-                              type={showOtpNewPass ? 'text' : 'password'}
-                              value={otpNewPassword}
-                              onChange={(e) => setOtpNewPassword(e.target.value)}
-                              placeholder="Enter new password"
-                              required
-                              minLength={6}
-                              className={`w-full px-3 py-2 pr-10 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono ${
-                                guestTheme === 'dark'
-                                  ? 'bg-slate-900 border-slate-800 text-white placeholder-slate-500'
-                                  : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400'
-                              }`}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowOtpNewPass(!showOtpNewPass)}
-                              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-[10px] font-bold"
-                            >
-                              {showOtpNewPass ? 'HIDE' : 'SHOW'}
-                            </button>
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="block text-[10px] uppercase font-bold text-slate-400 mb-1">
-                            Confirm New Password
-                          </label>
-                          <div className="relative">
-                            <input
-                              type={showOtpConfirmPass ? 'text' : 'password'}
-                              value={otpConfirmPassword}
-                              onChange={(e) => setOtpConfirmPassword(e.target.value)}
-                              placeholder="Confirm new password"
-                              required
-                              className={`w-full px-3 py-2 pr-10 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono ${
-                                guestTheme === 'dark'
-                                  ? 'bg-slate-900 border-slate-800 text-white placeholder-slate-500'
-                                  : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400'
-                              }`}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowOtpConfirmPass(!showOtpConfirmPass)}
-                              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-[10px] font-bold cursor-pointer"
-                            >
-                              {showOtpConfirmPass ? 'HIDE' : 'SHOW'}
-                            </button>
-                          </div>
-                        </div>
-
-                        <button
-                          type="submit"
-                          disabled={isResettingWithOtp || !otpCode}
-                          className="touch-target w-full py-2.5 px-4 bg-emerald-800 hover:bg-emerald-700 text-white font-mono text-xs uppercase font-bold tracking-wider rounded-xl transition-all shadow-xs disabled:opacity-50 cursor-pointer"
-                        >
-                          {isResettingWithOtp ? 'Verifying & Resetting...' : 'Verify Code & Set Password'}
-                        </button>
-
-                        <div className="text-center pt-1">
-                          <button
-                            type="button"
-                            onClick={() => setPasswordMode('standard')}
-                            className="text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
-                          >
-                            &larr; Return to standard password change
-                          </button>
-                        </div>
-                      </form>
                     </div>
-                  )}
-                </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase font-bold text-slate-400 mb-1">
+                      Confirm New Password
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showConfirmPass ? 'text' : 'password'}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="Confirm new password"
+                        required
+                        className={`w-full px-3 py-2 pr-10 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono ${
+                          guestTheme === 'dark'
+                            ? 'bg-slate-900 border-slate-800 text-white placeholder-slate-500'
+                            : 'bg-white border-slate-200 text-slate-900 placeholder-slate-400'
+                        }`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPass(!showConfirmPass)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-[10px] font-bold cursor-pointer"
+                      >
+                        {showConfirmPass ? 'HIDE' : 'SHOW'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isUpdatingPassword}
+                    className="touch-target w-full py-2.5 px-4 bg-emerald-800 hover:bg-emerald-700 text-white font-mono text-xs uppercase font-bold tracking-wider rounded-xl transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+                  >
+                    {isUpdatingPassword ? 'Updating Password...' : 'Save New Password'}
+                  </button>
+                </form>
               )}
             </div>
           </>
