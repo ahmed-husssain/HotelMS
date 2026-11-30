@@ -13,6 +13,14 @@ import { getOptimizedImageUrl } from '../../utils/cloudinary'
 export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
   const [isRendered, setIsRendered] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0)
+
+  // Reset selected photo to 0 whenever a new suite is opened
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedPhotoIndex(0)
+    }
+  }, [isOpen, residence?.id, residence?.roomNumber])
 
   // Fluid Hardware-Accelerated Mount/Unmount lifecycle
   useEffect(() => {
@@ -244,26 +252,85 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-8 space-y-6 sm:space-y-8 font-sans-clean"
         >
           
-          {/* Hero Perspective Photo */}
-          <div className="relative aspect-[16/9] w-full rounded-[2px] overflow-hidden bg-slate-900 border border-slate-200 shadow-sm">
-            <img
-              src={getOptimizedImageUrl(residence.gallery?.[0]?.url || residence.mainImage, { width: 800 })}
-              alt={residence.name}
-              width="800"
-              height="450"
-              loading="eager"
-              decoding="async"
-              onError={(e) => {
-                if (e.currentTarget.src !== residence.gallery?.[0]?.url) {
-                  e.currentTarget.src = residence.gallery?.[0]?.url || '/assets/hero-drone-poster.webp'
-                }
-              }}
-              className="w-full h-full object-cover filter brightness-[0.95]"
-            />
-            <div className="absolute bottom-2.5 left-2.5 px-3 py-1 bg-black/80 backdrop-blur-xs rounded-[2px] text-[10px] font-mono text-[#FFF0CA] uppercase tracking-wider">
-              SUITE {residence.roomNumber} &bull; {branchLabel}
-            </div>
-          </div>
+          {/* Hero Perspective Photo with Multi-Room Gallery Switcher */}
+          {(() => {
+            const photos =
+              residence.gallery && residence.gallery.length > 0
+                ? residence.gallery
+                : [
+                    {
+                      title: residence.name,
+                      tag: 'OVERVIEW',
+                      url: residence.detailImage || residence.gallery?.[0]?.url || '',
+                    },
+                  ]
+            const currentPhoto = photos[selectedPhotoIndex] || photos[0]
+
+            return (
+              <div className="space-y-2.5">
+                <div className="relative aspect-[16/9] w-full rounded-[2px] overflow-hidden bg-slate-900 border border-slate-200 shadow-sm group">
+                  <img
+                    key={currentPhoto?.url}
+                    src={getOptimizedImageUrl(currentPhoto?.url || '', { width: 900 })}
+                    alt={`${residence.name} - ${currentPhoto?.title || currentPhoto?.tag || 'Suite Photo'}`}
+                    width="900"
+                    height="506"
+                    loading="eager"
+                    decoding="async"
+                    onError={(e) => {
+                      if (e.currentTarget.src !== currentPhoto?.url && currentPhoto?.url) {
+                        e.currentTarget.src = currentPhoto.url
+                      }
+                    }}
+                    className="w-full h-full object-cover filter brightness-[0.96] transition-all duration-500 ease-out"
+                  />
+                  <div className="absolute bottom-2.5 left-2.5 px-3 py-1 bg-black/80 backdrop-blur-xs rounded-[2px] text-[10px] font-mono text-[#FFF0CA] uppercase tracking-wider flex items-center gap-2">
+                    <span className="font-bold">SUITE {residence.roomNumber}</span>
+                    <span>&bull;</span>
+                    <span className="text-white/90">{currentPhoto?.tag || currentPhoto?.title || 'Master Suite'}</span>
+                  </div>
+                  {photos.length > 1 && (
+                    <div className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-black/60 backdrop-blur-xs rounded font-mono text-[10px] text-white/90">
+                      {selectedPhotoIndex + 1} / {photos.length}
+                    </div>
+                  )}
+                </div>
+
+                {/* Interactive Multi-Room Thumbnail Strip */}
+                {photos.length > 1 && (
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none no-scrollbar">
+                    {photos.map((p, idx) => {
+                      const isSelected = idx === selectedPhotoIndex
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setSelectedPhotoIndex(idx)}
+                          className={`relative shrink-0 w-20 h-14 rounded-[2px] overflow-hidden border-2 transition-all cursor-pointer ${
+                            isSelected
+                              ? 'border-slate-900 ring-2 ring-slate-900/30 opacity-100 scale-[1.02]'
+                              : 'border-transparent opacity-60 hover:opacity-100'
+                          }`}
+                          title={p.title || p.tag}
+                          aria-label={`View ${p.title || `Photo ${idx + 1}`}`}
+                        >
+                          <img
+                            src={getOptimizedImageUrl(p.url, { width: 160 })}
+                            alt={p.title || `Thumbnail ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                          />
+                          <span className="absolute bottom-0 inset-x-0 bg-black/75 text-[8px] font-mono text-[#FFF0CA] px-1 py-0.5 truncate text-center block">
+                            {p.tag || p.title}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            )
+          })()}
 
           {/* Editorial Philosophy Statement */}
           <div className="border-l-2 border-[#D4AF37] pl-4 py-0.5">

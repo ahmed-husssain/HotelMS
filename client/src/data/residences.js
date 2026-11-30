@@ -55,7 +55,7 @@ export const RESIDENCES = [
         url: 'https://res.cloudinary.com/v1rl3ras/image/upload/v1795019377/hotel-suites/suite-301/suite-301-vignette.webp',
       },
     ],
-    detailImage: 'https://res.cloudinary.com/v1rl3ras/image/upload/v1795019369/hotel-suites/suite-301/suite-301-bedroom.webp',
+    detailImage: 'https://res.cloudinary.com/v1rl3ras/image/upload/v1795019377/hotel-suites/suite-301/suite-301-vignette.webp',
     specs: [
       { label: 'AREA', value: '210 M²' },
       { label: 'VIEW', value: '360° OCEAN' },
