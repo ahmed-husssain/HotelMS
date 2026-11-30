@@ -127,10 +127,18 @@ export function AuthProvider({ children }) {
     }
   })
 
-  // 2. Load staff registry (allows Admin to add/deactivate accounts in-memory + localStorage)
+  // 2. Load staff registry (automatically syncs canonical credentials and purges stale cache)
+  const REGISTRY_VERSION = 'v2_simplified_credentials'
   const [staffAccounts, setStaffAccounts] = useState(() => {
     try {
-      const saved = localStorage.getItem('stayza_staff_registry') || localStorage.getItem('habitas_staff_registry')
+      const currentVer = localStorage.getItem('stayza_staff_reg_ver')
+      if (currentVer !== REGISTRY_VERSION) {
+        localStorage.setItem('stayza_staff_reg_ver', REGISTRY_VERSION)
+        localStorage.setItem('stayza_staff_registry', JSON.stringify(INITIAL_STAFF_ACCOUNTS))
+        localStorage.removeItem('habitas_staff_registry')
+        return INITIAL_STAFF_ACCOUNTS
+      }
+      const saved = localStorage.getItem('stayza_staff_registry')
       return saved ? JSON.parse(saved) : INITIAL_STAFF_ACCOUNTS
     } catch {
       return INITIAL_STAFF_ACCOUNTS
