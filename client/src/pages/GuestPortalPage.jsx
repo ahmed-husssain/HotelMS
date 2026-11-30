@@ -184,57 +184,87 @@ const DINING_MENU = [
   },
 ]
 
-// Cedar Spa & Housekeeping Catalog
+// Cedar Spa & Housekeeping Catalog — Simple & Clear Services
 const SPA_HOUSEKEEPING_SERVICES = [
   {
-    id: 'spa-4',
+    id: 'spa-body-massage',
     category: 'Spa',
-    title: 'Relaxing In-Suite Aromatherapy Bath',
-    description: 'Natural mineral bath salts, jasmine petals, and warm cedar bath oils prepared in your tub.',
-    price: 4500,
+    title: 'Full Body Massage',
+    description: 'Relaxing full body oil massage to relieve tiredness and muscle soreness.',
+    price: 6000,
+    timeEst: '60 mins',
+    badge: 'Popular',
+    image: '/Images/estate/wellness-spa.webp',
+  },
+  {
+    id: 'spa-head-shoulder',
+    category: 'Spa',
+    title: 'Head & Shoulder Massage',
+    description: 'Quick tension-relief massage focusing on head, neck, and shoulder stiffness.',
+    price: 3500,
     timeEst: '30 mins',
-    badge: 'Signature Spa',
+    badge: 'Quick Relief',
+    image: '/Images/estate/wellness-spa.webp',
+  },
+  {
+    id: 'spa-foot-massage',
+    category: 'Spa',
+    title: 'Foot Massage',
+    description: 'Gentle pressure massage for feet and calves after travel or walking.',
+    price: 3000,
+    timeEst: '30 mins',
+    badge: 'Relaxation',
+    image: '/Images/estate/wellness-spa.webp',
+  },
+  {
+    id: 'spa-herbal-facial',
+    category: 'Spa',
+    title: 'Herbal Facial',
+    description: 'Refreshing skin cleansing and natural herbal face mask treatment.',
+    price: 4500,
+    timeEst: '45 mins',
+    badge: 'Skincare',
+    image: '/Images/estate/wellness-spa.webp',
+  },
+  {
+    id: 'spa-warm-bath',
+    category: 'Spa',
+    title: 'Warm Bath Setup',
+    description: 'Warm soothing bath prepared in your suite tub with natural bath salts and oils.',
+    price: 2500,
+    timeEst: '30 mins',
+    badge: 'In-Suite Bath',
     image: 'https://res.cloudinary.com/v1rl3ras/image/upload/v1795019373/hotel-suites/suite-301/suite-301-bath.webp',
   },
   {
-    id: 'spa-3',
+    id: 'hk-turndown',
     category: 'Housekeeping',
     title: 'Evening Turndown Service',
-    description: 'Subtle ambient lighting, bedside iced water carafe, and essential oil mist before rest.',
+    description: 'Subtle ambient lighting, bedside iced water carafe, and bed prepared for rest.',
     price: 0,
     timeEst: '20 mins',
     badge: 'Complimentary',
     image: '/Images/spa/evening-turndown.webp',
   },
   {
-    id: 'spa-2',
+    id: 'hk-towels-robes',
     category: 'Housekeeping',
-    title: 'Plush Bath Towels & Cedar Robes',
-    description: 'Fresh set of oversized organic cotton bath sheets, hand towels, and warm spa robes.',
+    title: 'Extra Towels & Bathrobes',
+    description: 'Fresh set of clean cotton bath sheets, hand towels, and comfortable bathrobes.',
     price: 0,
     timeEst: '15 mins',
     badge: 'Complimentary',
     image: '/Images/spa/plush-towels-robes.webp',
   },
   {
-    id: 'spa-1',
+    id: 'hk-pillows-linen',
     category: 'Housekeeping',
-    title: 'Fresh Cotton Linens & Extra Pillows',
-    description: 'Fresh Egyptian cotton linen change and complimentary selection of feather down or firm pillows.',
+    title: 'Extra Pillows & Blankets',
+    description: 'Fresh Egyptian cotton bed linens with extra soft pillows and warm blankets.',
     price: 0,
     timeEst: '15 mins',
     badge: 'Complimentary',
     image: 'https://res.cloudinary.com/v1rl3ras/image/upload/v1795019369/hotel-suites/suite-301/suite-301-bedroom.webp',
-  },
-  {
-    id: 'spa-5',
-    category: 'Housekeeping',
-    title: 'In-Suite Ice Bucket & Mineral Water Carafe',
-    description: 'Fresh artisan mineral ice bucket, chilled sparkling or still carafes, and fresh cut citrus slices.',
-    price: 0,
-    timeEst: '10 mins',
-    badge: 'Complimentary',
-    image: 'https://res.cloudinary.com/v1rl3ras/image/upload/v1795019377/hotel-suites/suite-301/suite-301-vignette.webp',
   },
 ]
 
@@ -2880,14 +2910,14 @@ export default function GuestPortalPage() {
                           }`}
                         >
                           {isOrdered ? (
-                            'Service Requested ✓'
+                            item.category === 'Spa' ? 'Spa Booked & Added to Bill ✓' : 'Service Requested ✓'
                           ) : orderingServiceId === (item.id || item.title) ? (
                             <>
                               <span className="w-3.5 h-3.5 border-2 border-slate-900 border-t-transparent rounded-full animate-spin shrink-0" />
-                              <span>Requesting...</span>
+                              <span>{item.category === 'Spa' ? 'Booking Spa...' : 'Requesting...'}</span>
                             </>
                           ) : (
-                            'Request Service →'
+                            item.category === 'Spa' ? 'Book Spa Service →' : 'Request Service →'
                           )}
                         </button>
                       </div>
