@@ -472,7 +472,7 @@ async function deleteStaffAccount(req, res) {
   }
 }
 
-// @desc    Get Guest Directory with aggregated lifetime spend & stays
+// @desc    Get Guest Directory with deduplicated profiles, real CNIC & aggregated stays
 // @route   GET /api/admin/guests
 // @access  Private (Admin Only)
 async function getGuestDirectory(req, res) {
@@ -481,34 +481,73 @@ async function getGuestDirectory(req, res) {
     const bookings = await Booking.find({})
     const payments = await Payment.find({ status: 'SUCCEEDED' })
 
-    const guestProfiles = guests.map((g) => {
+    // Consolidate unique guest emails (deduplication by normalized email)
+    const emailToUser = new Map()
+    guests.forEach((g) => {
+      if (g.email) emailToUser.set(g.email.toLowerCase().trim(), g)
+    })
+
+    const uniqueEmails = new Set([
+      ...Array.from(emailToUser.keys()),
+      ...bookings
+        .map((b) => b.guestDetails?.email?.toLowerCase().trim())
+        .filter(Boolean),
+    ])
+
+    const guestProfiles = Array.from(uniqueEmails).map((email) => {
+      const user = emailToUser.get(email)
       const guestBookings = bookings.filter(
-        (b) => String(b.guest) === String(g._id) || b.guestDetails?.email?.toLowerCase() === g.email.toLowerCase()
+        (b) =>
+          b.guestDetails?.email?.toLowerCase().trim() === email ||
+          (user && String(b.guest) === String(user._id))
       )
-      const guestPayments = payments.filter((p) => String(p.guestId) === String(g._id))
+
+      const guestPayments = payments.filter(
+        (p) =>
+          (user && String(p.guestId) === String(user._id)) ||
+          guestBookings.some((b) => String(b._id) === String(p.bookingId))
+      )
 
       const totalStays = guestBookings.filter((b) =>
         ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT'].includes(b.status)
       ).length
 
-      const lifetimeSpend = guestPayments.reduce((sum, p) => sum + p.amount, 0)
+      // Calculate lifetime spend from succeeded payments, or confirmed booking advance payments
+      const lifetimeSpend =
+        guestPayments.length > 0
+          ? guestPayments.reduce((sum, p) => sum + p.amount, 0)
+          : guestBookings.reduce(
+              (sum, b) => sum + (b.pricingSnapshot?.advancePaid || b.pricingSnapshot?.advanceAmount || 0),
+              0
+            )
 
       let tier = 'STANDARD GUEST'
       if (lifetimeSpend > 1500000) tier = 'VIP PLATINUM'
       else if (lifetimeSpend > 800000) tier = 'VIP GOLD'
       else if (totalStays >= 2) tier = 'RETURNING RESIDENT'
 
-      // Latest / Active booking details
-      const activeBooking = guestBookings.find((b) => ['CONFIRMED', 'CHECKED_IN'].includes(b.status)) || guestBookings[guestBookings.length - 1]
-      const cleanRef = activeBooking?.bookingReference ? activeBooking.bookingReference.split('?')[0].split('&')[0] : (g.activeReservationCode || '')
+      // Latest or currently active booking
+      const activeBooking =
+        guestBookings.find((b) => ['CONFIRMED', 'CHECKED_IN'].includes(b.status)) ||
+        guestBookings[guestBookings.length - 1]
+
+      const cleanRef = activeBooking?.bookingReference
+        ? activeBooking.bookingReference.split('?')[0].split('&')[0]
+        : user?.activeReservationCode || ''
+
+      // Real CNIC from booking identificationNumber or cnic fallback
+      const realCnic =
+        activeBooking?.guestDetails?.identificationNumber ||
+        activeBooking?.guestDetails?.cnic ||
+        '42101-*******-1'
 
       return {
-        id: g._id,
-        name: g.name,
-        email: g.email,
-        phone: g.phone || '+92 300 0000000',
+        id: user?._id || activeBooking?._id || `gst-${Date.now()}`,
+        name: user?.name || activeBooking?.guestDetails?.name || 'Valued Guest',
+        email,
+        phone: user?.phone || activeBooking?.guestDetails?.phone || '+92 300 0000000',
         tier,
-        totalStays,
+        totalStays: totalStays || (activeBooking ? 1 : 0),
         lifetimeSpend,
         activeReservationCode: cleanRef,
         suiteNumber: activeBooking?.roomNumber || 'Suite 301',
@@ -516,12 +555,12 @@ async function getGuestDirectory(req, res) {
         checkOutDate: activeBooking?.checkOutDate || null,
         numberOfNights: activeBooking?.numberOfNights || 1,
         bookingStatus: activeBooking?.status || 'CONFIRMED',
-        advancePaid: activeBooking?.pricingSnapshot?.advanceDepositAmount || 0,
-        balanceDue: activeBooking?.pricingSnapshot?.balanceDueAtDesk || 0,
+        advancePaid: activeBooking?.pricingSnapshot?.advancePaid || activeBooking?.pricingSnapshot?.advanceAmount || 0,
+        balanceDue: activeBooking?.pricingSnapshot?.balanceDue || 0,
         totalStayAmount: activeBooking?.pricingSnapshot?.totalAmount || 0,
-        cnic: activeBooking?.guestDetails?.cnic || '42101-*******-1',
-        preferences: g.preferences
-          ? `${g.preferences.pillowType || 'Custom Pillow'}, Climate: ${g.preferences.climatePreference || '21°C'}`
+        cnic: realCnic,
+        preferences: user?.preferences
+          ? `${user.preferences.pillowType || 'Custom Pillow'}, Climate: ${user.preferences.climatePreference || '21°C'}`
           : 'High-thread-count Egyptian linen, Silent check-in',
       }
     })

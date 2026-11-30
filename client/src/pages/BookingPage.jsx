@@ -405,7 +405,7 @@ export default function BookingPage() {
             </h2>
             <div className="flex items-center justify-between mt-1">
               <span className="font-mono text-[11px] text-slate-600 font-medium">
-                PKR {selectedResidence.nightlyRate.toLocaleString()} <span className="text-[9px] text-slate-400">/nt</span>
+                PKR {selectedResidence.nightlyRate.toLocaleString()} <span className="text-[9px] text-slate-400">/night</span>
               </span>
               <button
                 type="button"
