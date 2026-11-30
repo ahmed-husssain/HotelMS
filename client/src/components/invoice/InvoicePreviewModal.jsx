@@ -9,7 +9,8 @@ import { downloadBookingInvoice } from '../../services/api'
  * Renders via React Portal directly into document.body:
  * - In Web UI: Responsive centered modal with frosted obsidian backdrop.
  * - In Print Mode: #root is set to display:none, eliminating all background 100vh space.
- *   The document starts at the very top (0, 0) of Page 1 with zero blank pages and zero clipping.
+ *   The document has generous margins and padding from all sides (top, bottom, left, right)
+ *   so it never sticks to the border.
  */
 export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalInvoice = false, type }) {
   const invoiceRef = useRef(null)
@@ -159,14 +160,15 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
             overflow: visible !important;
           }
 
-          /* 4. Document starts cleanly at the top of Page 1 */
+          /* 4. Document starts cleanly with generous luxury margins on all 4 sides */
           #invoice-preview-printable {
             position: static !important;
             display: block !important;
+            box-sizing: border-box !important;
             width: 100% !important;
             max-width: 100% !important;
-            margin: 0 !important;
-            padding: 0 !important;
+            margin: 0 auto !important;
+            padding: 12mm 16mm !important;
             background: #ffffff !important;
             color: #000000 !important;
             box-shadow: none !important;
@@ -182,7 +184,7 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
 
           @page {
             size: A4 portrait;
-            margin: 15mm 18mm;
+            margin: 10mm;
           }
         }
       `}</style>
@@ -230,11 +232,11 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
           </div>
         </div>
 
-        {/* Invoice Document Body */}
-        <div ref={invoiceRef} id="invoice-preview-printable" className="p-4 sm:p-8 bg-white text-slate-900 space-y-4 sm:space-y-5 print:p-0">
+        {/* Invoice Document Body — Generous padding with proper spacing from all sides */}
+        <div ref={invoiceRef} id="invoice-preview-printable" className="p-6 sm:p-10 bg-white text-slate-900 space-y-5 print:p-8 print:space-y-4">
           {/* Letterhead with Official Stayza Architectural Brand Emblem */}
-          <div className="border-b border-slate-200 pb-4 sm:pb-5 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
-            <div className="flex items-center gap-3.5">
+          <div className="border-b border-slate-200 pb-5 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
+            <div className="flex items-center gap-4">
               <BrandLogo variant="emblem" theme="dark" size="lg" />
               <div>
                 <h1 className="text-xl sm:text-2xl font-black tracking-[0.2em] text-slate-900 uppercase font-serif-grand">
@@ -260,7 +262,7 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
           </div>
 
           {/* Guest & Reservation Details (Responsive 2-Column Stack) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 bg-[#FAF8F5] p-3.5 sm:p-4 rounded-md border border-slate-200 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#FAF8F5] p-4 rounded-lg border border-slate-200 text-xs">
             <div>
               <span className="font-semibold text-slate-500 uppercase tracking-wider text-[11px] block mb-1">
                 Guest Details
@@ -349,7 +351,7 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
           </div>
 
           {/* Financial Breakdown (Full-Width Symmetrical Fill — Zero Awkward Empty Left Space) */}
-          <div className="bg-[#FAF8F5] p-3.5 sm:p-5 rounded-md border border-slate-200 w-full">
+          <div className="bg-[#FAF8F5] p-4 sm:p-5 rounded-lg border border-slate-200 w-full">
             <div className="w-full space-y-2.5 text-xs">
               <div className="flex justify-between items-center text-slate-600">
                 <span className="font-medium">Services Subtotal:</span>
@@ -377,7 +379,7 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
           </div>
 
           {/* Verification Notice */}
-          <div className="bg-slate-50 border border-slate-200 rounded p-3 text-[11px] text-slate-600 leading-relaxed">
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 text-[11px] text-slate-600 leading-relaxed">
             <strong className="text-emerald-800 block mb-0.5">
               [ Confirmed Reservation ] &bull; 30% Advance Deposit Verified
             </strong>

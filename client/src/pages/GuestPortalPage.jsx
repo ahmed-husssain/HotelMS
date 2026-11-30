@@ -2459,10 +2459,10 @@ export default function GuestPortalPage() {
                   return (
                     <div
                       key={item.id}
-                      className="bg-[#141210] border border-[#2F2C28] rounded-2xl overflow-hidden shadow-lg flex flex-col justify-between group hover:border-[#D8CEBE]/50 transition-all duration-300"
+                      className="bg-white border border-[#E5DFD5] rounded-2xl overflow-hidden shadow-xs hover:shadow-md hover:border-slate-300 transition-all duration-300 flex flex-col justify-between group"
                     >
                       {/* Editorial Image & Overlay */}
-                      <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-stone-900">
+                      <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-stone-100">
                         {item.image ? (
                           <img
                             src={item.image}
@@ -2472,18 +2472,18 @@ export default function GuestPortalPage() {
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                           />
                         ) : (
-                          <div className="w-full h-full bg-[#1C1A18] flex items-center justify-center text-[#8C8477]">
-                            <DiningIcon className="w-10 h-10 opacity-30" />
+                          <div className="w-full h-full bg-stone-100 flex items-center justify-center text-stone-400">
+                            <DiningIcon className="w-10 h-10 opacity-40" />
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#141210]/60 via-black/15 to-transparent pointer-events-none" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
 
                         {/* Top Badges */}
                         <div className="absolute top-3 inset-x-3 flex items-center justify-between">
-                          <span className="px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-md border border-[#2F2C28] font-mono text-[10px] text-[#D8CEBE] font-bold uppercase tracking-wider">
+                          <span className="px-2.5 py-1 rounded-md bg-black/80 backdrop-blur-md border border-white/20 font-mono text-[10px] text-emerald-300 font-bold uppercase tracking-wider shadow-sm">
                             {item.tag}
                           </span>
-                          <span className="px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-md border border-[#2F2C28] font-mono text-[10px] text-[#A89E90]">
+                          <span className="px-2.5 py-1 rounded-md bg-black/80 backdrop-blur-md border border-white/20 font-mono text-[10.5px] text-white font-bold tracking-wider shadow-sm">
                             {item.timeEst}
                           </span>
                         </div>
@@ -2491,29 +2491,29 @@ export default function GuestPortalPage() {
                         {/* Bottom Title & Price Overlay */}
                         <div className="absolute bottom-3 inset-x-3 sm:inset-x-4 flex items-end justify-between gap-3">
                           <div className="space-y-0.5 max-w-[70%]">
-                            <span className="font-mono text-[9px] text-[#A89E90] uppercase tracking-[0.2em] font-semibold block">
+                            <span className="font-mono text-[9px] text-amber-300 uppercase tracking-[0.2em] font-bold block drop-shadow-sm">
                               In-Residence Culinary
                             </span>
-                            <h3 className="font-serif-grand text-base sm:text-lg text-[#F3EFEA] font-bold tracking-tight line-clamp-1">
+                            <h3 className="font-serif-grand text-base sm:text-lg text-white font-bold tracking-tight line-clamp-1 drop-shadow-sm">
                               {item.title}
                             </h3>
                           </div>
-                          <span className="font-mono text-xs font-bold text-[#F3EFEA] bg-black/70 px-2.5 py-1 rounded-lg border border-[#2F2C28] shrink-0">
+                          <span className="font-mono text-xs font-bold text-white bg-black/80 px-2.5 py-1 rounded-lg border border-white/20 shrink-0 shadow-sm">
                             PKR {item.price.toLocaleString()}
                           </span>
                         </div>
                       </div>
 
                       {/* Action */}
-                      <div className="p-4 sm:p-5 flex flex-col justify-end flex-1">
+                      <div className="p-3 bg-white border-t border-slate-100 flex items-center justify-end">
                         <button
                           type="button"
                           onClick={() => handleRequestService(item)}
                           disabled={isOrdered || orderingServiceId === (item.id || item.title)}
                           className={`touch-target w-full min-h-[44px] py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer active:scale-[0.98] flex items-center justify-center gap-2 ${
                             isOrdered
-                              ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-700/60'
-                              : 'bg-[#FAF8F5] text-slate-900 hover:bg-white shadow-sm disabled:opacity-75'
+                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold'
+                              : 'bg-[#0E1201] text-[#FAF8F5] hover:bg-slate-900 shadow-sm disabled:opacity-75'
                           }`}
                         >
                           {isOrdered ? (
@@ -2560,10 +2560,10 @@ export default function GuestPortalPage() {
                   return (
                     <div
                       key={item.id}
-                      className="bg-[#141210] border border-[#2F2C28] rounded-2xl overflow-hidden shadow-lg flex flex-col justify-between group hover:border-[#D8CEBE]/50 transition-all duration-300"
+                      className="bg-white border border-[#E5DFD5] rounded-2xl overflow-hidden shadow-xs hover:shadow-md hover:border-slate-300 transition-all duration-300 flex flex-col justify-between group"
                     >
                       {/* Editorial Image & Overlay */}
-                      <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-stone-900">
+                      <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-stone-100">
                         {item.image ? (
                           <img
                             src={item.image}
@@ -2573,18 +2573,18 @@ export default function GuestPortalPage() {
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                           />
                         ) : (
-                          <div className="w-full h-full bg-[#1C1A18] flex items-center justify-center text-[#8C8477]">
-                            <SpaIcon className="w-10 h-10 opacity-30" />
+                          <div className="w-full h-full bg-stone-100 flex items-center justify-center text-stone-400">
+                            <SpaIcon className="w-10 h-10 opacity-40" />
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#141210]/60 via-black/15 to-transparent pointer-events-none" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
 
                         {/* Top Badges */}
                         <div className="absolute top-3 inset-x-3 flex items-center justify-between">
-                          <span className="px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-md border border-[#2F2C28] font-mono text-[10px] text-[#D8CEBE] font-bold uppercase tracking-wider">
+                          <span className="px-2.5 py-1 rounded-md bg-black/80 backdrop-blur-md border border-white/20 font-mono text-[10px] text-emerald-300 font-bold uppercase tracking-wider shadow-sm">
                             {item.badge}
                           </span>
-                          <span className="px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-md border border-[#2F2C28] font-mono text-[10px] text-[#A89E90]">
+                          <span className="px-2.5 py-1 rounded-md bg-black/80 backdrop-blur-md border border-white/20 font-mono text-[10.5px] text-white font-bold tracking-wider shadow-sm">
                             {item.timeEst}
                           </span>
                         </div>
@@ -2592,29 +2592,29 @@ export default function GuestPortalPage() {
                         {/* Bottom Title & Price Overlay */}
                         <div className="absolute bottom-3 inset-x-3 sm:inset-x-4 flex items-end justify-between gap-3">
                           <div className="space-y-0.5 max-w-[70%]">
-                            <span className="font-mono text-[9px] text-[#A89E90] uppercase tracking-[0.2em] font-semibold block">
+                            <span className="font-mono text-[9px] text-amber-300 uppercase tracking-[0.2em] font-bold block drop-shadow-sm">
                               {item.category === 'Spa' ? 'Signature Spa' : 'Housekeeping & Linens'}
                             </span>
-                            <h3 className="font-serif-grand text-base sm:text-lg text-[#F3EFEA] font-bold tracking-tight line-clamp-1">
+                            <h3 className="font-serif-grand text-base sm:text-lg text-white font-bold tracking-tight line-clamp-1 drop-shadow-sm">
                               {item.title}
                             </h3>
                           </div>
-                          <span className="font-mono text-xs font-bold text-[#F3EFEA] bg-black/70 px-2.5 py-1 rounded-lg border border-[#2F2C28] shrink-0">
+                          <span className="font-mono text-xs font-bold text-white bg-black/80 px-2.5 py-1 rounded-lg border border-white/20 shrink-0 shadow-sm">
                             {item.price === 0 ? 'COMPLIMENTARY' : `PKR ${item.price.toLocaleString()}`}
                           </span>
                         </div>
                       </div>
 
                       {/* Action */}
-                      <div className="p-4 sm:p-5 flex flex-col justify-end flex-1">
+                      <div className="p-3 bg-white border-t border-slate-100 flex items-center justify-end">
                         <button
                           type="button"
                           onClick={() => handleRequestService(item)}
                           disabled={isOrdered || orderingServiceId === (item.id || item.title)}
                           className={`touch-target w-full min-h-[44px] py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer active:scale-[0.98] flex items-center justify-center gap-2 ${
                             isOrdered
-                              ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-700/60'
-                              : 'bg-[#FAF8F5] text-slate-900 hover:bg-white shadow-sm disabled:opacity-75'
+                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold'
+                              : 'bg-[#0E1201] text-[#FAF8F5] hover:bg-slate-900 shadow-sm disabled:opacity-75'
                           }`}
                         >
                           {isOrdered ? (
@@ -2661,10 +2661,10 @@ export default function GuestPortalPage() {
                   return (
                     <div
                       key={item.id}
-                      className="bg-[#141210] border border-[#2F2C28] rounded-2xl overflow-hidden shadow-lg flex flex-col justify-between group hover:border-[#D8CEBE]/50 transition-all duration-300"
+                      className="bg-white border border-[#E5DFD5] rounded-2xl overflow-hidden shadow-xs hover:shadow-md hover:border-slate-300 transition-all duration-300 flex flex-col justify-between group"
                     >
                       {/* Editorial Image & Overlay */}
-                      <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-stone-900">
+                      <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-stone-100">
                         {item.image ? (
                           <img
                             src={item.image}
@@ -2674,18 +2674,18 @@ export default function GuestPortalPage() {
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                           />
                         ) : (
-                          <div className="w-full h-full bg-[#1C1A18] flex items-center justify-center text-[#8C8477]">
-                            <CarIcon className="w-10 h-10 opacity-30" />
+                          <div className="w-full h-full bg-stone-100 flex items-center justify-center text-stone-400">
+                            <CarIcon className="w-10 h-10 opacity-40" />
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#141210]/60 via-black/15 to-transparent pointer-events-none" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
 
                         {/* Top Badges */}
                         <div className="absolute top-3 inset-x-3 flex items-center justify-between">
-                          <span className="px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-md border border-[#2F2C28] font-mono text-[10px] text-[#D8CEBE] font-bold uppercase tracking-wider">
+                          <span className="px-2.5 py-1 rounded-md bg-black/80 backdrop-blur-md border border-white/20 font-mono text-[10px] text-emerald-300 font-bold uppercase tracking-wider shadow-sm">
                             {item.category}
                           </span>
-                          <span className="px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-md border border-[#2F2C28] font-mono text-[10px] text-[#A89E90]">
+                          <span className="px-2.5 py-1 rounded-md bg-black/80 backdrop-blur-md border border-white/20 font-mono text-[10.5px] text-white font-bold tracking-wider shadow-sm">
                             {item.timeEst}
                           </span>
                         </div>
@@ -2693,29 +2693,29 @@ export default function GuestPortalPage() {
                         {/* Bottom Title & Price Overlay */}
                         <div className="absolute bottom-3 inset-x-3 sm:inset-x-4 flex items-end justify-between gap-3">
                           <div className="space-y-0.5 max-w-[70%]">
-                            <span className="font-mono text-[9px] text-[#A89E90] uppercase tracking-[0.2em] font-semibold block">
+                            <span className="font-mono text-[9px] text-amber-300 uppercase tracking-[0.2em] font-bold block drop-shadow-sm">
                               VIP Concierge Experience
                             </span>
-                            <h3 className="font-serif-grand text-base sm:text-lg text-[#F3EFEA] font-bold tracking-tight line-clamp-1">
+                            <h3 className="font-serif-grand text-base sm:text-lg text-white font-bold tracking-tight line-clamp-1 drop-shadow-sm">
                               {item.title}
                             </h3>
                           </div>
-                          <span className="font-mono text-xs font-bold text-[#F3EFEA] bg-black/70 px-2.5 py-1 rounded-lg border border-[#2F2C28] shrink-0">
+                          <span className="font-mono text-xs font-bold text-white bg-black/80 px-2.5 py-1 rounded-lg border border-white/20 shrink-0 shadow-sm">
                             PKR {item.price.toLocaleString()}
                           </span>
                         </div>
                       </div>
 
                       {/* Action */}
-                      <div className="p-4 sm:p-5 flex flex-col justify-end flex-1">
+                      <div className="p-3 bg-white border-t border-slate-100 flex items-center justify-end">
                         <button
                           type="button"
                           onClick={() => handleRequestService(item)}
                           disabled={isOrdered || orderingServiceId === (item.id || item.title)}
                           className={`touch-target w-full min-h-[44px] py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer active:scale-[0.98] flex items-center justify-center gap-2 ${
                             isOrdered
-                              ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-700/60'
-                              : 'bg-[#FAF8F5] text-slate-900 hover:bg-white shadow-sm disabled:opacity-75'
+                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold'
+                              : 'bg-[#0E1201] text-[#FAF8F5] hover:bg-slate-900 shadow-sm disabled:opacity-75'
                           }`}
                         >
                           {isOrdered ? (
