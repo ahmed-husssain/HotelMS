@@ -3035,7 +3035,7 @@ export default function GuestPortalPage() {
                       </>
                     ) : (
                       <>
-                        <span>Request Express Checkout</span>
+                        <span>Request Checkout</span>
                         <span>→</span>
                       </>
                     )}

@@ -115,7 +115,7 @@ Balance: PKR ${(balanceDue || 0).toLocaleString()}`
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/60 p-0 sm:p-6 flex justify-center items-start print:p-0 print:bg-white print:static transition-opacity duration-200 opacity-100"
+      className="invoice-preview-backdrop fixed inset-0 z-50 overflow-y-auto bg-black/60 p-0 sm:p-6 flex justify-center items-start print:p-0 print:bg-white print:static transition-opacity duration-200 opacity-100"
       role="dialog"
       aria-modal="true"
       onClick={(e) => {
@@ -124,32 +124,71 @@ Balance: PKR ${(balanceDue || 0).toLocaleString()}`
     >
       <style>{`
         @media print {
-          /* Issue 12: Clean single A4 page print without website background or screenshot look */
+          /* Clean single A4 page print without website background or blank print clipping */
           body * {
             visibility: hidden !important;
           }
+
+          /* Reset outer modal backdrop so it does not center, letterbox, or clip the document */
+          .invoice-preview-backdrop {
+            position: static !important;
+            display: block !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            overflow: visible !important;
+            visibility: visible !important;
+          }
+
+          /* Reset inner modal card so overflow-hidden and transform do NOT clip the printable page */
+          .invoice-preview-card {
+            position: static !important;
+            display: block !important;
+            transform: none !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            overflow: visible !important;
+            visibility: visible !important;
+          }
+
+          /* Make the printable invoice and all its children visible */
           #invoice-preview-printable,
           #invoice-preview-printable * {
             visibility: visible !important;
           }
+
           #invoice-preview-printable {
-            position: fixed !important;
-            left: 0 !important;
-            top: 0 !important;
+            position: static !important;
+            display: block !important;
             width: 100% !important;
             max-width: 100% !important;
-            margin: 0 !important;
+            margin: 0 auto !important;
             padding: 10mm 12mm !important;
             background: #ffffff !important;
             color: #000000 !important;
             box-shadow: none !important;
-            border: none !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 4px !important;
+            overflow: visible !important;
             page-break-inside: avoid !important;
           }
+
           .no-print,
           button {
             display: none !important;
           }
+
           @page {
             size: A4 portrait;
             margin: 10mm;
@@ -158,7 +197,7 @@ Balance: PKR ${(balanceDue || 0).toLocaleString()}`
       `}</style>
       {/* Modal Container: Full-width on mobile (no cramped side margins), centered card on desktop */}
       <div
-        className="relative w-full max-w-2xl bg-white border-0 sm:border sm:border-slate-200 rounded-none sm:rounded-lg shadow-2xl my-0 sm:my-8 flex flex-col min-h-screen sm:min-h-0 overflow-hidden print:border-none print:shadow-none print:w-full print:m-0 scale-100"
+        className="invoice-preview-card relative w-full max-w-2xl bg-white border-0 sm:border sm:border-slate-200 rounded-none sm:rounded-lg shadow-2xl my-0 sm:my-8 flex flex-col min-h-screen sm:min-h-0 overflow-hidden print:border-none print:shadow-none print:w-full print:m-0 scale-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header Bar: Clean, compact on mobile with touch-friendly 44px close button */}
