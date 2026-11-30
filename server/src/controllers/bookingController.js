@@ -6,6 +6,7 @@ const User = require('../models/User')
 const { calculatePricing } = require('../services/pricingService')
 const { checkRoomAvailability } = require('../services/availabilityService')
 const { generateInvoicePDF } = require('../services/invoiceService')
+const { sendBookingConfirmationEmail } = require('../services/emailService')
 
 /**
  * LuxuryStay Hospitality — Guest Booking & In-Stay Controller
@@ -332,7 +333,7 @@ async function confirmBooking(req, res) {
     const receiptNumber = `RCP-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
     const idempotencyKey = `idemp-${booking.bookingReference}-${Date.now()}`
 
-    await Payment.create({
+    const paymentRecord = await Payment.create({
       bookingId: booking._id,
       guestId: booking.guest || null,
       locationId: booking.locationId || 'sindh-coast',
@@ -347,6 +348,13 @@ async function confirmBooking(req, res) {
       notes: notes || 'Online 30% advance reservation deposit',
       paidAt: new Date(),
     })
+
+    // Transactional Email Dispatch: Send PDF confirmation to guest (awaited for serverless safety)
+    try {
+      await sendBookingConfirmationEmail(booking, paymentRecord)
+    } catch (mailErr) {
+      console.warn('[BookingController.confirmBooking] Email dispatch warning:', mailErr.message)
+    }
 
     res.status(200).json({
       success: true,

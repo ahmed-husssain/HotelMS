@@ -353,3 +353,11 @@ export async function cancelPaymentSession(bookingReference) {
     body: JSON.stringify({ bookingReference }),
   })
 }
+
+// 8. Staff Operations Email Re-Dispatch API
+export async function sendStaffBookingReceipt(bookingReference, recipientEmail) {
+  return request(`/staff/bookings/${encodeURIComponent(bookingReference)}/send-email`, {
+    method: 'POST',
+    body: JSON.stringify({ recipientEmail }),
+  })
+}

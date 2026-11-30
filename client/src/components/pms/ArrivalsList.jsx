@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { sendStaffBookingReceipt } from '../../services/api'
 
 function formatStayDate(dateVal, fallback = 'Today') {
   if (!dateVal) return fallback
@@ -38,6 +39,25 @@ export default function ArrivalsList({
       (r.folioNumber && r.folioNumber.toLowerCase().includes(q))
     )
   })
+
+  const [sendingEmailRef, setSendingEmailRef] = useState(null)
+  const [emailStatus, setEmailStatus] = useState(null)
+
+  const handleSendArrivalReceipt = async (arr) => {
+    const bookingRef = arr.bookingReference || arr.bookingRef || `TH-${arr.roomNumber.replace(/\D/g, '')}-4832`
+    setSendingEmailRef(bookingRef)
+    setEmailStatus(null)
+    try {
+      const res = await sendStaffBookingReceipt(bookingRef, arr.guestEmail || arr.email)
+      setEmailStatus({ ref: bookingRef, success: true, message: `Receipt sent to ${arr.guest || 'guest'} ✓` })
+      setTimeout(() => setEmailStatus(null), 4000)
+    } catch (err) {
+      setEmailStatus({ ref: bookingRef, success: false, message: err.message || 'Failed to dispatch email' })
+      setTimeout(() => setEmailStatus(null), 4000)
+    } finally {
+      setSendingEmailRef(null)
+    }
+  }
 
   return (
     <div className="space-y-8">
@@ -125,7 +145,27 @@ export default function ArrivalsList({
                           <span className="text-[10px] text-slate-400 block">Due at Desk</span>
                         </td>
                         <td className="py-4 px-5 text-right">
-                          <div className="inline-flex gap-2">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={sendingEmailRef === (arr.bookingReference || arr.bookingRef)}
+                              onClick={() => handleSendArrivalReceipt(arr)}
+                              className={`px-2.5 py-1.5 text-xs font-mono uppercase font-semibold rounded-[2px] border transition-colors cursor-pointer min-h-[38px] flex items-center gap-1.5 ${
+                                emailStatus?.ref === (arr.bookingReference || arr.bookingRef) && emailStatus.success
+                                  ? 'bg-emerald-100 text-emerald-950 border-emerald-300 font-bold'
+                                  : 'bg-white hover:bg-emerald-50 text-slate-700 border-slate-200'
+                              }`}
+                              title="Email official 30% advance deposit receipt PDF to guest"
+                            >
+                              <span>✉</span>
+                              <span>
+                                {sendingEmailRef === (arr.bookingReference || arr.bookingRef)
+                                  ? 'Sending...'
+                                  : emailStatus?.ref === (arr.bookingReference || arr.bookingRef) && emailStatus.success
+                                  ? 'Sent ✓'
+                                  : 'Receipt'}
+                              </span>
+                            </button>
                             <button
                               type="button"
                               onClick={() => onMarkNoShow && onMarkNoShow(arr)}
@@ -216,8 +256,28 @@ export default function ArrivalsList({
                     <div className="flex items-center gap-2 pt-1">
                       <button
                         type="button"
+                        disabled={sendingEmailRef === (arr.bookingReference || arr.bookingRef)}
+                        onClick={() => handleSendArrivalReceipt(arr)}
+                        className={`flex-1 py-2.5 px-2 text-xs font-mono uppercase font-semibold rounded-[2px] border transition-colors cursor-pointer text-center min-h-[44px] flex items-center justify-center gap-1 ${
+                          emailStatus?.ref === (arr.bookingReference || arr.bookingRef) && emailStatus.success
+                            ? 'bg-emerald-100 text-emerald-950 border-emerald-300 font-bold'
+                            : 'bg-white hover:bg-emerald-50 text-slate-700 border-slate-200'
+                        }`}
+                        title="Email receipt PDF"
+                      >
+                        <span>✉</span>
+                        <span className="truncate">
+                          {sendingEmailRef === (arr.bookingReference || arr.bookingRef)
+                            ? 'Sending...'
+                            : emailStatus?.ref === (arr.bookingReference || arr.bookingRef) && emailStatus.success
+                            ? 'Sent ✓'
+                            : 'Receipt'}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => onMarkNoShow && onMarkNoShow(arr)}
-                        className="flex-1 py-2.5 px-3 bg-white hover:bg-red-50 hover:text-red-700 text-slate-600 text-xs font-mono uppercase font-semibold rounded-[2px] border border-slate-200 transition-colors cursor-pointer text-center min-h-[44px] flex items-center justify-center"
+                        className="flex-1 py-2.5 px-2 bg-white hover:bg-red-50 hover:text-red-700 text-slate-600 text-xs font-mono uppercase font-semibold rounded-[2px] border border-slate-200 transition-colors cursor-pointer text-center min-h-[44px] flex items-center justify-center"
                         title="Mark guest as no-show and release suite"
                       >
                         No-Show
@@ -225,9 +285,9 @@ export default function ArrivalsList({
                       <button
                         type="button"
                         onClick={() => onCheckInArrival(arr)}
-                        className="flex-[2] py-2.5 px-4 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer shadow-2xs text-center min-h-[44px] flex items-center justify-center gap-1.5"
+                        className="flex-[2] py-2.5 px-3 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer shadow-2xs text-center min-h-[44px] flex items-center justify-center gap-1.5"
                       >
-                        <span>Check-In Guest</span>
+                        <span>Check-In</span>
                         <span>&rarr;</span>
                       </button>
                     </div>

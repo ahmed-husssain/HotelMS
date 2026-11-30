@@ -3,7 +3,7 @@ const Room = require('../models/Room')
 const Booking = require('../models/Booking')
 const Payment = require('../models/Payment')
 const ActivityLog = require('../models/ActivityLog')
-const { sendCheckoutInvoiceEmail } = require('../services/emailService')
+const { sendBookingConfirmationEmail, sendCheckoutInvoiceEmail } = require('../services/emailService')
 
 /**
  * Stayza Hospitality — Staff & Front Desk Operations Controller
@@ -447,10 +447,13 @@ async function checkOutGuest(req, res) {
       })
     }
 
-    // Asynchronous Transactional Email Dispatch: Send Final PDF Tax Invoice to guest
-    Payment.find({ bookingId: booking._id })
-      .then((payments) => sendCheckoutInvoiceEmail(booking, payments))
-      .catch((mailErr) => console.warn('[StaffOperations.checkOutGuest] Non-blocking email dispatch warning:', mailErr.message))
+    // Transactional Email Dispatch: Send Final PDF Tax Invoice to guest (awaited for serverless resilience)
+    try {
+      const payments = await Payment.find({ bookingId: booking._id })
+      await sendCheckoutInvoiceEmail(booking, payments)
+    } catch (mailErr) {
+      console.warn('[StaffOperations.checkOutGuest] Non-blocking email dispatch warning:', mailErr.message)
+    }
 
     res.status(200).json({
       success: true,
@@ -565,6 +568,62 @@ async function getShiftSummary(req, res) {
   }
 }
 
+// @desc    Front Desk Re-Dispatch: Email official PDF receipt/invoice to guest
+// @route   POST /api/staff/bookings/:bookingRef/send-email
+// @access  Staff Authorized (receptionist, admin)
+async function sendBookingReceiptEmail(req, res) {
+  try {
+    const { bookingRef } = req.params
+    const { recipientEmail } = req.body
+
+    const cleanRef = String(bookingRef).split('?')[0].split('&')[0].trim()
+    const booking = await Booking.findOne({ bookingReference: cleanRef }).populate('room')
+    if (!booking) {
+      return res.status(404).json({ success: false, message: 'Reservation not found' })
+    }
+
+    // Optional email update from front desk if guest provides updated/corrected address
+    if (recipientEmail && recipientEmail.includes('@')) {
+      booking.guestDetails.email = recipientEmail.trim().toLowerCase()
+      await booking.save()
+    }
+
+    const targetEmail = booking.guestDetails?.email
+    if (!targetEmail || targetEmail === 'guest@stayza.com') {
+      return res.status(400).json({ success: false, message: 'Please provide a valid guest email address to dispatch the receipt.' })
+    }
+
+    const payments = await Payment.find({ bookingId: booking._id }).sort({ createdAt: -1 })
+    const latestPayment = payments[0] || null
+
+    let result
+    if (booking.status === 'CHECKED_OUT') {
+      result = await sendCheckoutInvoiceEmail(booking, payments)
+    } else {
+      result = await sendBookingConfirmationEmail(booking, latestPayment)
+    }
+
+    if (!result?.success) {
+      return res.status(500).json({
+        success: false,
+        message: result?.error || 'Email service could not dispatch mail. Please check SMTP settings.',
+      })
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Official receipt successfully dispatched to ${targetEmail}`,
+      data: {
+        recipientEmail: targetEmail,
+        messageId: result.messageId,
+      },
+    })
+  } catch (error) {
+    console.error('[StaffOperations.sendBookingReceiptEmail] Error:', error.message)
+    res.status(500).json({ success: false, message: error.message })
+  }
+}
+
 module.exports = {
   getDashboard,
   checkInGuest,
@@ -572,4 +631,5 @@ module.exports = {
   checkOutGuest,
   markNoShow,
   getShiftSummary,
+  sendBookingReceiptEmail,
 }

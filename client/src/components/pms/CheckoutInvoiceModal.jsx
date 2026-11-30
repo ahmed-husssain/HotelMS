@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { downloadBookingInvoice } from '../../services/api'
+import { downloadBookingInvoice, sendStaffBookingReceipt } from '../../services/api'
 
 export default function CheckoutInvoiceModal({
   isOpen,
@@ -10,6 +10,8 @@ export default function CheckoutInvoiceModal({
   const [paymentMethod, setPaymentMethod] = useState('CASH')
   const [isProcessing, setIsProcessing] = useState(false)
   const [isDownloading, setIsDownloading] = useState(false)
+  const [isSendingEmail, setIsSendingEmail] = useState(false)
+  const [emailStatus, setEmailStatus] = useState(null)
   const [isRendered, setIsRendered] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
 
@@ -66,6 +68,22 @@ export default function CheckoutInvoiceModal({
       window.print()
     } finally {
       setIsDownloading(false)
+    }
+  }
+
+  const handleSendEmail = async () => {
+    const bookingRef = selectedRoom?.bookingRef || (selectedRoom?.roomNumber ? `TH-${selectedRoom.roomNumber.replace(/\D/g, '')}-9041` : '')
+    if (!bookingRef) return
+    setIsSendingEmail(true)
+    setEmailStatus(null)
+    try {
+      const res = await sendStaffBookingReceipt(bookingRef, selectedRoom?.guestEmail || selectedRoom?.email)
+      setEmailStatus({ success: true, message: res.message || 'Official receipt emailed to guest ✓' })
+      setTimeout(() => setEmailStatus(null), 5000)
+    } catch (err) {
+      setEmailStatus({ success: false, message: err.message || 'Failed to dispatch email' })
+    } finally {
+      setIsSendingEmail(false)
     }
   }
 
@@ -295,38 +313,79 @@ export default function CheckoutInvoiceModal({
         )}
 
         {/* Action Controls */}
-        <div className="no-print flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
-          <div className="flex items-center gap-2">
+        <div className="no-print space-y-2 pt-3 border-t border-slate-200">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={isDownloading}
+                onClick={handleDownloadPDF}
+                className="px-3.5 py-2 bg-slate-900 hover:bg-slate-950 text-white text-xs font-mono uppercase font-bold rounded-[2px] transition-colors cursor-pointer disabled:opacity-60 flex items-center gap-1.5 shadow-2xs"
+              >
+                <span>{isDownloading ? 'Generating...' : 'Download PDF'}</span>
+                <span>&darr;</span>
+              </button>
+              <button
+                type="button"
+                onClick={handlePrint}
+                className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-mono uppercase font-bold rounded-[2px] transition-colors cursor-pointer"
+              >
+                Print Receipt
+              </button>
+              <button
+                type="button"
+                disabled={isSendingEmail}
+                onClick={handleSendEmail}
+                className={`px-3.5 py-2 text-xs font-mono uppercase font-bold rounded-[2px] transition-colors cursor-pointer disabled:opacity-60 flex items-center gap-1.5 ${
+                  emailStatus?.success
+                    ? 'bg-emerald-100 text-emerald-950 border border-emerald-300'
+                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200'
+                }`}
+                title="Email official PDF receipt directly to guest"
+              >
+                <span>✉</span>
+                <span>
+                  {isSendingEmail
+                    ? 'Sending Email...'
+                    : emailStatus?.success
+                    ? 'Email Dispatched ✓'
+                    : 'Email to Guest'}
+                </span>
+              </button>
+            </div>
+
             <button
               type="button"
-              disabled={isDownloading}
-              onClick={handleDownloadPDF}
-              className="px-3.5 py-2 bg-slate-900 hover:bg-slate-950 text-white text-xs font-mono uppercase font-bold rounded-[2px] transition-colors cursor-pointer disabled:opacity-60 flex items-center gap-1.5 shadow-2xs"
+              disabled={isProcessing}
+              onClick={handleCompleteSettlement}
+              className="px-5 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer shadow-md"
             >
-              <span>{isDownloading ? 'Generating...' : 'Download PDF'}</span>
-              <span>&darr;</span>
-            </button>
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-mono uppercase font-bold rounded-[2px] transition-colors cursor-pointer"
-            >
-              Print Receipt
+              {isProcessing
+                ? 'Settling & Releasing Room...'
+                : balanceDue > 0
+                ? `Collect PKR ${balanceDue.toLocaleString()} & Check-Out →`
+                : 'Complete Check-Out & Release Room →'}
             </button>
           </div>
 
-          <button
-            type="button"
-            disabled={isProcessing}
-            onClick={handleCompleteSettlement}
-            className="px-5 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer shadow-md"
-          >
-            {isProcessing
-              ? 'Settling & Releasing Room...'
-              : balanceDue > 0
-              ? `Collect PKR ${balanceDue.toLocaleString()} & Check-Out →`
-              : 'Complete Check-Out & Release Room →'}
-          </button>
+          {emailStatus && (
+            <div
+              className={`p-2.5 rounded-[2px] text-xs font-mono flex items-center justify-between border ${
+                emailStatus.success
+                  ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                  : 'bg-red-50 text-red-900 border-red-200'
+              }`}
+            >
+              <span>{emailStatus.message}</span>
+              <button
+                type="button"
+                onClick={() => setEmailStatus(null)}
+                className="text-slate-400 hover:text-slate-700 ml-2 font-bold cursor-pointer"
+              >
+                &times;
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

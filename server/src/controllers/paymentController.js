@@ -257,10 +257,12 @@ async function verifyCheckoutSession(req, res) {
       console.warn('[Socket.io Dispatch] Front-desk broadcast failed:', wsErr.message)
     }
 
-    // Asynchronous Transactional Email Dispatch: Send PDF confirmation to guest
-    sendBookingConfirmationEmail(booking, paymentRecord).catch((mailErr) => {
+    // Transactional Email Dispatch: Send PDF confirmation to guest (awaited for serverless safety)
+    try {
+      await sendBookingConfirmationEmail(booking, paymentRecord)
+    } catch (mailErr) {
       console.warn('[PaymentController] Non-blocking email dispatch warning:', mailErr.message)
-    })
+    }
 
     res.status(200).json({
       success: true,
@@ -375,10 +377,12 @@ async function handleWebhook(req, res) {
       console.warn('[Socket.io Webhook Dispatch] Alert failed:', wsErr.message)
     }
 
-    // Asynchronous Transactional Email Dispatch: Send PDF confirmation to guest
-    sendBookingConfirmationEmail(booking, payment).catch((mailErr) => {
+    // Transactional Email Dispatch: Send PDF confirmation to guest (awaited for serverless safety)
+    try {
+      await sendBookingConfirmationEmail(booking, payment)
+    } catch (mailErr) {
       console.warn('[PaymentController Webhook] Non-blocking email dispatch warning:', mailErr.message)
-    })
+    }
 
     return res.status(200).json({
       success: true,

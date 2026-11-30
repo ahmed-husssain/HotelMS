@@ -7,6 +7,7 @@ const {
   checkOutGuest,
   markNoShow,
   getShiftSummary,
+  sendBookingReceiptEmail,
 } = require('../controllers/staffOperationsController')
 const { protect } = require('../middleware/auth')
 const { authorize } = require('../middleware/rbac')
@@ -35,6 +36,9 @@ router.post('/folio/:bookingRef/add', addFolioCharge)
 
 // Final Check-Out & Folio Settlement
 router.post('/check-out/:bookingRef', checkOutGuest)
+
+// Front Desk Re-Dispatch: Email official PDF receipt/invoice to guest
+router.post('/bookings/:bookingRef/send-email', sendBookingReceiptEmail)
 
 // Cashier Shift & Z-Report
 router.get('/shifts/current', getShiftSummary)
