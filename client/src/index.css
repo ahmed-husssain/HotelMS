@@ -25,6 +25,21 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  /* Accessible Keyboard Focus Rings: Visible only on keyboard Tab navigation, invisible on mouse click */
+  :focus-visible {
+    outline: 2px solid #0F172A;
+    outline-offset: 2px;
+  }
+
+  /* High-contrast focus ring for dark surfaces */
+  .bg-black :focus-visible,
+  .bg-slate-900 :focus-visible,
+  .bg-\[\#141210\] :focus-visible,
+  .bg-\[\#0E1201\] :focus-visible {
+    outline: 2px solid #FFF0CA;
+    outline-offset: 2px;
+  }
 }
 
 /* ==========================================================================

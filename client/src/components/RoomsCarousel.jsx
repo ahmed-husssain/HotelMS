@@ -370,6 +370,7 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
                   <button
                     type="button"
                     onClick={() => onOpenSpecs(residence)}
+                    aria-label={`View architectural specifications for ${residence.name}`}
                     className="pointer-events-auto px-2 py-1 text-xs font-mono tracking-wider uppercase text-slate-300 hover:text-white underline transition-colors cursor-pointer min-h-[44px] flex items-center"
                   >
                     Details
