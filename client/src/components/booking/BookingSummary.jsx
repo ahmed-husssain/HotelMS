@@ -86,22 +86,18 @@ export default function BookingSummary({
           <span className="font-mono">PKR {totalValuation.toLocaleString()}</span>
         </div>
 
-        {/* 4. Highlighted 30% Advance Deposit Due Today */}
-        <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 mt-2">
-          <div className="flex justify-between items-center text-xs">
-            <span className="font-bold text-slate-900">
-              {depositRate}% Advance Deposit Due Today:
-            </span>
-            <span className="font-mono font-extrabold text-sm text-slate-900">
-              PKR {advanceDeposit.toLocaleString()}
-            </span>
-          </div>
+        {/* 4. Highlighted 30% Advance Deposit Due Today (Clean Row matching Total Stay Charges) */}
+        <div className="flex justify-between text-sm font-bold text-slate-900 pt-2 border-t border-slate-100">
+          <span>{depositRate}% Advance Deposit Due Today</span>
+          <span className="font-mono font-bold text-emerald-900">
+            PKR {advanceDeposit.toLocaleString()}
+          </span>
         </div>
 
         {/* 5. 70% Remaining Balance */}
-        <div className="flex justify-between text-[11px] text-slate-500 pt-1">
-          <span>Remaining 70% at Hotel Check-In:</span>
-          <span className="font-mono font-bold text-slate-800">
+        <div className="flex justify-between text-xs text-slate-500 pt-1">
+          <span>Remaining 70% at Hotel Check-In</span>
+          <span className="font-mono font-semibold text-slate-700">
             PKR {remainingBalance.toLocaleString()}
           </span>
         </div>
