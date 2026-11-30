@@ -9,7 +9,7 @@ import BrandLogo from './BrandLogo'
  * - Minimal wording, zero corporate/marketing fluff
  * - Sleek hairline guest ledger strip (no eCommerce boxes)
  * - Clean typographic directory with subtle hover micro-interactions
- * - Core integrated baseline: Live PKT Time, Safepay 30% Deposit & Top button
+ * - Core integrated baseline: Live PKT Time & Top button
  * - Zero separate bottom data strips or fake entity strings
  */
 export default function Footer() {
@@ -212,12 +212,12 @@ export default function Footer() {
               </a>
             </div>
             <div>
-              <a href="mailto:hello@stayza.com" className="text-slate-600 hover:text-slate-900 transition-colors text-[11px]">
-                hello@stayza.com
+              <a href="mailto:concierge@stayza.com" className="text-slate-600 hover:text-slate-900 transition-colors text-[11px]">
+                concierge@stayza.com
               </a>
             </div>
             <p className="text-[10px] text-slate-400 font-sans-clean pt-1 leading-normal">
-              Beachfront Avenue, Coastal Highway, Thatta, Sindh
+              Hawkesbay Bluff, Coastal Highway, Karachi, Sindh, Pakistan
             </p>
           </div>
 
@@ -246,11 +246,11 @@ export default function Footer() {
               <a href="tel:+922138900000" className="inline-flex items-center min-h-[28px] py-1 font-semibold text-[#121619] hover:text-amber-800 transition-colors">
                 +92 21 3890 0000
               </a>
-              <a href="mailto:hello@stayza.com" className="inline-flex items-center min-h-[28px] py-1 text-[11px] text-[#44403C] hover:text-[#121619] transition-colors">
-                hello@stayza.com
+              <a href="mailto:concierge@stayza.com" className="inline-flex items-center min-h-[28px] py-1 text-[11px] text-[#44403C] hover:text-[#121619] transition-colors">
+                concierge@stayza.com
               </a>
               <span className="text-[11px] text-[#78716C] leading-normal pt-1 font-sans-clean">
-                Beachfront Avenue, Coastal Highway, Thatta, Sindh, Pakistan
+                Hawkesbay Bluff, Coastal Highway, Karachi, Sindh, Pakistan
               </span>
             </div>
           </div>
@@ -375,15 +375,13 @@ export default function Footer() {
         </div>
 
         {/* ============================================================== */}
-        {/* CORE BASELINE: TIME & SAFEPAY DEPOSIT (LEFT) & TOP BUTTON (RIGHT) */}
+        {/* CORE BASELINE: TIME (LEFT) & TOP BUTTON (RIGHT) */}
         {/* ============================================================== */}
         <div className="pt-6 mt-6 border-t border-[#E5DFD5] flex items-center justify-between text-xs font-mono text-[#44403C]">
           <div className="flex items-center gap-3">
             <span className="font-semibold text-[#121619]">
               <span>{estateTime || '17:28:00 PKT'}</span>
             </span>
-            <span>&bull;</span>
-            <span className="text-[#57534E] font-medium">Safepay 30% Deposit</span>
           </div>
 
           <button
