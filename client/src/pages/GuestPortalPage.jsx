@@ -127,9 +127,7 @@ const DEMO_BOOKING = {
   checkOutTime: '12:00 PKT',
   guestCount: 2,
   safepayRef: 'SPF-892104',
-  initialServices: [
-    { id: 'srv-1', title: 'Private Coastal Helipad Transfer', price: 25000, category: 'Transport', time: 'Booked' },
-  ],
+  initialServices: [],
 }
 
 // In-Suite Dining Catalog — Authentic Luxury Room Service
@@ -514,9 +512,7 @@ export default function GuestPortalPage() {
             initialServices: b.incidentals && b.incidentals.length > 0 ? b.incidentals : [],
           })
 
-          if (b.incidentals && b.incidentals.length > 0) {
-            setOrderedServices(b.incidentals)
-          }
+          setOrderedServices(b.incidentals || [])
           if (b.inStaySettings) {
             setIsDND(Boolean(b.inStaySettings.isDND))
             if (b.inStaySettings.climateMode) setClimateMode(b.inStaySettings.climateMode)
@@ -607,7 +603,7 @@ export default function GuestPortalPage() {
     return () => { isMounted = false }
   }, [initialRef, currentUser])
 
-  const [orderedServices, setOrderedServices] = useState(DEMO_BOOKING.initialServices)
+  const [orderedServices, setOrderedServices] = useState([])
   const [serviceFeedbackNotice, setServiceFeedbackNotice] = useState('')
   const [orderingServiceId, setOrderingServiceId] = useState(null)
   const [isCheckingOut, setIsCheckingOut] = useState(false)
@@ -793,9 +789,9 @@ export default function GuestPortalPage() {
           checkOutTime: '12:00 PKT',
           guestCount: 2,
           safepayRef: 'SPF-892104',
-          initialServices: b.incidentals && b.incidentals.length > 0 ? b.incidentals : DEMO_BOOKING.initialServices,
+          initialServices: b.incidentals || [],
         })
-        if (b.incidentals && b.incidentals.length > 0) setOrderedServices(b.incidentals)
+        setOrderedServices(b.incidentals || [])
         setIsUnlocked(true)
         return
       }
