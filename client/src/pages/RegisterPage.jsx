@@ -192,6 +192,10 @@ export default function RegisterPage() {
           <img
             src="/assets/hero-drone-poster.webp"
             alt="Stayza Architecture"
+            loading="lazy"
+            decoding="async"
+            width="800"
+            height="1000"
             className="absolute inset-0 w-full h-full object-cover filter brightness-[0.75] contrast-[1.05] scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0E1201]/70 via-[#0E1201]/25 to-transparent" />

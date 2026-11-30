@@ -394,6 +394,10 @@ export default function BookingPage() {
               'https://res.cloudinary.com/v1rl3ras/image/upload/v1795019369/hotel-suites/suite-301/suite-301-bedroom.webp'
             }
             alt={selectedResidence.name}
+            loading="lazy"
+            decoding="async"
+            width="64"
+            height="64"
             className="w-16 h-16 rounded-lg object-cover shrink-0 border border-slate-100"
           />
           <div className="flex-1 min-w-0">
