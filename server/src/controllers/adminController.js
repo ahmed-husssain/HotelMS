@@ -23,9 +23,11 @@ async function getExecutiveAnalytics(req, res) {
     // Multi-Property Location Filtering
     const paymentQuery = { status: 'SUCCEEDED' }
     const roomQuery = {}
+    const bookingQuery = {}
     if (location && location !== 'all') {
       paymentQuery.locationId = location.toLowerCase()
       roomQuery.locationId = location.toLowerCase()
+      bookingQuery.locationId = location.toLowerCase()
     }
 
     // -------------------------------------------------------------
@@ -93,6 +95,7 @@ async function getExecutiveAnalytics(req, res) {
     // METRIC 3: Average Daily Rate (ADR) & RevPAR (PRD §4 Module 6, TRD §3)
     // -------------------------------------------------------------
     const activeBookings = await Booking.find({
+      ...bookingQuery,
       status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT'] },
     })
 
@@ -108,17 +111,22 @@ async function getExecutiveAnalytics(req, res) {
     // -------------------------------------------------------------
     // METRIC 4: Checkout Hold Conversion vs. Abandonment (PRD FR-1.4, TRD §2.3)
     // -------------------------------------------------------------
-    const allBookings = await Booking.find({})
-    const totalHoldsInitiated = allBookings.length
+    const allBookings = await Booking.find(bookingQuery)
+    const now = new Date()
+
     const confirmedStays = allBookings.filter((b) =>
       ['CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT'].includes(b.status)
     ).length
-    const abandonedHolds = allBookings.filter((b) =>
-      ['EXPIRED', 'CANCELLED'].includes(b.status)
-    ).length
     const pendingHolds = allBookings.filter(
-      (b) => b.status === 'AWAITING_PAYMENT' && b.holdExpiresAt && new Date(b.holdExpiresAt) > new Date()
+      (b) => b.status === 'AWAITING_PAYMENT' && b.holdExpiresAt && new Date(b.holdExpiresAt) > now
     ).length
+    const cancelledBookings = allBookings.filter((b) => b.status === 'CANCELLED').length
+    const expiredHolds = allBookings.filter(
+      (b) => b.status === 'EXPIRED' || (b.status === 'AWAITING_PAYMENT' && b.holdExpiresAt && new Date(b.holdExpiresAt) <= now)
+    ).length
+
+    const totalHoldsInitiated = allBookings.length
+    const abandonedHolds = cancelledBookings + expiredHolds
 
     const conversionRate =
       totalHoldsInitiated > 0 ? Math.round((confirmedStays / totalHoldsInitiated) * 100) : 0
@@ -190,8 +198,10 @@ async function getExecutiveAnalytics(req, res) {
         bookingFunnel: {
           totalHoldsInitiated,
           confirmedStays,
-          abandonedHolds,
           pendingHolds,
+          cancelledBookings,
+          expiredHolds,
+          abandonedHolds,
           conversionRate,
           abandonmentRate,
         },

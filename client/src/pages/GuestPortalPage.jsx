@@ -112,10 +112,10 @@ const SpinnerIcon = ({ className = "w-4 h-4 animate-spin" }) => (
   </svg>
 )
 
-// Demo Stay Record for Suite 301
+// Demo Stay Record for Suite SC-301
 const DEMO_BOOKING = {
   bookingRef: 'ST-301-9041',
-  roomNumber: 'Suite 301',
+  roomNumber: 'SC-301',
   residence: RESIDENCES[0],
   guestName: 'Dr. Tariq Khan',
   guestEmail: 'tariq.khan@luxury.pk',
@@ -277,6 +277,49 @@ const BUTLER_SERVICES = [
     image: '/Images/concierge/stargazing-firepit.webp',
   },
 ]
+
+/**
+ * Robust Architectural Residence Resolver for /my-stay
+ * Maps any room identifier (SC-301, HZ-101, LH-101, MR-401, '301', 'Suite SC-301', or MongoDB ObjectId)
+ * to its exact single source of truth in RESIDENCES.
+ */
+function resolveResidence(roomNumber, roomId) {
+  if (!roomNumber && !roomId) return RESIDENCES[0]
+  const cleanStr = String(roomNumber || '').trim()
+  const cleanUpper = cleanStr.toUpperCase()
+  const digits = cleanStr.replace(/\D/g, '')
+
+  // 1. Direct match on roomNumber (e.g. 'SC-301', 'HZ-101')
+  let found = RESIDENCES.find((r) => r.roomNumber.toUpperCase() === cleanUpper)
+  if (found) return found
+
+  // 2. Direct match with 'Suite ' stripped or prepended
+  const withoutSuite = cleanUpper.replace(/^SUITE\s*/i, '').trim()
+  found = RESIDENCES.find((r) => r.roomNumber.toUpperCase() === withoutSuite)
+  if (found) return found
+
+  // 3. Match against location-prefixed variants if only digits provided (e.g. '301' -> SC-301, '101' -> HZ-101)
+  if (digits) {
+    found = RESIDENCES.find(
+      (r) =>
+        r.roomNumber.toUpperCase() === `SC-${digits}` ||
+        r.roomNumber.toUpperCase() === `HZ-${digits}` ||
+        r.roomNumber.toUpperCase() === `LH-${digits}` ||
+        r.roomNumber.toUpperCase() === `MR-${digits}` ||
+        r.displayNumber === digits ||
+        r.roomNumber.replace(/\D/g, '') === digits
+    )
+    if (found) return found
+  }
+
+  // 4. Match against MongoDB room ObjectId if present
+  if (roomId) {
+    found = RESIDENCES.find((r) => r.id === roomId || r._id === roomId)
+    if (found) return found
+  }
+
+  return RESIDENCES[0]
+}
 
 export default function GuestPortalPage() {
   const [searchParams] = useSearchParams()
@@ -472,8 +515,9 @@ export default function GuestPortalPage() {
   useEffect(() => {
     let isMounted = true
     const activeRef = initialRef || currentUser?.activeReservationCode
+    const userEmail = currentUser?.email
 
-    if (!activeRef) {
+    if (!activeRef && !userEmail) {
       setIsUnlocked(false)
       setIsLoadingStay(false)
       return
@@ -482,25 +526,27 @@ export default function GuestPortalPage() {
     async function loadLiveStay() {
       setIsLoadingStay(true)
       try {
-        const res = await lookupStay(activeRef)
+        const query = activeRef ? { ref: activeRef } : { email: userEmail }
+        const res = await lookupStay(query)
         if (isMounted && res.success && res.data) {
           const b = res.data
-          const matchedRes = RESIDENCES.find((r) => r.roomNumber === (b.roomNumber?.replace(/\D/g, '') || '301')) || RESIDENCES[0]
+          const rawRoomNumber = b.roomNumber || b.room?.roomNumber || 'SC-301'
+          const matchedRes = resolveResidence(rawRoomNumber, b.room?._id)
 
           setCurrentBooking({
             bookingRef: b.bookingReference,
-            roomNumber: b.roomNumber,
+            roomNumber: rawRoomNumber,
             residence: {
               ...matchedRes,
               id: b.room?._id || matchedRes.id,
-              roomNumber: b.roomNumber?.replace(/\D/g, '') || matchedRes.roomNumber,
+              roomNumber: rawRoomNumber,
               nightlyRate: b.pricingSnapshot?.nightlyRate || matchedRes.nightlyRate,
               credentials: b.room?.credentials || { wifiNetwork: 'Stayza_Guest', wifiPassword: 'pacific2026' },
-              valetBay: b.room?.valetBay || 'Bay #301 (Underground Parking)',
+              valetBay: b.room?.valetBay || `Bay #${rawRoomNumber.replace(/\D/g, '') || '301'} (Underground Parking)`,
               assignedButler: b.room?.assignedButler || 'Tariq J.',
             },
-            guestName: b.guestDetails?.name || 'In-House Guest',
-            guestEmail: b.guestDetails?.email || '',
+            guestName: b.guestDetails?.name || currentUser?.name || 'In-House Guest',
+            guestEmail: b.guestDetails?.email || userEmail || '',
             guestPhone: b.guestDetails?.phone || '',
             nights: b.numberOfNights || 4,
             checkIn: new Date(b.checkInDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
@@ -521,22 +567,26 @@ export default function GuestPortalPage() {
           setSearchError('')
         } else {
           // Check local confirmed arrivals registry
-          const localArrival = (arrivals || []).find((a) => a.bookingRef?.toUpperCase() === activeRef.toUpperCase())
+          const localArrival = (arrivals || []).find(
+            (a) =>
+              (activeRef && a.bookingRef?.toUpperCase() === activeRef.toUpperCase()) ||
+              (userEmail && (a.guestEmail?.toLowerCase() === userEmail.toLowerCase() || a.email?.toLowerCase() === userEmail.toLowerCase()))
+          )
           if (localArrival) {
-            const roomNum = localArrival.roomNumber?.replace(/\D/g, '') || '301'
-            const matchedRes = RESIDENCES.find((r) => r.roomNumber === roomNum) || RESIDENCES[0]
+            const rawRoomNumber = localArrival.roomNumber || 'SC-301'
+            const matchedRes = resolveResidence(rawRoomNumber)
             setCurrentBooking({
               bookingRef: localArrival.bookingRef,
-              roomNumber: localArrival.roomNumber || `Suite ${roomNum}`,
+              roomNumber: rawRoomNumber,
               residence: {
                 ...matchedRes,
-                roomNumber: roomNum,
+                roomNumber: rawRoomNumber,
                 credentials: { wifiNetwork: 'Stayza_Guest', wifiPassword: 'pacific2026' },
-                valetBay: `Bay #${roomNum} (Underground Parking)`,
+                valetBay: `Bay #${rawRoomNumber.replace(/\D/g, '') || '301'} (Underground Parking)`,
                 assignedButler: 'Tariq J.',
               },
-              guestName: localArrival.guest || 'In-House Guest',
-              guestEmail: localArrival.guestEmail || '',
+              guestName: localArrival.guest || currentUser?.name || 'In-House Guest',
+              guestEmail: localArrival.guestEmail || userEmail || '',
               guestPhone: localArrival.phone || '',
               nights: localArrival.nights || 4,
               checkIn: 'Today',
@@ -559,22 +609,26 @@ export default function GuestPortalPage() {
         }
       } catch (err) {
         // Fallback: Check local confirmed arrivals registry
-        const localArrival = (arrivals || []).find((a) => a.bookingRef?.toUpperCase() === activeRef.toUpperCase())
+        const localArrival = (arrivals || []).find(
+          (a) =>
+            (activeRef && a.bookingRef?.toUpperCase() === activeRef.toUpperCase()) ||
+            (userEmail && (a.guestEmail?.toLowerCase() === userEmail.toLowerCase() || a.email?.toLowerCase() === userEmail.toLowerCase()))
+        )
         if (localArrival) {
-          const roomNum = localArrival.roomNumber?.replace(/\D/g, '') || '301'
-          const matchedRes = RESIDENCES.find((r) => r.roomNumber === roomNum) || RESIDENCES[0]
+          const rawRoomNumber = localArrival.roomNumber || 'SC-301'
+          const matchedRes = resolveResidence(rawRoomNumber)
           setCurrentBooking({
             bookingRef: localArrival.bookingRef,
-            roomNumber: localArrival.roomNumber || `Suite ${roomNum}`,
+            roomNumber: rawRoomNumber,
             residence: {
               ...matchedRes,
-              roomNumber: roomNum,
+              roomNumber: rawRoomNumber,
               credentials: { wifiNetwork: 'Stayza_Guest', wifiPassword: 'pacific2026' },
-              valetBay: `Bay #${roomNum} (Underground Parking)`,
+              valetBay: `Bay #${rawRoomNumber.replace(/\D/g, '') || '301'} (Underground Parking)`,
               assignedButler: 'Tariq J.',
             },
-            guestName: localArrival.guest || 'In-House Guest',
-            guestEmail: localArrival.guestEmail || '',
+            guestName: localArrival.guest || currentUser?.name || 'In-House Guest',
+            guestEmail: localArrival.guestEmail || userEmail || '',
             guestPhone: localArrival.phone || '',
             nights: localArrival.nights || 4,
             checkIn: 'Today',
@@ -601,7 +655,7 @@ export default function GuestPortalPage() {
 
     loadLiveStay()
     return () => { isMounted = false }
-  }, [initialRef, currentUser])
+  }, [initialRef, currentUser?.activeReservationCode, currentUser?.email, arrivals])
 
   const [orderedServices, setOrderedServices] = useState([])
   const [serviceFeedbackNotice, setServiceFeedbackNotice] = useState('')
@@ -674,21 +728,22 @@ export default function GuestPortalPage() {
       const res = await lookupStay(cleanCode ? { ref: cleanCode } : { email: cleanEmail })
       if (res.success && res.data) {
         const b = res.data
-        const matchedRes = RESIDENCES.find((r) => r.roomNumber === (b.roomNumber?.replace(/\D/g, '') || '301')) || RESIDENCES[0]
+        const rawRoomNumber = b.roomNumber || b.room?.roomNumber || 'SC-301'
+        const matchedRes = resolveResidence(rawRoomNumber, b.room?._id)
         setCurrentBooking({
           bookingRef: b.bookingReference,
-          roomNumber: b.roomNumber,
+          roomNumber: rawRoomNumber,
           residence: {
             ...matchedRes,
             id: b.room?._id || matchedRes.id,
-            roomNumber: b.roomNumber?.replace(/\D/g, '') || matchedRes.roomNumber,
+            roomNumber: rawRoomNumber,
             nightlyRate: b.pricingSnapshot?.nightlyRate || matchedRes.nightlyRate,
             credentials: b.room?.credentials || { wifiNetwork: 'Stayza_Guest', wifiPassword: 'pacific2026' },
-            valetBay: b.room?.valetBay || 'Bay #301 (Underground Parking)',
+            valetBay: b.room?.valetBay || `Bay #${rawRoomNumber.replace(/\D/g, '') || '301'} (Underground Parking)`,
             assignedButler: b.room?.assignedButler || 'Tariq J.',
           },
           guestName: b.guestDetails?.name || 'In-House Guest',
-          guestEmail: b.guestDetails?.email || '',
+          guestEmail: b.guestDetails?.email || cleanEmail || '',
           guestPhone: b.guestDetails?.phone || '',
           nights: b.numberOfNights || 4,
           checkIn: new Date(b.checkInDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
@@ -703,7 +758,7 @@ export default function GuestPortalPage() {
           setOrderedServices(b.incidentals)
         }
         setIsUnlocked(true)
-        toast.success(`Welcome to ${b.roomNumber}, ${b.guestDetails?.name}`, 'SUITE CONNECTED')
+        toast.success(`Welcome to ${rawRoomNumber}, ${b.guestDetails?.name || 'Guest'}`, 'SUITE CONNECTED')
         return
       }
     } catch {

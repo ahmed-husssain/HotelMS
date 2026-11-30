@@ -260,8 +260,9 @@ export async function restockInventoryItem(itemId, amount = 10, type = 'clean_re
 }
 
 // 6. Admin & General Manager Executive Operations
-export async function fetchAdminAnalytics() {
-  return request('/admin/analytics')
+export async function fetchAdminAnalytics(location = 'all') {
+  const query = location && location !== 'all' ? `?location=${encodeURIComponent(location)}` : ''
+  return request(`/admin/analytics${query}`)
 }
 
 export async function fetchAdminStaff() {

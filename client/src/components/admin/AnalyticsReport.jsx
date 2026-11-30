@@ -24,7 +24,7 @@ export default function AnalyticsReport({ rooms = [] }) {
     async function loadAnalytics() {
       try {
         setLoading(true)
-        const res = await fetchAdminAnalytics()
+        const res = await fetchAdminAnalytics(selectedBranch)
         if (isMounted && res.success && res.data) {
           setAnalytics(res.data)
         }
@@ -36,7 +36,7 @@ export default function AnalyticsReport({ rooms = [] }) {
     }
     loadAnalytics()
     return () => { isMounted = false }
-  }, [])
+  }, [selectedBranch])
 
   // Filter rooms based on active branch selection
   const filteredRooms = useMemo(() => {
@@ -151,7 +151,7 @@ export default function AnalyticsReport({ rooms = [] }) {
     )
   }
 
-  const activeData = analytics && selectedBranch === 'all' ? analytics : metrics
+  const activeData = analytics || metrics
   const revenue = activeData.revenue || metrics.revenue
   const occupancy = activeData.occupancy || metrics.occupancy
   const pricingYield = activeData.pricingYield || metrics.pricingYield
@@ -432,32 +432,58 @@ export default function AnalyticsReport({ rooms = [] }) {
           </div>
         </div>
 
-        {/* METRIC 4: 5-Minute Hold Conversion vs Abandonment */}
+        {/* METRIC 4: Booking Lifecycle & Funnel Breakdown (PRD FR-1.4, TRD §2.3) */}
         <div className="p-6 bg-white border border-slate-200/90 rounded-[2px] shadow-xs flex flex-col justify-between space-y-4">
           <div>
             <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold block">
-              Bookings Completed vs Dropped
+              Booking Lifecycle &amp; Conversion
             </span>
-            <span className="font-mono font-bold text-2xl lg:text-3xl text-slate-900 mt-2 block tracking-tight">
-              {bookingFunnel.conversionRate}%
-            </span>
+            <div className="flex items-baseline gap-2 mt-2">
+              <span className="font-mono font-bold text-2xl lg:text-3xl text-slate-900 tracking-tight">
+                {bookingFunnel.conversionRate}%
+              </span>
+              <span className="text-[11px] font-mono text-emerald-800 font-semibold">
+                Conversion Rate
+              </span>
+            </div>
             <span className="text-[10px] font-mono text-slate-500 block mt-1">
               5-Min Reservation Timer Completion
             </span>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 text-[11px] font-mono space-y-1 text-slate-600">
-            <div className="flex justify-between">
-              <span>Completed Stays:</span>
-              <strong className="text-emerald-900">{bookingFunnel.confirmedStays}</strong>
+          {/* Clean 4-State Lifecycle Breakdown (No emoji dots, clean luxury typography) */}
+          <div className="pt-3 border-t border-slate-100 text-[11px] font-mono space-y-1.5 text-slate-600">
+            <div className="flex items-center justify-between">
+              <span className="text-slate-700">Completed Stays:</span>
+              <span className="font-bold text-emerald-900 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded text-[11px]">
+                {bookingFunnel.confirmedStays ?? 0}
+              </span>
             </div>
-            <div className="flex justify-between">
-              <span>Total Holds Started:</span>
-              <strong className="text-slate-900">{bookingFunnel.totalHoldsInitiated}</strong>
+
+            <div className="flex items-center justify-between">
+              <span className="text-slate-700">Pending Holds (5-Min):</span>
+              <span className="font-bold text-amber-900 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded text-[11px]">
+                {bookingFunnel.pendingHolds ?? 0}
+              </span>
             </div>
-            <div className="flex justify-between">
-              <span>Expired / Cancelled:</span>
-              <strong className="text-red-700">{bookingFunnel.abandonmentRate}%</strong>
+
+            <div className="flex items-center justify-between">
+              <span className="text-slate-700">Cancelled Bookings:</span>
+              <span className="font-bold text-rose-900 bg-rose-50 border border-rose-200/80 px-2 py-0.5 rounded text-[11px]">
+                {bookingFunnel.cancelledBookings ?? 0}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="text-slate-700">Expired Holds:</span>
+              <span className="font-bold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded text-[11px]">
+                {bookingFunnel.expiredHolds ?? 0}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px] text-slate-400">
+              <span>Total Holds Initiated:</span>
+              <span className="font-bold text-slate-900">{bookingFunnel.totalHoldsInitiated ?? 0}</span>
             </div>
           </div>
         </div>
