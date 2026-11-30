@@ -138,8 +138,8 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
         const entry = entries[0]
         if (!entry) return
 
-        // Check if at least 70% of the suite card is visible in the viewport
-        const meetsThreshold = entry.isIntersecting && entry.intersectionRatio >= 0.7
+        // Check if at least 35% of the suite card is visible in the viewport
+        const meetsThreshold = entry.isIntersecting && entry.intersectionRatio >= 0.35
         setIsVisible70(meetsThreshold)
 
         // Initialize Embla engine and prefetch gallery once card enters near-viewport
@@ -260,12 +260,12 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
       ref={containerRef}
       onMouseEnter={markEngaged}
       onTouchStart={markEngaged}
-      className="group/card relative w-full py-4 sm:py-6 transition-all duration-500"
+      className="group/card relative w-full h-full py-0 transition-all duration-500"
     >
       {/* 1. Main Architectural Cinema Stage with Integrated Lower-Third Editorial Interface */}
       <div
         data-cursor={isVisible70 ? 'Swipe Gallery' : 'Scroll to Focus'}
-        className="relative w-full aspect-[16/11] sm:aspect-[16/10] lg:aspect-[16/9] min-h-[380px] sm:min-h-[460px] max-h-[82vh] overflow-hidden bg-slate-900 shadow-xl rounded-[2px] select-none"
+        className="relative w-full aspect-[16/11] sm:aspect-[16/10] md:aspect-[4/3] lg:aspect-[16/11] min-h-[340px] sm:min-h-[400px] max-h-[82vh] overflow-hidden bg-slate-900 shadow-xl rounded-[2px] select-none"
       >
         {/* Embla Viewport — Covers 100% of the stage for full-bleed touch & swipe */}
         <div ref={shouldInitCarousel ? emblaRef : null} className="absolute inset-0 overflow-hidden w-full h-full">
@@ -333,18 +333,18 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
         </div>
 
         {/* Unified Lower-Third Editorial Interface — The Pure Whisper (Clean, Calm, Borderless) */}
-        <div className="absolute inset-x-0 bottom-0 z-20 pointer-events-none bg-gradient-to-t from-black/50 via-black/15 to-transparent pt-10 sm:pt-16 pb-5 sm:pb-7 px-4 sm:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-6">
+        <div className="absolute inset-x-0 bottom-0 z-20 pointer-events-none bg-gradient-to-t from-black/50 via-black/15 to-transparent pt-10 sm:pt-14 pb-4 sm:pb-5 px-3.5 sm:px-6">
+          <div className="flex flex-col gap-2">
             
-            {/* Left: Suite Name & Clean Whisper Specs (No shouting labels) */}
-            <div className="space-y-1 sm:space-y-1.5 max-w-2xl">
-              <h2 className="font-serif-grand text-2xl sm:text-3xl lg:text-4xl text-white font-normal tracking-tight leading-tight drop-shadow-md">
+            {/* Left: Suite Name & Clean Whisper Specs */}
+            <div className="space-y-0.5">
+              <h2 className="font-serif-grand text-xl sm:text-2xl lg:text-2xl text-white font-normal tracking-tight leading-tight drop-shadow-md truncate">
                 {residence.name}
               </h2>
 
               {/* Single-line Whisper Specs directly on the picture */}
-              <div className="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 gap-y-0.5 text-xs sm:text-sm font-mono text-slate-200 drop-shadow-sm pt-1">
-                {residence.specs.slice(0, 4).map((item, idx) => (
+              <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-2.5 gap-y-0.5 text-[11px] sm:text-xs font-mono text-slate-200 drop-shadow-sm">
+                {residence.specs.slice(0, 3).map((item, idx) => (
                   <React.Fragment key={idx}>
                     {idx > 0 && <span className="text-white/40 select-none">&bull;</span>}
                     <span>{item.value}</span>
@@ -353,15 +353,15 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
               </div>
             </div>
 
-            {/* Right: Clean Price & Signature Kinetic Reserve Button */}
-            <div className="flex items-center justify-between md:justify-end gap-4 sm:gap-6 shrink-0 pt-1 md:pt-0">
-              <div className="text-left md:text-right font-mono">
-                <div className="flex items-baseline md:justify-end gap-1.5 text-white">
-                  <span className="text-xs text-slate-300 font-medium">PKR</span>
-                  <span className="text-2xl sm:text-3xl font-bold text-[#FFF0CA] tracking-tight">
+            {/* Bottom Row: Clean Price & Signature Kinetic Reserve Button */}
+            <div className="flex items-center justify-between gap-3 shrink-0 pt-1 border-t border-white/10">
+              <div className="font-mono">
+                <div className="flex items-baseline gap-1 text-white">
+                  <span className="text-[10px] text-slate-300 font-medium">PKR</span>
+                  <span className="text-xl sm:text-2xl font-bold text-[#FFF0CA] tracking-tight">
                     {residence.nightlyRate.toLocaleString()}
                   </span>
-                  <span className="text-xs text-slate-300 font-normal">/ night</span>
+                  <span className="text-[10px] text-slate-300 font-normal">/ nt</span>
                 </div>
               </div>
 
@@ -370,7 +370,7 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
                   <button
                     type="button"
                     onClick={() => onOpenSpecs(residence)}
-                    className="pointer-events-auto px-2.5 py-1.5 text-xs font-mono tracking-wider uppercase text-slate-300 hover:text-white underline transition-colors cursor-pointer min-h-[44px] flex items-center"
+                    className="pointer-events-auto px-2 py-1 text-xs font-mono tracking-wider uppercase text-slate-300 hover:text-white underline transition-colors cursor-pointer min-h-[44px] flex items-center"
                   >
                     Details
                   </button>

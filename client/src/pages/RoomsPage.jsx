@@ -405,19 +405,21 @@ export default function RoomsPage() {
         </div>
       </section>
 
-      {/* 3. The Curated Suites Showcase (3-4 suites per destination, Zero Scroll Fatigue) */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12 space-y-12 sm:space-y-16">
+      {/* 3. The Curated Suites Showcase (1 row 2 columns on desktop) */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
         {filteredSuites.length > 0 ? (
-          filteredSuites.map((residence, idx) => (
-            <div key={residence.id} id={`suite-card-${residence.roomNumber}`}>
-              <RoomsCarousel
-                residence={residence}
-                index={idx}
-                onReserve={(res) => handleOpenReservation(res)}
-                onOpenSpecs={(res) => setActiveSpecsSuite(res)}
-              />
-            </div>
-          ))
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+            {filteredSuites.map((residence, idx) => (
+              <div key={residence.id} id={`suite-card-${residence.roomNumber}`} className="h-full">
+                <RoomsCarousel
+                  residence={residence}
+                  index={idx}
+                  onReserve={(res) => handleOpenReservation(res)}
+                  onOpenSpecs={(res) => setActiveSpecsSuite(res)}
+                />
+              </div>
+            ))}
+          </div>
         ) : (
           <div className="bg-white border border-slate-200 rounded-xl p-8 sm:p-12 text-center max-w-xl mx-auto space-y-4 shadow-xs">
             <div className="w-12 h-12 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
