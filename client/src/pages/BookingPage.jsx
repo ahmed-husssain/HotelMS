@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import BrandLogo from '../components/BrandLogo'
-import { RESIDENCES } from '../data/residences'
+import { RESIDENCES, SUITE_CAPACITIES } from '../data/residences'
 import { useAuth } from '../context/AuthContext'
 import { useHotelData } from '../context/HotelDataContext'
 import StayDatesForm from '../components/booking/StayDatesForm'
@@ -150,16 +150,36 @@ export default function BookingPage() {
   const [formErrors, setFormErrors] = useState({})
   const [touchedFields, setTouchedFields] = useState({})
   const [isSuitePickerOpen, setIsSuitePickerOpen] = useState(false)
+  const [suitePickerLocation, setSuitePickerLocation] = useState('ALL')
+  const desktopPickerRef = useRef(null)
+  const mobilePickerRef = useRef(null)
 
-  // Escape key dismiss listener for Suite Picker Dropdown
+  // Outside click & Escape key dismiss listener for Suite Picker Dropdown (Zero modal overlay)
   useEffect(() => {
     if (!isSuitePickerOpen) return
+    const handleClickOutside = (e) => {
+      const inDesktop = desktopPickerRef.current && desktopPickerRef.current.contains(e.target)
+      const inMobile = mobilePickerRef.current && mobilePickerRef.current.contains(e.target)
+      if (!inDesktop && !inMobile) {
+        setIsSuitePickerOpen(false)
+      }
+    }
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') setIsSuitePickerOpen(false)
     }
+    document.addEventListener('mousedown', handleClickOutside)
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
   }, [isSuitePickerOpen])
+
+  // Filtered suites by destination tab
+  const filteredPickerSuites = useMemo(() => {
+    if (suitePickerLocation === 'ALL') return RESIDENCES
+    return RESIDENCES.filter((r) => (r.city || '').toLowerCase() === suitePickerLocation.toLowerCase())
+  }, [suitePickerLocation])
 
   const validateForm = () => {
     const errors = {}
@@ -343,6 +363,124 @@ export default function BookingPage() {
     }
   }
 
+  // Luxury Inline Suite Dropdown (anchored directly beneath trigger, zero modal backdrop)
+  const renderSuiteDropdown = () => (
+    <div
+      data-lenis-prevent="true"
+      className="absolute right-0 top-full mt-2 w-[340px] sm:w-[420px] max-w-[calc(100vw-2rem)] bg-white border border-slate-200/90 shadow-2xl rounded-2xl z-40 overflow-hidden flex flex-col max-h-[480px] animate-fade-in"
+      role="listbox"
+      aria-label="Select Suite"
+    >
+      {/* Header with Title and close button */}
+      <div className="px-4 py-3 bg-slate-50/90 backdrop-blur-xs font-mono text-[10px] text-slate-500 uppercase tracking-widest font-bold flex justify-between items-center shrink-0 border-b border-slate-100">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span>Select Suite ({RESIDENCES.length} Available)</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsSuitePickerOpen(false)}
+          className="w-6 h-6 rounded-full hover:bg-slate-200/70 flex items-center justify-center text-slate-400 hover:text-slate-900 text-sm font-bold cursor-pointer transition-colors"
+          aria-label="Close suite selector"
+        >
+          &times;
+        </button>
+      </div>
+
+      {/* Destination Filter Tabs */}
+      <div className="flex items-center gap-1 px-3 py-2 bg-white border-b border-slate-100 overflow-x-auto shrink-0 no-scrollbar">
+        {[
+          { id: 'ALL', label: 'All', count: 18 },
+          { id: 'Sindh', label: 'Sindh', count: 5 },
+          { id: 'Hunza', label: 'Hunza', count: 5 },
+          { id: 'Lahore', label: 'Lahore', count: 4 },
+          { id: 'Murree', label: 'Murree', count: 4 },
+        ].map((tab) => {
+          const isActive = suitePickerLocation === tab.id
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSuitePickerLocation(tab.id)}
+              className={`px-2.5 py-1 rounded-full text-[10px] font-mono whitespace-nowrap transition-all cursor-pointer ${
+                isActive
+                  ? 'bg-[#0F172A] text-white font-bold shadow-xs'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              {tab.label} ({tab.count})
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Suite Options List */}
+      <div
+        data-lenis-prevent="true"
+        className="overflow-y-auto overscroll-contain divide-y divide-slate-100 flex-1 touch-pan-y"
+      >
+        {filteredPickerSuites.map((res) => {
+          const isSelected = res.roomNumber === selectedResidence.roomNumber
+          const thumb = res.detailImage || res.gallery?.[0]?.url
+          const cap = SUITE_CAPACITIES[res.roomNumber]
+          return (
+            <button
+              key={res.id}
+              type="button"
+              onClick={() => {
+                setSearchParams({ room: res.roomNumber })
+                setIsSuitePickerOpen(false)
+              }}
+              className={`w-full text-left px-3.5 py-3 flex items-center justify-between text-xs transition-colors cursor-pointer gap-3 ${
+                isSelected ? 'bg-slate-900 text-white' : 'hover:bg-slate-50 text-slate-800'
+              }`}
+            >
+              <img
+                src={thumb}
+                alt={res.name}
+                width="52"
+                height="52"
+                loading="lazy"
+                decoding="async"
+                className="w-13 h-13 rounded-xl object-cover shrink-0 border border-slate-200/60 shadow-xs"
+              />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className={`font-mono font-bold uppercase text-[11px] ${isSelected ? 'text-amber-400' : 'text-slate-900'}`}>
+                    Suite {res.roomNumber}
+                  </span>
+                  <span className={`text-[10px] ${isSelected ? 'text-slate-300' : 'text-slate-400'}`}>
+                    &bull; {res.city}
+                  </span>
+                </div>
+                <span className={`text-[12px] block truncate font-medium mt-0.5 ${isSelected ? 'text-white' : 'text-slate-900'}`}>
+                  {res.name}
+                </span>
+                <div className="flex items-center justify-between mt-1 gap-2">
+                  <span className={`text-[10px] font-mono font-semibold ${isSelected ? 'text-emerald-300' : 'text-emerald-700'}`}>
+                    PKR {res.nightlyRate?.toLocaleString()} / night
+                  </span>
+                  {cap && (
+                    <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded ${
+                      isSelected ? 'bg-white/10 text-slate-300' : 'bg-slate-100 text-slate-500'
+                    }`}>
+                      Up to {cap.total} Guests
+                    </span>
+                  )}
+                </div>
+              </div>
+              {isSelected && (
+                <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0 border border-emerald-500/40">
+                  ✓
+                </div>
+              )}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-slate-900 font-sans-clean antialiased selection:bg-emerald-100 selection:text-emerald-950 pb-32 lg:pb-20 overflow-x-hidden">
       {/* Top Bar */}
@@ -386,40 +524,47 @@ export default function BookingPage() {
         )}
 
         {/* Mobile Suite Anchor Banner (< md: Compact Visual Showcase) */}
-        <div className="md:hidden mb-6 p-3 bg-white rounded-xl border border-[#E5DFD5] shadow-xs flex items-center gap-3">
-          <img
-            src={
-              selectedResidence.detailImage ||
-              selectedResidence.gallery?.[0]?.url ||
-              'https://res.cloudinary.com/v1rl3ras/image/upload/v1795019369/hotel-suites/suite-301/suite-301-bedroom.webp'
-            }
-            alt={selectedResidence.name}
-            loading="lazy"
-            decoding="async"
-            width="64"
-            height="64"
-            className="w-16 h-16 rounded-lg object-cover shrink-0 border border-slate-100"
-          />
-          <div className="flex-1 min-w-0">
-            <span className="text-[9px] font-mono uppercase tracking-wider text-slate-500 font-bold block truncate">
-              {selectedResidence.tier || 'Luxury Residence'}
-            </span>
-            <h2 className="font-serif-grand font-bold text-sm text-slate-900 truncate">
-              Suite {selectedResidence.roomNumber} &bull; {selectedResidence.name}
-            </h2>
-            <div className="flex items-center justify-between mt-1">
-              <span className="font-mono text-[11px] text-slate-600 font-medium">
-                PKR {selectedResidence.nightlyRate.toLocaleString()} <span className="text-[9px] text-slate-400">/night</span>
+        <div ref={mobilePickerRef} className="md:hidden relative mb-6">
+          <div className="p-3 bg-white rounded-xl border border-[#E5DFD5] shadow-xs flex items-center gap-3">
+            <img
+              src={
+                selectedResidence.detailImage ||
+                selectedResidence.gallery?.[0]?.url ||
+                'https://res.cloudinary.com/v1rl3ras/image/upload/v1795019369/hotel-suites/suite-301/suite-301-bedroom.webp'
+              }
+              alt={selectedResidence.name}
+              loading="lazy"
+              decoding="async"
+              width="64"
+              height="64"
+              className="w-16 h-16 rounded-lg object-cover shrink-0 border border-slate-100"
+            />
+            <div className="flex-1 min-w-0">
+              <span className="text-[9px] font-mono uppercase tracking-wider text-slate-500 font-bold block truncate">
+                {selectedResidence.tier || 'Luxury Residence'}
               </span>
-              <button
-                type="button"
-                onClick={() => setIsSuitePickerOpen(true)}
-                className="text-[10px] font-mono text-amber-900 font-bold underline cursor-pointer hover:text-slate-900"
-              >
-                Change Suite &rarr;
-              </button>
+              <h2 className="font-serif-grand font-bold text-sm text-slate-900 truncate">
+                Suite {selectedResidence.roomNumber} &bull; {selectedResidence.name}
+              </h2>
+              <div className="flex items-center justify-between mt-1">
+                <span className="font-mono text-[11px] text-slate-600 font-medium">
+                  PKR {selectedResidence.nightlyRate.toLocaleString()} <span className="text-[9px] text-slate-400">/night</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsSuitePickerOpen((prev) => !prev)}
+                  className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-800 font-bold hover:underline cursor-pointer"
+                  aria-expanded={isSuitePickerOpen}
+                >
+                  <span>Switch Suite</span>
+                  <svg className={`w-3 h-3 transition-transform ${isSuitePickerOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
+          {isSuitePickerOpen && renderSuiteDropdown()}
         </div>
 
         {/* Desktop Page Header & Suite Switcher (hidden md:flex — 100% Intact) */}
@@ -436,102 +581,37 @@ export default function BookingPage() {
             </p>
           </div>
 
-          {/* Suite Switcher Dropdown */}
-          <div className="relative self-start md:self-end">
+          {/* Suite Switcher Dropdown (Anchored Inline — Zero Modal Overlay) */}
+          <div ref={desktopPickerRef} className="relative self-start md:self-end">
             <button
               type="button"
               onClick={() => setIsSuitePickerOpen((prev) => !prev)}
-              className="flex items-center gap-3 px-3.5 py-2 bg-white border border-slate-300 hover:border-slate-900 rounded-lg text-xs font-mono tracking-wider text-slate-900 shadow-xs transition-all cursor-pointer min-h-[44px]"
+              className="inline-flex items-center gap-2.5 px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-300 hover:border-slate-900 rounded-full text-xs font-mono tracking-wider text-slate-800 hover:text-slate-950 shadow-xs transition-all cursor-pointer min-h-[44px] group"
               aria-expanded={isSuitePickerOpen}
+              aria-haspopup="listbox"
             >
-              <div className="flex items-center gap-2 text-left">
-                <div>
-                  <span className="font-bold uppercase block text-slate-900 text-[11px]">
-                    Suite {selectedResidence.roomNumber} &bull; {selectedResidence.name}
-                  </span>
-                  <span className="text-[10px] text-slate-500 font-mono block">
-                    PKR {selectedResidence.nightlyRate.toLocaleString()} / Night
-                  </span>
-                </div>
-              </div>
-              <span className={`text-[10px] text-slate-400 transition-transform duration-200 ${isSuitePickerOpen ? 'rotate-180' : ''}`}>
-                &#9660;
+              <svg className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-900 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+              </svg>
+              <span className="font-semibold uppercase tracking-wide">Switch Suite</span>
+              <span className="text-[11px] text-slate-400 group-hover:text-slate-600 font-normal">
+                &bull; 18 Available
               </span>
+              <svg
+                className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isSuitePickerOpen ? 'rotate-180 text-slate-900' : ''}`}
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="2.5"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
             </button>
+
+            {/* Anchored Inline Dropdown */}
+            {isSuitePickerOpen && renderSuiteDropdown()}
           </div>
         </div>
-
-        {/* Shared Suite Picker Modal/Dropdown for both Mobile and Desktop */}
-        {isSuitePickerOpen && (
-          <>
-            <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs" onClick={() => setIsSuitePickerOpen(false)} />
-            <div
-              data-lenis-prevent="true"
-              className="fixed sm:absolute inset-x-4 top-20 sm:top-auto sm:inset-x-auto sm:right-12 sm:mt-1.5 w-auto sm:w-84 bg-white border border-slate-200 shadow-2xl rounded-2xl sm:rounded-lg z-50 overflow-hidden flex flex-col max-h-[75vh] sm:max-h-84 animate-fade-in"
-            >
-              <div className="px-4 py-3 bg-slate-50 font-mono text-[10px] text-slate-500 uppercase tracking-widest font-bold flex justify-between items-center shrink-0 border-b border-slate-100">
-                <span>Choose Suite ({RESIDENCES.length} Available)</span>
-                <button
-                  type="button"
-                  onClick={() => setIsSuitePickerOpen(false)}
-                  className="text-slate-400 hover:text-slate-900 text-sm font-bold cursor-pointer"
-                  aria-label="Close suite selector"
-                >
-                  &times;
-                </button>
-              </div>
-              <div
-                data-lenis-prevent="true"
-                className="overflow-y-auto overscroll-contain divide-y divide-slate-100 flex-1 touch-pan-y"
-              >
-                {RESIDENCES.map((res) => {
-                  const isSelected = res.roomNumber === selectedResidence.roomNumber
-                  const thumb = res.detailImage || res.gallery?.[0]?.url
-                  return (
-                    <button
-                      key={res.id}
-                      type="button"
-                      onClick={() => {
-                        setSearchParams({ room: res.roomNumber })
-                        setIsSuitePickerOpen(false)
-                      }}
-                      className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between text-xs transition-colors cursor-pointer gap-2.5 ${
-                        isSelected ? 'bg-[#0F172A] text-white' : 'hover:bg-slate-50 text-slate-800'
-                      }`}
-                    >
-                      <img
-                        src={thumb}
-                        alt={res.name}
-                        width="40"
-                        height="40"
-                        loading="lazy"
-                        decoding="async"
-                        className="w-10 h-10 rounded object-cover shrink-0 border border-slate-200/60"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-bold uppercase text-[11px] truncate">
-                            Suite {res.roomNumber}
-                          </span>
-                          <span className={`text-[10px] truncate ${isSelected ? 'text-slate-300' : 'text-slate-400'}`}>
-                            &bull; {res.categoryLabel || res.tier}
-                          </span>
-                        </div>
-                        <span className={`text-[11px] block truncate ${isSelected ? 'text-white' : 'text-slate-900 font-medium'}`}>
-                          {res.name}
-                        </span>
-                        <span className={`text-[10px] font-mono block ${isSelected ? 'text-emerald-300' : 'text-slate-500'}`}>
-                          PKR {res.nightlyRate?.toLocaleString()} / nt
-                        </span>
-                      </div>
-                      {isSelected && <span className="text-emerald-400 font-bold font-mono text-sm shrink-0">✓</span>}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-          </>
-        )}
 
         {/* 2-Column Responsive Layout */}
         <form onSubmit={handleConfirmReservation} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
