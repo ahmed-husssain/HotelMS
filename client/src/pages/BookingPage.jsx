@@ -143,6 +143,16 @@ export default function BookingPage() {
   const [touchedFields, setTouchedFields] = useState({})
   const [isSuitePickerOpen, setIsSuitePickerOpen] = useState(false)
 
+  // Escape key dismiss listener for Suite Picker Dropdown
+  useEffect(() => {
+    if (!isSuitePickerOpen) return
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsSuitePickerOpen(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isSuitePickerOpen])
+
   const validateForm = () => {
     const errors = {}
     const nameTrimmed = (guestDossier.fullName || '').trim()
@@ -442,47 +452,70 @@ export default function BookingPage() {
         {isSuitePickerOpen && (
           <>
             <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs" onClick={() => setIsSuitePickerOpen(false)} />
-            <div className="fixed sm:absolute inset-x-4 top-20 sm:top-auto sm:inset-x-auto sm:right-12 sm:mt-1.5 w-auto sm:w-84 bg-white border border-slate-200 shadow-2xl rounded-2xl sm:rounded-lg z-50 overflow-hidden divide-y divide-slate-100 max-h-[75vh] sm:max-h-84 overflow-y-auto animate-fade-in">
-              <div className="px-4 py-3 bg-slate-50 font-mono text-[10px] text-slate-500 uppercase tracking-widest font-bold flex justify-between items-center">
+            <div
+              data-lenis-prevent="true"
+              className="fixed sm:absolute inset-x-4 top-20 sm:top-auto sm:inset-x-auto sm:right-12 sm:mt-1.5 w-auto sm:w-84 bg-white border border-slate-200 shadow-2xl rounded-2xl sm:rounded-lg z-50 overflow-hidden flex flex-col max-h-[75vh] sm:max-h-84 animate-fade-in"
+            >
+              <div className="px-4 py-3 bg-slate-50 font-mono text-[10px] text-slate-500 uppercase tracking-widest font-bold flex justify-between items-center shrink-0 border-b border-slate-100">
                 <span>Choose Suite ({RESIDENCES.length} Available)</span>
-                <button type="button" onClick={() => setIsSuitePickerOpen(false)} className="text-slate-400 hover:text-slate-900 text-sm font-bold">&times;</button>
+                <button
+                  type="button"
+                  onClick={() => setIsSuitePickerOpen(false)}
+                  className="text-slate-400 hover:text-slate-900 text-sm font-bold cursor-pointer"
+                  aria-label="Close suite selector"
+                >
+                  &times;
+                </button>
               </div>
-              {RESIDENCES.map((res) => {
-                const isSelected = res.roomNumber === selectedResidence.roomNumber
-                const thumb = res.detailImage || res.gallery?.[0]?.url
-                return (
-                  <button
-                    key={res.id}
-                    type="button"
-                    onClick={() => {
-                      setSearchParams({ room: res.roomNumber })
-                      setIsSuitePickerOpen(false)
-                    }}
-                    className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between text-xs transition-colors cursor-pointer gap-2.5 ${
-                      isSelected ? 'bg-[#0F172A] text-white' : 'hover:bg-slate-50 text-slate-800'
-                    }`}
-                  >
-                    <img src={thumb} alt={res.name} className="w-10 h-10 rounded object-cover shrink-0 border border-slate-200/60" />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-bold uppercase text-[11px] truncate">
-                          Suite {res.roomNumber}
+              <div
+                data-lenis-prevent="true"
+                className="overflow-y-auto overscroll-contain divide-y divide-slate-100 flex-1 touch-pan-y"
+              >
+                {RESIDENCES.map((res) => {
+                  const isSelected = res.roomNumber === selectedResidence.roomNumber
+                  const thumb = res.detailImage || res.gallery?.[0]?.url
+                  return (
+                    <button
+                      key={res.id}
+                      type="button"
+                      onClick={() => {
+                        setSearchParams({ room: res.roomNumber })
+                        setIsSuitePickerOpen(false)
+                      }}
+                      className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between text-xs transition-colors cursor-pointer gap-2.5 ${
+                        isSelected ? 'bg-[#0F172A] text-white' : 'hover:bg-slate-50 text-slate-800'
+                      }`}
+                    >
+                      <img
+                        src={thumb}
+                        alt={res.name}
+                        width="40"
+                        height="40"
+                        loading="lazy"
+                        decoding="async"
+                        className="w-10 h-10 rounded object-cover shrink-0 border border-slate-200/60"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono font-bold uppercase text-[11px] truncate">
+                            Suite {res.roomNumber}
+                          </span>
+                          <span className={`text-[10px] truncate ${isSelected ? 'text-slate-300' : 'text-slate-400'}`}>
+                            &bull; {res.categoryLabel || res.tier}
+                          </span>
+                        </div>
+                        <span className={`text-[11px] block truncate ${isSelected ? 'text-white' : 'text-slate-900 font-medium'}`}>
+                          {res.name}
                         </span>
-                        <span className={`text-[10px] truncate ${isSelected ? 'text-slate-300' : 'text-slate-400'}`}>
-                          &bull; {res.categoryLabel || res.tier}
+                        <span className={`text-[10px] font-mono block ${isSelected ? 'text-emerald-300' : 'text-slate-500'}`}>
+                          PKR {res.nightlyRate?.toLocaleString()} / nt
                         </span>
                       </div>
-                      <span className={`text-[11px] block truncate ${isSelected ? 'text-white' : 'text-slate-900 font-medium'}`}>
-                        {res.name}
-                      </span>
-                      <span className={`text-[10px] font-mono block ${isSelected ? 'text-emerald-300' : 'text-slate-500'}`}>
-                        PKR {res.nightlyRate?.toLocaleString()} / nt
-                      </span>
-                    </div>
-                    {isSelected && <span className="text-emerald-400 font-bold font-mono text-sm shrink-0">✓</span>}
-                  </button>
-                )
-              })}
+                      {isSelected && <span className="text-emerald-400 font-bold font-mono text-sm shrink-0">✓</span>}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
           </>
         )}
