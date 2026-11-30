@@ -295,9 +295,12 @@ export default function ResidenceSpread({ residence, index, onReserve, onOpenSpe
       <div className={`${isReversed ? 'lg:col-start-1 lg:col-span-5' : 'lg:col-span-5'} space-y-3.5 sm:space-y-6`}>
         {/* Tier & Number Header */}
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] tracking-[0.3em] font-extrabold text-emerald-900 uppercase">
               ROOM {residence.roomNumber} &bull; {residence.tier}
+            </span>
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-900 bg-emerald-50 border border-emerald-200/90 px-2 py-0.5 rounded shadow-2xs shrink-0">
+              {residence.capacityLabel || `Up to ${residence.maxGuests || 2} Guests`}
             </span>
           </div>
           <h2 className="font-serif-grand text-2xl sm:text-4xl text-slate-900 font-normal leading-tight">
@@ -309,15 +312,15 @@ export default function ResidenceSpread({ residence, index, onReserve, onOpenSpe
         <div className="sm:hidden flex items-center justify-between py-2 px-3 bg-white border border-slate-200/90 rounded-[2px] font-mono text-[10px] text-slate-800 shadow-2xs">
           <span className="font-semibold">{residence.specs?.find(s => s.label === 'AREA')?.value || '210 M²'}</span>
           <span className="text-slate-300">&bull;</span>
-          <span className="truncate max-w-[160px] font-semibold" title={residence.specs?.find(s => s.label === 'VIEW')?.value || '360° Ocean'}>
+          <span className="truncate max-w-[140px] font-semibold" title={residence.specs?.find(s => s.label === 'VIEW')?.value || '360° Ocean'}>
             {residence.specs?.find(s => s.label === 'VIEW')?.value || '360° Ocean'}
           </span>
           <span className="text-slate-300">&bull;</span>
-          <span className="font-semibold">{residence.specs?.find(s => s.label === 'BED')?.value || 'King Bed'}</span>
+          <span className="font-semibold text-emerald-900">{residence.capacityLabel || `${residence.maxGuests || 2} Guests`}</span>
         </div>
 
-        {/* Desktop 3-Metric Editorial Grid (>= sm) */}
-        <div className="hidden sm:grid sm:grid-cols-3 gap-2.5 sm:gap-3 pt-1">
+        {/* Desktop 4-Metric Editorial Grid (>= sm) with Integrated Capacity */}
+        <div className="hidden sm:grid sm:grid-cols-4 gap-2.5 sm:gap-3 pt-1">
           {residence.specs.slice(0, 3).map((item, idx) => (
             <div
               key={idx}
@@ -326,11 +329,19 @@ export default function ResidenceSpread({ residence, index, onReserve, onOpenSpe
               <span className="text-[10px] tracking-[0.25em] font-bold text-slate-500 uppercase">
                 {item.label}
               </span>
-              <span className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight mt-1">
+              <span className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight mt-1 truncate">
                 {item.value}
               </span>
             </div>
           ))}
+          <div className="p-3 bg-emerald-50/40 border border-emerald-200/70 rounded-[2px] flex flex-col justify-between hover:border-emerald-400 hover:-translate-y-0.5 transition-all duration-200 shadow-2xs">
+            <span className="text-[10px] tracking-[0.25em] font-bold text-emerald-800 uppercase">
+              CAPACITY
+            </span>
+            <span className="text-xs sm:text-sm font-bold text-emerald-950 tracking-tight mt-1 truncate">
+              {residence.capacityLabel || `Up to ${residence.maxGuests || 2} Guests`}
+            </span>
+          </div>
         </div>
 
         {/* Curated Amenities List (Clean 2 Key Highlights) */}

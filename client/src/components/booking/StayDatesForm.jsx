@@ -22,7 +22,10 @@ export default function StayDatesForm({
   isCheckingAvailability,
   roomNumber = '301',
   bookedRanges = [],
+  residence,
 }) {
+  const maxAllowed = residence?.maxGuests || residence?.capacity?.total || 4
+  const capacityDesc = residence?.capacityLabel || `Accommodates up to ${maxAllowed} guests`
   const todayStr = new Date().toISOString().split('T')[0]
   const maxDateStr = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
 
@@ -163,11 +166,11 @@ export default function StayDatesForm({
         </div>
       </div>
 
-      {/* Guest Occupancy Stepper */}
+      {/* Guest Occupancy Stepper (Dynamic Suite Capacity) */}
       <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
         <div>
-          <span className="text-xs font-semibold text-slate-900 block">Adult Guests</span>
-          <span className="text-[11px] text-slate-400">Accommodates up to 4 guests</span>
+          <span className="text-xs font-semibold text-slate-900 block">Guests (Adults &amp; Children)</span>
+          <span className="text-[11px] text-slate-500 font-mono">{capacityDesc}</span>
         </div>
 
         <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg p-1">
@@ -187,7 +190,7 @@ export default function StayDatesForm({
           <button
             type="button"
             aria-label="Increase guest count"
-            onClick={() => setGuestCount(Math.min(4, guestCount + 1))}
+            onClick={() => setGuestCount(Math.min(maxAllowed, guestCount + 1))}
             className="w-8 h-8 rounded bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 active:scale-95 flex items-center justify-center cursor-pointer transition-all shadow-2xs touch-target"
           >
             <svg className="w-3.5 h-3.5 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">

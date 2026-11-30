@@ -10,7 +10,28 @@
  * Total: Exactly 18 unique residences, each with its own dedicated multi-angle
  * Cloudinary WebP gallery (zero duplicate photographs across properties).
  */
-export const RESIDENCES = [
+export const SUITE_CAPACITIES = {
+  'SC-301': { adults: 2, children: 2, total: 4, label: 'Up to 4 Guests (2 Adults, 2 Kids)' },
+  'SC-302': { adults: 2, children: 0, total: 2, label: '2 Adults (Couples Sanctuary)' },
+  'SC-204': { adults: 2, children: 1, total: 3, label: 'Up to 3 Guests (2 Adults, 1 Kid)' },
+  'SC-102': { adults: 2, children: 1, total: 3, label: 'Up to 3 Guests (2 Adults, 1 Kid)' },
+  'SC-401': { adults: 2, children: 1, total: 3, label: 'Up to 3 Guests (2 Adults, 1 Kid)' },
+  'HZ-101': { adults: 4, children: 1, total: 5, label: 'Up to 5 Guests (4 Adults, 1 Kid)' },
+  'HZ-102': { adults: 2, children: 1, total: 3, label: 'Up to 3 Guests (2 Adults, 1 Kid)' },
+  'HZ-201': { adults: 2, children: 1, total: 3, label: 'Up to 3 Guests (2 Adults, 1 Kid)' },
+  'HZ-202': { adults: 3, children: 2, total: 5, label: 'Up to 5 Guests (3 Adults, 2 Kids)' },
+  'HZ-301': { adults: 4, children: 2, total: 6, label: 'Up to 6 Guests (4 Adults, 2 Kids)' },
+  'LH-101': { adults: 2, children: 0, total: 2, label: '2 Adults (Couples Sanctuary)' },
+  'LH-102': { adults: 4, children: 0, total: 4, label: 'Up to 4 Adults (Executive)' },
+  'LH-201': { adults: 4, children: 0, total: 4, label: 'Up to 4 Adults (Spa Suite)' },
+  'LH-202': { adults: 3, children: 2, total: 5, label: 'Up to 5 Guests (3 Adults, 2 Kids)' },
+  'MR-101': { adults: 2, children: 1, total: 3, label: 'Up to 3 Guests (2 Adults, 1 Kid)' },
+  'MR-102': { adults: 2, children: 1, total: 3, label: 'Up to 3 Guests (2 Adults, 1 Kid)' },
+  'MR-201': { adults: 4, children: 0, total: 4, label: 'Up to 4 Adults (Loft Suite)' },
+  'MR-202': { adults: 2, children: 1, total: 3, label: 'Up to 3 Guests (2 Adults, 1 Kid)' },
+}
+
+const RAW_RESIDENCES = [
   // =========================================================================
   // 1. SINDH COASTAL SANCTUARY (Flagship Oceanfront, Karachi) — 5 Suites
   // =========================================================================
@@ -1025,3 +1046,18 @@ export const RESIDENCES = [
     ],
   },
 ]
+
+export const RESIDENCES = RAW_RESIDENCES.map((res) => {
+  const cap = SUITE_CAPACITIES[res.roomNumber] || {
+    adults: 2,
+    children: Math.max(0, (res.maxGuests || 2) - 2),
+    total: res.maxGuests || 2,
+    label: `Up to ${res.maxGuests || 2} Guests`,
+  }
+  return {
+    ...res,
+    capacity: cap,
+    maxGuests: cap.total,
+    capacityLabel: cap.label,
+  }
+})

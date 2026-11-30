@@ -130,6 +130,13 @@ export default function BookingPage() {
   }, [selectedResidence?.roomNumber, checkInDate, checkOutDate])
 
   // 4. Guest Information
+  useEffect(() => {
+    const max = selectedResidence?.maxGuests || 4
+    if (guestCount > max) {
+      setGuestCount(max)
+    }
+  }, [selectedResidence?.maxGuests, guestCount])
+
   const [guestDossier, setGuestDossier] = useState(() => ({
     fullName: currentUser?.name || '',
     email: currentUser?.email || '',
@@ -537,6 +544,7 @@ export default function BookingPage() {
               isCheckingAvailability={isCheckingAvailability}
               roomNumber={selectedResidence.roomNumber}
               bookedRanges={bookedRanges}
+              residence={selectedResidence}
             />
 
             <GuestInfoForm

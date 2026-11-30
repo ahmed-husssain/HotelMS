@@ -54,16 +54,19 @@ export default function BookingSummary({
         </div>
       </div>
 
-      {/* 2. Micro-Specs Strip */}
-      <div className="grid grid-cols-3 divide-x divide-slate-100 border-b border-slate-100 text-center py-2 bg-slate-50 text-[11px] font-mono text-slate-600">
+      {/* 2. Micro-Specs Strip with Capacity */}
+      <div className="grid grid-cols-4 divide-x divide-slate-100 border-b border-slate-100 text-center py-2 bg-slate-50 text-[11px] font-mono text-slate-600">
         <div>
-          <strong className="text-slate-900 block">{selectedResidence.specs?.[0]?.value || '210 M²'}</strong> Area
+          <strong className="text-slate-900 block truncate">{selectedResidence.specs?.[0]?.value || '210 M²'}</strong> Area
         </div>
         <div>
-          <strong className="text-slate-900 block">{selectedResidence.specs?.[1]?.value || 'OCEAN'}</strong> View
+          <strong className="text-slate-900 block truncate">{selectedResidence.specs?.[1]?.value || 'OCEAN'}</strong> View
         </div>
         <div>
-          <strong className="text-slate-900 block">{selectedResidence.specs?.[2]?.value || 'KING'}</strong> Bed
+          <strong className="text-slate-900 block truncate">{selectedResidence.specs?.[2]?.value || 'KING'}</strong> Bed
+        </div>
+        <div>
+          <strong className="text-emerald-950 block truncate">{selectedResidence.maxGuests || 2} Guests</strong> Capacity
         </div>
       </div>
 

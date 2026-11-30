@@ -380,6 +380,20 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
                 <span className="text-[11px] font-mono text-slate-600 uppercase tracking-wider block">Valet &amp; Parking</span>
                 <span className="font-semibold text-slate-900 mt-0.5 block">{specs.valetBay}</span>
               </div>
+
+              <div className="p-3 bg-emerald-50/40 border border-emerald-200/80 rounded-[2px]">
+                <span className="text-[11px] font-mono text-emerald-900 uppercase tracking-wider block font-semibold">Max Guest Capacity</span>
+                <span className="font-semibold text-slate-900 mt-0.5 block">{residence?.capacityLabel || specs.maxOccupancy}</span>
+              </div>
+
+              <div className="p-3 bg-white border border-[#E5DFD5] rounded-[2px]">
+                <span className="text-[11px] font-mono text-slate-600 uppercase tracking-wider block">Family &amp; Bedding Policy</span>
+                <span className="font-semibold text-slate-900 mt-0.5 block">
+                  {residence.capacity?.children > 0
+                    ? `Family friendly (${residence.capacity.adults} Adults + ${residence.capacity.children} Children)`
+                    : `${residence.capacity?.adults || 2} Adults (Couples Sanctuary)`}
+                </span>
+              </div>
             </div>
           </div>
 

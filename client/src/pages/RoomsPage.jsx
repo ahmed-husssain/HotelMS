@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import RoomsCarousel from '../components/RoomsCarousel'
 import SuiteSpecsDrawer from '../components/suites/SuiteSpecsDrawer'
+import SuiteSortDropdown from '../components/suites/SuiteSortDropdown'
 import { RESIDENCES } from '../data/residences'
 import { LOCATIONS } from '../data/locations'
 import { useAuth } from '../context/AuthContext'
@@ -318,10 +319,10 @@ export default function RoomsPage() {
             </div>
 
             {/* Filter Pills & Sorting Group */}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto">
               
               {/* Guest Capacity Filter Pills */}
-              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-xs font-mono overflow-x-auto scrollbar-none max-w-full">
+              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-xs font-mono overflow-x-auto scrollbar-none w-full sm:w-auto shrink-0">
                 <span className="text-[10px] text-slate-400 font-bold uppercase px-2 select-none shrink-0">
                   Guests:
                 </span>
@@ -371,23 +372,11 @@ export default function RoomsPage() {
                 </button>
               </div>
 
-              {/* Price & Capacity Sorting Dropdown */}
-              <div className="flex items-center gap-1.5 font-mono text-xs shrink-0">
-                <label htmlFor="suite-sort-select" className="text-slate-400 text-[10px] uppercase font-bold select-none">
-                  Sort:
-                </label>
-                <select
-                  id="suite-sort-select"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="py-2.5 px-3 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-900 cursor-pointer shadow-2xs min-h-[44px]"
-                >
-                  <option value="default">Curated (Default)</option>
-                  <option value="price-asc">Price: Low to High (PKR ↑)</option>
-                  <option value="price-desc">Price: High to Low (PKR ↓)</option>
-                  <option value="capacity-desc">Highest Capacity (Guests ↓)</option>
-                </select>
-              </div>
+              {/* Architectural Inward-Anchored Sort Dropdown */}
+              <SuiteSortDropdown
+                value={sortBy}
+                onChange={(newSort) => setSortBy(newSort)}
+              />
 
             </div>
           </div>
