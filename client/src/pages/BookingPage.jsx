@@ -58,6 +58,7 @@ export default function BookingPage() {
   useEffect(() => {
     if (isCancelled && cancelledRef) {
       cancelPaymentSession(cancelledRef).catch(() => {})
+      setIsAvailable(true)
     }
   }, [isCancelled, cancelledRef])
 
@@ -225,6 +226,7 @@ export default function BookingPage() {
       }
     }
     setActiveCheckoutSession(null)
+    setIsAvailable(true)
   }
 
   const toggleAddon = (addonId) => {
