@@ -773,16 +773,16 @@ export default function GuestPortalPage() {
     })
 
     if (localArrival) {
-      const roomNum = localArrival.roomNumber?.replace(/\D/g, '') || '301'
-      const matchedRes = RESIDENCES.find((r) => r.roomNumber === roomNum) || RESIDENCES[0]
+      const rawRoomNumber = localArrival.roomNumber || 'SC-301'
+      const matchedRes = resolveResidence(rawRoomNumber)
       setCurrentBooking({
         bookingRef: localArrival.bookingRef,
-        roomNumber: localArrival.roomNumber || `Suite ${roomNum}`,
+        roomNumber: rawRoomNumber,
         residence: {
           ...matchedRes,
-          roomNumber: roomNum,
+          roomNumber: rawRoomNumber,
           credentials: { wifiNetwork: 'Stayza_Guest', wifiPassword: 'pacific2026' },
-          valetBay: `Bay #${roomNum} (Underground Parking)`,
+          valetBay: `Bay #${rawRoomNumber.replace(/\D/g, '') || '301'} (Underground Parking)`,
           assignedButler: 'Tariq J.',
         },
         guestName: localArrival.guest || 'In-House Guest',
@@ -798,7 +798,7 @@ export default function GuestPortalPage() {
         initialServices: [],
       })
       setIsUnlocked(true)
-      toast.success(`Welcome to ${localArrival.roomNumber}`, 'SUITE CONNECTED')
+      toast.success(`Welcome to ${rawRoomNumber}`, 'SUITE CONNECTED')
       return
     }
 
@@ -823,10 +823,11 @@ export default function GuestPortalPage() {
       const res = await lookupStay('ST-301-9041')
       if (res.success && res.data) {
         const b = res.data
-        const matchedRes = RESIDENCES.find((r) => r.roomNumber === '301') || RESIDENCES[0]
+        const rawRoomNumber = b.roomNumber || 'SC-301'
+        const matchedRes = resolveResidence(rawRoomNumber, b.room?._id)
         setCurrentBooking({
           bookingRef: b.bookingReference,
-          roomNumber: b.roomNumber,
+          roomNumber: rawRoomNumber,
           residence: {
             ...matchedRes,
             id: b.room?._id || matchedRes.id,
