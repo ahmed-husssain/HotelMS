@@ -684,488 +684,675 @@ export default function RoomPricing({
       </div>
 
       {/* ========================================================================= */}
-      {/* 3. MODAL: ADD NEW SUITE (SMART AUTO-PREFIX & EXISTING HELPER)             */}
+      {/* 3. SLIDE-OVER DRAWER: ADD NEW SUITE (RESPONSIVE FULL-SCREEN ON MOBILE)    */}
       {/* ========================================================================= */}
       {isAddModalOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsAddModalOpen(false)
-          }}
-          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 cursor-pointer overflow-y-auto"
+          className="fixed inset-0 z-50 overflow-hidden"
         >
+          {/* Backdrop */}
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-[#FAF8F5] border border-slate-300 rounded-xl shadow-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-6 cursor-default my-auto"
-          >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <div>
-                <span className="text-[10px] font-mono tracking-widest text-emerald-900 font-extrabold uppercase">
-                  HOTEL INVENTORY GOVERNANCE
-                </span>
-                <h3 className="font-serif-grand text-2xl text-slate-900 font-bold mt-0.5">
-                  Add New Residence
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsAddModalOpen(false)}
-                className="w-8 h-8 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-900 text-lg cursor-pointer font-bold transition-colors shrink-0"
-              >
-                &times;
-              </button>
-            </div>
+            onClick={() => setIsAddModalOpen(false)}
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity duration-300 cursor-pointer"
+          />
 
-            <form onSubmit={handleSubmitAddSuite} className="space-y-5 text-xs font-mono">
-              {/* Row 1: Location & Room Number */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* 1. Location Selection (First Step) */}
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Property Location *
-                  </label>
-                  <select
-                    value={addLocationId}
-                    onChange={(e) => {
-                      setAddLocationId(e.target.value)
-                    }}
-                    className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
+          {/* Drawer Panel */}
+          <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 md:pl-10">
+            <div className="w-screen max-w-full md:max-w-xl bg-[#FAF8F5] shadow-2xl flex flex-col h-full border-l border-slate-200">
+              {/* Sticky Top Header */}
+              <div className="px-5 py-4 sm:px-6 bg-[#FAF8F5] border-b border-slate-200 flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setIsAddModalOpen(false)}
+                    className="md:hidden p-2 -ml-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-200/60 transition-colors"
+                    aria-label="Back"
                   >
-                    {LOCATIONS_CONFIG.map((loc) => (
-                      <option key={loc.id} value={loc.id}>
-                        {loc.label} (Code: {loc.prefix})
-                      </option>
-                    ))}
-                  </select>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </button>
+                  <div>
+                    <span className="text-[10px] font-mono tracking-widest text-emerald-900 font-extrabold uppercase block">
+                      HOTEL INVENTORY GOVERNANCE
+                    </span>
+                    <h3 className="font-serif-grand text-xl sm:text-2xl text-slate-900 font-bold mt-0.5">
+                      Add New Residence
+                    </h3>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsAddModalOpen(false)}
+                  className="w-9 h-9 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-900 text-xl cursor-pointer font-bold transition-colors shrink-0"
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+              </div>
+
+              {/* Scrollable Form Body */}
+              <form
+                id="add-suite-form"
+                onSubmit={handleSubmitAddSuite}
+                className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 text-xs font-mono"
+              >
+                {/* Row 1: Location & Room Number */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* 1. Location Selection */}
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Property Location *
+                    </label>
+                    <select
+                      value={addLocationId}
+                      onChange={(e) => setAddLocationId(e.target.value)}
+                      className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
+                    >
+                      {LOCATIONS_CONFIG.map((loc) => (
+                        <option key={loc.id} value={loc.id}>
+                          {loc.label} (Code: {loc.prefix})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* 2. Room Number with Dynamic Locked Prefix Badge */}
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Suite Number *
+                    </label>
+                    <div className="flex items-center rounded-[2px] border border-slate-300 bg-white overflow-hidden shadow-2xs focus-within:border-slate-900">
+                      <span className="px-3 py-2.5 bg-slate-100 border-r border-slate-300 font-mono font-extrabold text-slate-800 text-xs shrink-0 select-none">
+                        {activeLocationMeta.prefix}-
+                      </span>
+                      <input
+                        type="text"
+                        required
+                        placeholder={`e.g. ${suggestedNextSuffix}`}
+                        value={addRoomSuffix}
+                        onChange={(e) => setAddRoomSuffix(e.target.value)}
+                        className="w-full px-3 py-2 bg-transparent text-slate-900 font-mono text-xs font-bold focus:outline-none"
+                      />
+                    </div>
+
+                    {/* Guidance Helper & Series Tracker */}
+                    <div className="text-[10px] font-mono text-slate-500 mt-1.5 space-y-0.5">
+                      <div className="truncate">
+                        Existing in {activeLocationMeta.shortName}:{' '}
+                        <span className="font-bold text-slate-700">
+                          {existingInLocation.join(', ') || 'None'}
+                        </span>
+                      </div>
+                      <div>
+                        Suggested Next:{' '}
+                        <button
+                          type="button"
+                          onClick={() => setAddRoomSuffix(suggestedNextSuffix)}
+                          className="text-emerald-700 hover:underline font-bold cursor-pointer"
+                        >
+                          {activeLocationMeta.prefix}-{suggestedNextSuffix} (Auto-Fill)
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Duplicate Alert */}
+                    {isDuplicateRoomNumber && (
+                      <div className="text-[10px] font-mono text-red-600 font-bold mt-1 bg-red-50 border border-red-200 px-2 py-1 rounded">
+                        ⚠️ Suite {fullAddRoomNumber} already exists in {activeLocationMeta.shortName}! Please enter a unique number.
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                {/* 2. Room Number with Dynamic Locked Prefix Badge */}
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Suite Number *
-                  </label>
-                  <div className="flex items-center rounded-[2px] border border-slate-300 bg-white overflow-hidden shadow-2xs focus-within:border-slate-900">
-                    <span className="px-3 py-2.5 bg-slate-100 border-r border-slate-300 font-mono font-extrabold text-slate-800 text-xs shrink-0 select-none">
-                      {activeLocationMeta.prefix}-
-                    </span>
+                {/* Row 2: Name & Tier */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Suite Name *
+                    </label>
                     <input
                       type="text"
                       required
-                      placeholder={`e.g. ${suggestedNextSuffix}`}
-                      value={addRoomSuffix}
-                      onChange={(e) => setAddRoomSuffix(e.target.value)}
-                      className="w-full px-3 py-2 bg-transparent text-slate-900 font-mono text-xs font-bold focus:outline-none"
+                      placeholder="e.g. The Royal Courtyard"
+                      value={addName}
+                      onChange={(e) => setAddName(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
                     />
                   </div>
 
-                  {/* Guidance Helper & Series Tracker */}
-                  <div className="text-[10px] font-mono text-slate-500 mt-1.5 space-y-0.5">
-                    <div className="truncate">
-                      Existing in {activeLocationMeta.shortName}:{' '}
-                      <span className="font-bold text-slate-700">
-                        {existingInLocation.join(', ') || 'None'}
-                      </span>
-                    </div>
-                    <div>
-                      Suggested Next:{' '}
-                      <button
-                        type="button"
-                        onClick={() => setAddRoomSuffix(suggestedNextSuffix)}
-                        className="text-emerald-700 hover:underline font-bold cursor-pointer"
-                      >
-                        {activeLocationMeta.prefix}-{suggestedNextSuffix} (Auto-Fill)
-                      </button>
-                    </div>
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Architectural Tier *
+                    </label>
+                    <select
+                      value={addTier}
+                      onChange={(e) => setAddTier(e.target.value)}
+                      className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
+                    >
+                      {TIER_PRESETS.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Row 3: Base Rate, Room Type, Floor, Dimensions */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Nightly Rate (PKR) *
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min="1"
+                      step="1000"
+                      placeholder="95000"
+                      value={addRate}
+                      onChange={(e) => setAddRate(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
+                    />
                   </div>
 
-                  {/* Duplicate Alert */}
-                  {isDuplicateRoomNumber && (
-                    <div className="text-[10px] font-mono text-red-600 font-bold mt-1 bg-red-50 border border-red-200 px-2 py-1 rounded">
-                      ⚠️ Suite {fullAddRoomNumber} already exists in {activeLocationMeta.shortName}! Please enter a unique number.
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Row 2: Name & Tier */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Suite Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. The Royal Courtyard"
-                    value={addName}
-                    onChange={(e) => setAddName(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Architectural Tier *
-                  </label>
-                  <select
-                    value={addTier}
-                    onChange={(e) => setAddTier(e.target.value)}
-                    className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
-                  >
-                    {TIER_PRESETS.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Row 3: Base Rate, Room Type, Floor, Dimensions */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Nightly Rate (PKR) *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="1"
-                    step="1000"
-                    placeholder="95000"
-                    value={addRate}
-                    onChange={(e) => setAddRate(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Category Type
-                  </label>
-                  <select
-                    value={addRoomType}
-                    onChange={(e) => setAddRoomType(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                  >
-                    <option value="suite">Suite</option>
-                    <option value="penthouse">Penthouse</option>
-                    <option value="villa">Villa</option>
-                    <option value="deluxe">Deluxe</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Floor Level
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="50"
-                    value={addFloor}
-                    onChange={(e) => setAddFloor(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Dimensions
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="150 m²"
-                    value={addDimensions}
-                    onChange={(e) => setAddDimensions(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                  />
-                </div>
-              </div>
-
-              {/* Row 4: Capacity */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Adults Capacity
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="10"
-                    value={addAdults}
-                    onChange={(e) => setAddAdults(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Children Capacity
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="6"
-                    value={addChildren}
-                    onChange={(e) => setAddChildren(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                  />
-                </div>
-              </div>
-
-              {/* Row 5: Photo Gallery & In-Browser WebP Compression */}
-              <div className="space-y-2 border-t border-slate-200 pt-3">
-                <div className="flex items-center justify-between">
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-                    Showcase Architectural Photo *
-                  </label>
-                  <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-bold">
-                    Fast WebP Ready
-                  </span>
-                </div>
-
-                {/* Curated Presets Thumbnails (1-Click Select) */}
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                  {CURATED_IMAGE_PRESETS.map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => setAddImageUrl(preset.url)}
-                      className={`relative rounded-md overflow-hidden border-2 p-0.5 text-left transition-all cursor-pointer ${
-                        addImageUrl === preset.url
-                          ? 'border-slate-900 ring-2 ring-slate-900 shadow-md'
-                          : 'border-transparent hover:border-slate-400 opacity-70 hover:opacity-100'
-                      }`}
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Category Type
+                    </label>
+                    <select
+                      value={addRoomType}
+                      onChange={(e) => setAddRoomType(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
                     >
-                      <img src={preset.url} alt={preset.label} className="w-full h-12 object-cover rounded" />
-                      <span className="block text-[8px] font-mono truncate text-slate-700 mt-1 text-center">
-                        {preset.label}
-                      </span>
-                    </button>
-                  ))}
-                </div>
+                      <option value="suite">Suite</option>
+                      <option value="penthouse">Penthouse</option>
+                      <option value="villa">Villa</option>
+                      <option value="deluxe">Deluxe</option>
+                    </select>
+                  </div>
 
-                {/* Local Upload with in-browser compression */}
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2">
-                  <div className="flex-1">
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Floor Level
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="50"
+                      value={addFloor}
+                      onChange={(e) => setAddFloor(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Dimensions
+                    </label>
                     <input
                       type="text"
-                      placeholder="Or paste Cloudinary WebP image URL..."
+                      placeholder="150 m²"
+                      value={addDimensions}
+                      onChange={(e) => setAddDimensions(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
+                    />
+                  </div>
+                </div>
+
+                {/* Row 4: Capacity */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Adults Capacity
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="10"
+                      value={addAdults}
+                      onChange={(e) => setAddAdults(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Children Capacity
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="6"
+                      value={addChildren}
+                      onChange={(e) => setAddChildren(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
+                    />
+                  </div>
+                </div>
+
+                {/* Row 5: Single Photo Showcase with Client-side WebP Compression */}
+                <div className="space-y-3 border-t border-slate-200 pt-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <label className="text-[10px] uppercase font-bold text-slate-700 tracking-wider block">
+                        Suite Architectural Photograph *
+                      </label>
+                      <span className="text-[10px] font-mono text-slate-400">
+                        Hero visual representing the residence
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-bold shrink-0">
+                      Auto WebP (~150KB)
+                    </span>
+                  </div>
+
+                  {/* Image Preview or Upload Dropzone */}
+                  {addImageUrl ? (
+                    <div className="relative rounded-lg overflow-hidden border border-slate-200 bg-slate-100 group shadow-2xs">
+                      <img
+                        src={addImageUrl}
+                        alt="Suite Preview"
+                        className="w-full h-44 object-cover transition-transform duration-300 group-hover:scale-[1.01]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex items-end justify-between p-3.5">
+                        <div className="text-white text-[11px] font-mono truncate pr-2">
+                          <span className="px-1.5 py-0.5 bg-emerald-600/90 text-white rounded text-[9px] font-bold uppercase tracking-wider mr-1.5">
+                            Optimized
+                          </span>
+                          <span className="opacity-90">{addName || 'Suite Hero Photo'}</span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <label className="px-3 py-1.5 bg-white/95 hover:bg-white text-slate-900 rounded-[2px] text-[10px] font-bold uppercase tracking-wider cursor-pointer shadow-sm transition-colors">
+                            {isCompressingImage ? '...' : 'Change'}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => handleImageFileChange(e, 'add')}
+                              className="hidden"
+                              disabled={isCompressingImage}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setAddImageUrl('')}
+                            className="px-2.5 py-1.5 bg-rose-600/90 hover:bg-rose-700 text-white rounded-[2px] text-[10px] font-bold uppercase tracking-wider cursor-pointer shadow-sm transition-colors"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-300 hover:border-slate-800 rounded-lg cursor-pointer bg-slate-50/70 hover:bg-slate-100/70 transition-all text-center group">
+                      <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 group-hover:text-slate-900 group-hover:border-slate-400 mb-2 shadow-2xs transition-colors">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                      </div>
+                      <span className="text-xs font-bold text-slate-800 group-hover:text-slate-950 font-mono">
+                        {isCompressingImage ? 'Optimizing Image to WebP...' : 'Click to Upload Suite Photo'}
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-mono mt-1">
+                        PNG, JPG, or WebP (Auto-compressed to ~150KB)
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleImageFileChange(e, 'add')}
+                        className="hidden"
+                        disabled={isCompressingImage}
+                      />
+                    </label>
+                  )}
+
+                  {/* Optional Direct URL Fallback */}
+                  <div className="pt-0.5">
+                    <input
+                      type="text"
+                      placeholder="Or paste direct image URL (Cloudinary, Unsplash, etc.)..."
                       value={addImageUrl}
                       onChange={(e) => setAddImageUrl(e.target.value)}
                       className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
                     />
                   </div>
-                  <label className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-[2px] text-xs font-mono font-bold cursor-pointer whitespace-nowrap text-center shadow-2xs">
-                    {isCompressingImage ? 'Compressing...' : '📁 Upload Local Photo'}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handleImageFileChange(e, 'add')}
-                      className="hidden"
-                      disabled={isCompressingImage}
-                    />
-                  </label>
                 </div>
-              </div>
 
-              {/* Row 6: Description */}
-              <div>
-                <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1">
-                  Editorial Architecture Description
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="Atmospheric notes on materiality, light exposure, and privacy..."
-                  value={addDescription}
-                  onChange={(e) => setAddDescription(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs leading-relaxed"
-                />
-              </div>
+                {/* Row 6: Description */}
+                <div>
+                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1">
+                    Editorial Architecture Description
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="Atmospheric notes on materiality, light exposure, and privacy..."
+                    value={addDescription}
+                    onChange={(e) => setAddDescription(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs leading-relaxed"
+                  />
+                </div>
+              </form>
 
-              {/* Actions */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+              {/* Sticky Bottom Action Bar */}
+              <div className="p-4 sm:px-6 bg-white border-t border-slate-200 flex items-center justify-between gap-3 shrink-0 shadow-xs">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 text-xs uppercase font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
+                  className="px-4 py-2.5 text-xs uppercase font-bold text-slate-600 hover:text-slate-900 cursor-pointer min-h-[44px]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
+                  form="add-suite-form"
                   disabled={isSubmitting || isDuplicateRoomNumber || !fullAddRoomNumber}
-                  className="px-6 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-bold uppercase tracking-wider rounded-[2px] transition-all cursor-pointer shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 sm:flex-none px-6 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-bold uppercase tracking-wider rounded-[2px] transition-all cursor-pointer shadow-md disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] text-center"
                 >
                   {isSubmitting ? 'Creating Suite...' : `Create ${fullAddRoomNumber || 'Suite'} →`}
                 </button>
               </div>
-            </form>
+            </div>
           </div>
         </div>
       )}
 
       {/* ========================================================================= */}
-      {/* 4. MODAL: EDIT SUITE SPECIFICATIONS                                      */}
+      {/* 4. SLIDE-OVER DRAWER: EDIT SUITE SPECIFICATIONS (RESPONSIVE ON MOBILE)   */}
       {/* ========================================================================= */}
       {isEditModalOpen && selectedSuiteForEdit && (
         <div
           role="dialog"
           aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsEditModalOpen(false)
-          }}
-          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 cursor-pointer overflow-y-auto"
+          className="fixed inset-0 z-50 overflow-hidden"
         >
+          {/* Backdrop */}
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-[#FAF8F5] border border-slate-300 rounded-xl shadow-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-6 cursor-default my-auto"
-          >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <div>
-                <span className="text-[10px] font-mono tracking-widest text-emerald-900 font-extrabold uppercase">
-                  EDIT SPECIFICATIONS &bull; {selectedSuiteForEdit.roomNumber}
-                </span>
-                <h3 className="font-serif-grand text-2xl text-slate-900 font-bold mt-0.5">
-                  {selectedSuiteForEdit.name}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsEditModalOpen(false)}
-                className="w-8 h-8 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-900 text-lg cursor-pointer font-bold transition-colors shrink-0"
-              >
-                &times;
-              </button>
-            </div>
+            onClick={() => setIsEditModalOpen(false)}
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity duration-300 cursor-pointer"
+          />
 
-            <form onSubmit={handleSaveEditSuite} className="space-y-5 text-xs font-mono">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Suite Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Architectural Tier *
-                  </label>
-                  <select
-                    value={editTier}
-                    onChange={(e) => setEditTier(e.target.value)}
-                    className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
+          {/* Drawer Panel */}
+          <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 md:pl-10">
+            <div className="w-screen max-w-full md:max-w-xl bg-[#FAF8F5] shadow-2xl flex flex-col h-full border-l border-slate-200">
+              {/* Sticky Top Header */}
+              <div className="px-5 py-4 sm:px-6 bg-[#FAF8F5] border-b border-slate-200 flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditModalOpen(false)}
+                    className="md:hidden p-2 -ml-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-200/60 transition-colors"
+                    aria-label="Back"
                   >
-                    {TIER_PRESETS.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </button>
+                  <div>
+                    <span className="text-[10px] font-mono tracking-widest text-emerald-900 font-extrabold uppercase block">
+                      EDIT SPECIFICATIONS &bull; {selectedSuiteForEdit.roomNumber}
+                    </span>
+                    <h3 className="font-serif-grand text-xl sm:text-2xl text-slate-900 font-bold mt-0.5 truncate max-w-[280px] sm:max-w-md">
+                      {selectedSuiteForEdit.name}
+                    </h3>
+                  </div>
                 </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Nightly Rate (PKR) *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="1"
-                    step="1000"
-                    value={editRate}
-                    onChange={(e) => setEditRate(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Category Type
-                  </label>
-                  <select
-                    value={editRoomType}
-                    onChange={(e) => setEditRoomType(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                  >
-                    <option value="suite">Suite</option>
-                    <option value="penthouse">Penthouse</option>
-                    <option value="villa">Villa</option>
-                    <option value="deluxe">Deluxe</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Operational Status
-                  </label>
-                  <select
-                    value={editStatus}
-                    onChange={(e) => setEditStatus(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
-                  >
-                    <option value="AVAILABLE">AVAILABLE (READY)</option>
-                    <option value="MAINTENANCE">MAINTENANCE (LOCKED)</option>
-                    <option value="DIRTY">DIRTY (NEEDS TURN)</option>
-                    <option value="CLEANING">CLEANING (IN PROGRESS)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Dimensions
-                  </label>
-                  <input
-                    type="text"
-                    value={editDimensions}
-                    onChange={(e) => setEditDimensions(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                  Editorial Description
-                </label>
-                <textarea
-                  rows={2}
-                  value={editDescription}
-                  onChange={(e) => setEditDescription(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs leading-relaxed"
-                />
-              </div>
-
-              {/* Actions */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
-                  className="px-4 py-2 text-xs uppercase font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
+                  className="w-9 h-9 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-900 text-xl cursor-pointer font-bold transition-colors shrink-0"
+                  aria-label="Close"
+                >
+                  &times;
+                </button>
+              </div>
+
+              {/* Scrollable Form Body */}
+              <form
+                id="edit-suite-form"
+                onSubmit={handleSaveEditSuite}
+                className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 text-xs font-mono"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Suite Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Architectural Tier *
+                    </label>
+                    <select
+                      value={editTier}
+                      onChange={(e) => setEditTier(e.target.value)}
+                      className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
+                    >
+                      {TIER_PRESETS.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Nightly Rate (PKR) *
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min="1"
+                      step="1000"
+                      value={editRate}
+                      onChange={(e) => setEditRate(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Category Type
+                    </label>
+                    <select
+                      value={editRoomType}
+                      onChange={(e) => setEditRoomType(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
+                    >
+                      <option value="suite">Suite</option>
+                      <option value="penthouse">Penthouse</option>
+                      <option value="villa">Villa</option>
+                      <option value="deluxe">Deluxe</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Operational Status
+                    </label>
+                    <select
+                      value={editStatus}
+                      onChange={(e) => setEditStatus(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
+                    >
+                      <option value="AVAILABLE">AVAILABLE (READY)</option>
+                      <option value="MAINTENANCE">MAINTENANCE (LOCKED)</option>
+                      <option value="DIRTY">DIRTY (NEEDS TURN)</option>
+                      <option value="CLEANING">CLEANING (IN PROGRESS)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Dimensions
+                    </label>
+                    <input
+                      type="text"
+                      value={editDimensions}
+                      onChange={(e) => setEditDimensions(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Adults Capacity
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="10"
+                      value={editAdults}
+                      onChange={(e) => setEditAdults(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                      Children Capacity
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="6"
+                      value={editChildren}
+                      onChange={(e) => setEditChildren(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
+                    />
+                  </div>
+                </div>
+
+                {/* Edit Photo Showcase */}
+                <div className="space-y-3 border-t border-slate-200 pt-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <label className="text-[10px] uppercase font-bold text-slate-700 tracking-wider block">
+                        Suite Architectural Photograph
+                      </label>
+                      <span className="text-[10px] font-mono text-slate-400">
+                        Update or change the hero photo
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-bold shrink-0">
+                      Auto WebP (~150KB)
+                    </span>
+                  </div>
+
+                  {editImageUrl ? (
+                    <div className="relative rounded-lg overflow-hidden border border-slate-200 bg-slate-100 group shadow-2xs">
+                      <img
+                        src={editImageUrl}
+                        alt="Suite Preview"
+                        className="w-full h-44 object-cover transition-transform duration-300 group-hover:scale-[1.01]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex items-end justify-between p-3.5">
+                        <div className="text-white text-[11px] font-mono truncate pr-2">
+                          <span className="px-1.5 py-0.5 bg-emerald-600/90 text-white rounded text-[9px] font-bold uppercase tracking-wider mr-1.5">
+                            Active Photo
+                          </span>
+                          <span className="opacity-90">{editName || selectedSuiteForEdit.name}</span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <label className="px-3 py-1.5 bg-white/95 hover:bg-white text-slate-900 rounded-[2px] text-[10px] font-bold uppercase tracking-wider cursor-pointer shadow-sm transition-colors">
+                            {isCompressingImage ? '...' : 'Change'}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => handleImageFileChange(e, 'edit')}
+                              className="hidden"
+                              disabled={isCompressingImage}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setEditImageUrl('')}
+                            className="px-2.5 py-1.5 bg-rose-600/90 hover:bg-rose-700 text-white rounded-[2px] text-[10px] font-bold uppercase tracking-wider cursor-pointer shadow-sm transition-colors"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-300 hover:border-slate-800 rounded-lg cursor-pointer bg-slate-50/70 hover:bg-slate-100/70 transition-all text-center group">
+                      <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 group-hover:text-slate-900 group-hover:border-slate-400 mb-2 shadow-2xs transition-colors">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                      </div>
+                      <span className="text-xs font-bold text-slate-800 group-hover:text-slate-950 font-mono">
+                        {isCompressingImage ? 'Optimizing Image to WebP...' : 'Click to Upload Suite Photo'}
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-mono mt-1">
+                        PNG, JPG, or WebP (Auto-compressed to ~150KB)
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleImageFileChange(e, 'edit')}
+                        className="hidden"
+                        disabled={isCompressingImage}
+                      />
+                    </label>
+                  )}
+
+                  <div className="pt-0.5">
+                    <input
+                      type="text"
+                      placeholder="Or paste direct image URL (Cloudinary, Unsplash, etc.)..."
+                      value={editImageUrl}
+                      onChange={(e) => setEditImageUrl(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
+                    Editorial Description
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={editDescription}
+                    onChange={(e) => setEditDescription(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs leading-relaxed"
+                  />
+                </div>
+              </form>
+
+              {/* Sticky Bottom Action Bar */}
+              <div className="p-4 sm:px-6 bg-white border-t border-slate-200 flex items-center justify-between gap-3 shrink-0 shadow-xs">
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="px-4 py-2.5 text-xs uppercase font-bold text-slate-600 hover:text-slate-900 cursor-pointer min-h-[44px]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
+                  form="edit-suite-form"
                   disabled={isSubmitting}
-                  className="px-6 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-bold uppercase tracking-wider rounded-[2px] transition-all cursor-pointer shadow-md disabled:opacity-50"
+                  className="flex-1 sm:flex-none px-6 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-bold uppercase tracking-wider rounded-[2px] transition-all cursor-pointer shadow-md disabled:opacity-50 min-h-[44px] text-center"
                 >
                   {isSubmitting ? 'Saving...' : 'Save Changes →'}
                 </button>
               </div>
-            </form>
+            </div>
           </div>
         </div>
       )}
@@ -1193,7 +1380,7 @@ export default function RoomPricing({
               <button
                 type="button"
                 onClick={() => setIsDeleteModalOpen(false)}
-                className="text-slate-400 hover:text-slate-900 text-lg font-bold"
+                className="text-slate-400 hover:text-slate-900 text-lg font-bold min-w-[32px] min-h-[32px] flex items-center justify-center cursor-pointer"
               >
                 &times;
               </button>
@@ -1215,7 +1402,7 @@ export default function RoomPricing({
               <button
                 type="button"
                 onClick={() => setIsDeleteModalOpen(false)}
-                className="px-4 py-2 text-xs uppercase font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
+                className="px-4 py-2.5 text-xs uppercase font-bold text-slate-600 hover:text-slate-900 cursor-pointer min-h-[44px]"
               >
                 Cancel
               </button>
@@ -1223,7 +1410,7 @@ export default function RoomPricing({
                 type="button"
                 onClick={handleConfirmDeleteSuite}
                 disabled={isSubmitting || selectedSuiteForDelete.status === 'OCCUPIED'}
-                className="px-5 py-2.5 bg-red-700 hover:bg-red-800 text-white font-bold uppercase tracking-wider rounded-[2px] transition-all cursor-pointer shadow-md disabled:opacity-50"
+                className="px-5 py-2.5 bg-red-700 hover:bg-red-800 text-white font-bold uppercase tracking-wider rounded-[2px] transition-all cursor-pointer shadow-md disabled:opacity-50 min-h-[44px]"
               >
                 {isSubmitting ? 'Decommissioning...' : 'Decommission Suite'}
               </button>
