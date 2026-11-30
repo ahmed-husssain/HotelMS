@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import BrandLogo from '../BrandLogo'
 import { downloadBookingInvoice } from '../../services/api'
 
 /**
@@ -11,7 +12,6 @@ import { downloadBookingInvoice } from '../../services/api'
  */
 export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalInvoice = false, type }) {
   const invoiceRef = useRef(null)
-  const [copied, setCopied] = useState(false)
   const [isDownloading, setIsDownloading] = useState(false)
 
   // Body scroll lock effect
@@ -31,7 +31,7 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
     }
   }, [isOpen, onClose])
 
-  // Exact duration calculation without hardcoded drift (Fix 4) - MUST be called before any conditional return
+  // Exact duration calculation without hardcoded drift
   const nights = useMemo(() => {
     if (!booking) return 1
     if (typeof booking.nights === 'number' && booking.nights > 0) return booking.nights
@@ -62,7 +62,7 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
     nightlyRate: 110000,
   }
 
-  // Dynamic guest info without hardcoded placeholders (Fix 3)
+  // Dynamic guest info without hardcoded placeholders
   const guestName = booking.guestName || booking.guestDetails?.name || 'Valued Guest'
   const guestEmail = booking.guestEmail || booking.guestDetails?.email || booking.email || 'guest@stayza.com'
   const guestPhone = booking.guestPhone || booking.guestDetails?.phone || booking.phone || '+92 300 0000000'
@@ -96,23 +96,6 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
     }
   }
 
-  const handleCopySummary = () => {
-    const summary = `STAYZA HOTEL INVOICE
-Ref: ${bookingRef}
-Invoice #: ${invoiceNum}
-Guest: ${booking.guestName || 'Valued Guest'}
-Suite: Suite ${residence.roomNumber} - ${residence.name}
-Total: PKR ${(totalAmount || 0).toLocaleString()}
-Advance Paid (30%): PKR ${(advancePaid || 0).toLocaleString()}
-Balance: PKR ${(balanceDue || 0).toLocaleString()}`
-
-    if (navigator?.clipboard) {
-      navigator.clipboard.writeText(summary)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }
-  }
-
   return (
     <div
       className="invoice-preview-backdrop fixed inset-0 z-50 overflow-y-auto bg-black/60 p-0 sm:p-6 flex justify-center items-start print:p-0 print:bg-white print:static transition-opacity duration-200 opacity-100"
@@ -125,6 +108,12 @@ Balance: PKR ${(balanceDue || 0).toLocaleString()}`
       <style>{`
         @media print {
           /* Clean single A4 page print without website background or blank print clipping */
+          body {
+            visibility: hidden !important;
+            background: #ffffff !important;
+            margin: 0 !important;
+            padding: 0 !important;
+          }
           body * {
             visibility: hidden !important;
           }
@@ -162,26 +151,29 @@ Balance: PKR ${(balanceDue || 0).toLocaleString()}`
             visibility: visible !important;
           }
 
-          /* Make the printable invoice and all its children visible */
-          #invoice-preview-printable,
-          #invoice-preview-printable * {
-            visibility: visible !important;
-          }
-
+          /* Fix: Pin printable invoice directly to top-left of Page 1 in full width */
           #invoice-preview-printable {
-            position: static !important;
-            display: block !important;
+            visibility: visible !important;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
             width: 100% !important;
             max-width: 100% !important;
-            margin: 0 auto !important;
-            padding: 10mm 12mm !important;
+            margin: 0 !important;
+            padding: 0 !important;
             background: #ffffff !important;
             color: #000000 !important;
             box-shadow: none !important;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 4px !important;
+            border: none !important;
+            border-radius: 0 !important;
             overflow: visible !important;
             page-break-inside: avoid !important;
+            page-break-before: avoid !important;
+            page-break-after: avoid !important;
+          }
+
+          #invoice-preview-printable * {
+            visibility: visible !important;
           }
 
           .no-print,
@@ -191,16 +183,17 @@ Balance: PKR ${(balanceDue || 0).toLocaleString()}`
 
           @page {
             size: A4 portrait;
-            margin: 10mm;
+            margin: 12mm 15mm;
           }
         }
       `}</style>
-      {/* Modal Container: Full-width on mobile (no cramped side margins), centered card on desktop */}
+
+      {/* Modal Container: Full-width on mobile, centered card on desktop */}
       <div
         className="invoice-preview-card relative w-full max-w-2xl bg-white border-0 sm:border sm:border-slate-200 rounded-none sm:rounded-lg shadow-2xl my-0 sm:my-8 flex flex-col min-h-screen sm:min-h-0 overflow-hidden print:border-none print:shadow-none print:w-full print:m-0 scale-100"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Header Bar: Clean, compact on mobile with touch-friendly 44px close button */}
+        {/* Top Header Bar: Clean, compact on mobile with touch-friendly 44px close button (Zero redundant copy button) */}
         <div className="no-print bg-[#0F172A] text-white px-4 sm:px-6 py-3 flex items-center justify-between border-b border-slate-800 print:hidden shrink-0">
           <div className="min-w-0">
             <span className="text-xs font-semibold tracking-wider uppercase text-slate-200 truncate">
@@ -208,20 +201,12 @@ Balance: PKR ${(balanceDue || 0).toLocaleString()}`
             </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleCopySummary}
-              className="px-2.5 py-1 text-slate-300 hover:text-white text-xs transition-colors cursor-pointer hidden sm:inline-block"
-            >
-              {copied ? 'Copied' : 'Copy'}
-            </button>
-
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               disabled={isDownloading}
               onClick={handleDownloadPDF}
-              className="px-3 py-1.5 bg-white text-slate-900 hover:bg-slate-100 text-xs font-semibold rounded transition-colors cursor-pointer flex items-center gap-1 shadow-xs touch-target disabled:opacity-60"
+              className="px-3 py-1.5 bg-white text-slate-900 hover:bg-slate-100 text-xs font-semibold rounded transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs touch-target disabled:opacity-60"
             >
               <span>{isDownloading ? 'Generating PDF...' : 'Download PDF'}</span>
               <span>&darr;</span>
@@ -230,7 +215,7 @@ Balance: PKR ${(balanceDue || 0).toLocaleString()}`
             <button
               type="button"
               onClick={handlePrint}
-              className="px-2.5 py-1 text-slate-300 hover:text-white text-xs transition-colors cursor-pointer hidden sm:inline-block"
+              className="px-3 py-1.5 text-slate-300 hover:text-white text-xs font-medium transition-colors cursor-pointer"
             >
               Print
             </button>
@@ -247,20 +232,23 @@ Balance: PKR ${(balanceDue || 0).toLocaleString()}`
         </div>
 
         {/* Invoice Document Body */}
-        <div ref={invoiceRef} id="invoice-preview-printable" className="p-4 sm:p-8 bg-white text-slate-900 space-y-4 sm:space-y-5 print:p-6">
-          {/* Letterhead */}
-          <div className="border-b border-slate-200 pb-4 sm:pb-5 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3">
-            <div>
-              <h1 className="text-lg sm:text-xl font-bold tracking-wider text-slate-900 uppercase">
-                STAYZA HOTEL &amp; RESORT
-              </h1>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Beachfront Avenue, Coastal Highway, Thatta, Sindh, Pakistan<br />
-                Phone: +92 21 3890 0000 &bull; Email: hello@stayza.com
-              </p>
+        <div ref={invoiceRef} id="invoice-preview-printable" className="p-4 sm:p-8 bg-white text-slate-900 space-y-4 sm:space-y-5 print:p-0">
+          {/* Letterhead with Official Stayza Architectural Brand Emblem */}
+          <div className="border-b border-slate-200 pb-4 sm:pb-5 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <BrandLogo variant="emblem" theme="dark" size="lg" />
+              <div>
+                <h1 className="text-lg sm:text-xl font-bold tracking-wider text-slate-900 uppercase font-serif-grand">
+                  STAYZA HOTEL &amp; RESORT
+                </h1>
+                <p className="text-xs text-slate-500 mt-0.5 leading-relaxed font-sans-clean">
+                  Beachfront Avenue, Coastal Highway, Thatta, Sindh, Pakistan<br />
+                  Phone: +92 21 3890 0000 &bull; Email: hello@stayza.com
+                </p>
+              </div>
             </div>
 
-            <div className="text-left sm:text-right text-xs text-slate-600 space-y-0.5">
+            <div className="text-left sm:text-right text-xs text-slate-600 space-y-0.5 shrink-0">
               <span className="font-bold text-sm text-slate-900 block">{docTitle}</span>
               <span className="font-mono text-slate-700 block font-medium">Invoice #: {invoiceNum}</span>
               <span className="text-slate-500 block">
@@ -299,7 +287,7 @@ Balance: PKR ${(balanceDue || 0).toLocaleString()}`
               Charges Summary
             </span>
 
-            {/* Mobile View: Stacked Card (Eliminates table overflow on small phones) */}
+            {/* Mobile View: Stacked Card */}
             <div className="sm:hidden bg-[#F8FAFC] border border-slate-200 rounded-md p-3.5 space-y-2 text-xs">
               <div className="flex justify-between items-start gap-2">
                 <div>
@@ -359,26 +347,28 @@ Balance: PKR ${(balanceDue || 0).toLocaleString()}`
             </div>
           </div>
 
-          {/* Financial Breakdown */}
-          <div className="bg-[#FAF8F5] p-3.5 sm:p-4 rounded-md border border-slate-200 flex justify-end">
-            <div className="w-full sm:w-80 space-y-2 text-xs">
-              <div className="flex justify-between text-slate-600">
-                <span>Services Subtotal:</span>
-                <span className="font-mono text-slate-900 font-medium">PKR {(netSubtotal || 0).toLocaleString()}</span>
+          {/* Financial Breakdown (Full-Width Symmetrical Fill — Zero Awkward Empty Left Space) */}
+          <div className="bg-[#FAF8F5] p-3.5 sm:p-5 rounded-md border border-slate-200 w-full">
+            <div className="w-full space-y-2.5 text-xs">
+              <div className="flex justify-between items-center text-slate-600">
+                <span className="font-medium">Services Subtotal:</span>
+                <span className="font-mono text-slate-900 font-semibold text-xs sm:text-sm">
+                  PKR {(netSubtotal || 0).toLocaleString()}
+                </span>
               </div>
-              <div className="flex justify-between text-slate-900 font-bold border-t border-slate-200 pt-2 text-sm">
+              <div className="flex justify-between items-center text-slate-900 font-bold border-t border-slate-200/80 pt-2 text-sm sm:text-base">
                 <span>Total Amount:</span>
                 <span className="font-mono">PKR {(totalAmount || 0).toLocaleString()}</span>
               </div>
-              <div className="flex justify-between text-emerald-800 font-semibold bg-emerald-50 px-2.5 py-1.5 rounded border border-emerald-200">
+              <div className="flex justify-between items-center text-emerald-800 font-semibold bg-emerald-50 px-3 py-2 rounded border border-emerald-200 text-xs sm:text-sm">
                 <span>30% Advance Deposit Paid:</span>
-                <span className="font-mono">- PKR {(advancePaid || 0).toLocaleString()}</span>
+                <span className="font-mono font-bold">- PKR {(advancePaid || 0).toLocaleString()}</span>
               </div>
-              <div className="flex justify-between font-bold pt-1 text-xs">
+              <div className="flex justify-between items-center font-bold pt-1 text-xs sm:text-sm">
                 <span className={balanceDue === 0 ? 'text-emerald-800' : 'text-amber-900'}>
                   {balanceDue === 0 ? 'Balance (Settled):' : 'Balance Due at Check-in:'}
                 </span>
-                <span className={`font-mono text-sm ${balanceDue === 0 ? 'text-emerald-800' : 'text-amber-900'}`}>
+                <span className={`font-mono text-sm sm:text-base ${balanceDue === 0 ? 'text-emerald-800' : 'text-amber-900'}`}>
                   PKR {(balanceDue || 0).toLocaleString()}
                 </span>
               </div>
@@ -403,11 +393,6 @@ Balance: PKR ${(balanceDue || 0).toLocaleString()}`
               <span>Download Official PDF Receipt</span>
               <span>&darr;</span>
             </button>
-          </div>
-
-          {/* Footer */}
-          <div className="pt-2 text-center text-[10px] text-slate-400 font-mono">
-            Stayza Luxury Hotels &bull; 24/7 Butler &amp; Concierge Service &bull; reservations@stayza.com
           </div>
         </div>
       </div>

@@ -1,16 +1,41 @@
 const PDFDocument = require('pdfkit')
 
 /**
- * Invoice Service — Enterprise Server-Side PDF Tax Document Generator
+ * Stayza HMS — Enterprise Server-Side PDF Tax Document Generator
  * 
  * Generates official, publication-grade hotel tax invoices and advance deposit receipts
- * using simple, clean terminology (No jargon: No "Dossier", "Valuation", or "Folio").
- * 
- * Automated PDF Invoicing Service Architecture:
- * - Single Source of Truth: Data fetched directly from MongoDB, tamper-proof.
- * - In-Memory Streaming: Pipes binary PDF directly to HTTP response or returns a Buffer.
- * - Tax Compliance: Itemizes 13% Sindh Sales Tax (SRB) and 30% advance deposit.
+ * matching the Stayza architectural aesthetic, typography, and palette.
  */
+
+// Draw Official Stayza Architectural Vector Emblem (Cantilevered Pavilion & Horizon)
+function drawStayzaLogo(doc, x, y, scale = 0.44) {
+  doc.save()
+  doc.translate(x, y)
+  doc.scale(scale)
+
+  // Cantilevered Overhang Roof
+  doc.moveTo(12, 34).lineTo(50, 20).lineTo(88, 34)
+    .lineWidth(2.6).strokeColor('#0F172A').stroke()
+
+  // Monolithic Vertical Pylons
+  doc.moveTo(26, 36).lineTo(26, 78).lineWidth(2.2).strokeColor('#0F172A').stroke()
+  doc.moveTo(74, 36).lineTo(74, 78).lineWidth(2.2).strokeColor('#0F172A').stroke()
+
+  // Inner Sanctuary Portal Arch
+  doc.moveTo(38, 78).lineTo(38, 52)
+    .bezierCurveTo(38, 45.4, 43.4, 40, 50, 40)
+    .bezierCurveTo(56.6, 40, 62, 45.4, 62, 52)
+    .lineTo(62, 78)
+    .lineWidth(1.8).strokeColor('#475569').stroke()
+
+  // Structural Travertine Lintel Base
+  doc.moveTo(16, 78).lineTo(84, 78).lineWidth(3.0).strokeColor('#0F172A').stroke()
+
+  // Coastal Horizon Line
+  doc.moveTo(22, 65).lineTo(78, 65).lineWidth(1.0).strokeColor('#94A3B8').stroke()
+
+  doc.restore()
+}
 
 function buildPDFDocument(booking, payments = []) {
   const doc = new PDFDocument({
@@ -25,83 +50,97 @@ function buildPDFDocument(booking, payments = []) {
 
   const primaryColor = '#0F172A'
   const mutedColor = '#64748B'
-  const lightBg = '#F8FAFC'
-  const accentGreen = '#065F46'
+  const lightMuted = '#94A3B8'
+  const warmBg = '#FAF8F5'
+  const borderColor = '#E2E8F0'
+  const emeraldBg = '#ECFDF5'
+  const emeraldBorder = '#A7F3D0'
+  const emeraldText = '#065F46'
+  const amberBg = '#FFFBEB'
+  const amberBorder = '#FDE68A'
+  const amberText = '#92400E'
 
   // Determine document title based on booking status
   const isFullySettled = booking.status === 'CHECKED_OUT' || booking.pricingSnapshot?.balanceDue === 0
-  const docTitle = isFullySettled ? 'OFFICIAL TAX INVOICE' : 'ADVANCE DEPOSIT INVOICE'
+  const docTitle = isFullySettled ? 'OFFICIAL TAX INVOICE' : 'ADVANCE DEPOSIT RECEIPT'
 
   // Resolve receipt / reference numbers
   const advancePayment = payments.find((p) => p.transactionType === 'ADVANCE_30') || payments[0]
   const receiptNumber = advancePayment?.receiptNumber || `RCP-2026-${booking.bookingReference.slice(-4)}`
   const invoiceNumber = `INV-2026-${booking.bookingReference.slice(-4)}`
 
-  // 1. Header (Brand & Document Details)
-  doc.fillColor(primaryColor).fontSize(18).font('Helvetica-Bold').text('STAYZA HOTEL & RESORT', 40, 40)
-  doc.fontSize(9).font('Helvetica').fillColor(mutedColor)
-    .text('Beachfront Avenue, Coastal Highway, Thatta, Sindh, Pakistan', 40, 64)
-    .text('Phone: +92 21 3890 0000 | Email: hello@stayza.com', 40, 77)
+  // 1. Header (Brand Vector Emblem & Official Letterhead)
+  drawStayzaLogo(doc, 40, 36, 0.44)
 
-  // Top Right Info Block
-  doc.fontSize(12).font('Helvetica-Bold').fillColor(primaryColor)
-    .text(docTitle, 350, 40, { align: 'right', width: 205 })
-  doc.fontSize(9).font('Helvetica').fillColor(mutedColor)
-    .text(`Invoice #: ${invoiceNumber}`, 350, 56, { align: 'right', width: 205 })
-    .text(`Issued: ${new Date().toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })}`, 350, 69, { align: 'right', width: 205 })
-    .text('NTN: 9821481-2 | STRN: 17-00-9821-001', 350, 82, { align: 'right', width: 205 })
+  doc.fontSize(16).font('Helvetica-Bold').fillColor(primaryColor)
+    .text('STAYZA', 86, 38, { characterSpacing: 2 })
+  doc.fontSize(7.5).font('Helvetica-Bold').fillColor(mutedColor)
+    .text('HOTEL & RESORT • SINDH, PAKISTAN', 86, 54, { characterSpacing: 1 })
+  doc.fontSize(7.5).font('Helvetica').fillColor(lightMuted)
+    .text('Beachfront Avenue, Coastal Highway, Thatta • Phone: +92 21 3890 0000', 86, 65)
+
+  // Top Right Metadata
+  doc.fontSize(11).font('Helvetica-Bold').fillColor(primaryColor)
+    .text(docTitle, 350, 38, { align: 'right', width: 205 })
+  doc.fontSize(8.5).font('Helvetica').fillColor(mutedColor)
+    .text(`Invoice #: ${invoiceNumber}`, 350, 53, { align: 'right', width: 205 })
+    .text(`Issued: ${new Date().toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })}`, 350, 65, { align: 'right', width: 205 })
+    .text('NTN: 9821481-2 | STRN: 17-00-9821-001', 350, 77, { align: 'right', width: 205 })
 
   // Clean Divider
-  doc.moveTo(40, 102).lineTo(555, 102).strokeColor('#E2E8F0').lineWidth(1).stroke()
+  doc.moveTo(40, 94).lineTo(555, 94).strokeColor(borderColor).lineWidth(1).stroke()
 
-  // 2. Two-Column Information Box (Guest Details & Booking Details)
-  doc.rect(40, 112, 515, 82).fillAndStroke(lightBg, '#E2E8F0')
+  // 2. Guest & Reservation Dossier Box (Warm Alabaster #FAF8F5)
+  doc.roundedRect(40, 104, 515, 76, 3).fillAndStroke(warmBg, borderColor)
 
   // Left Column: Guest Details
-  doc.fillColor(primaryColor).fontSize(9).font('Helvetica-Bold').text('GUEST DETAILS', 55, 122)
-  doc.fontSize(9).font('Helvetica').fillColor(primaryColor)
-    .text(`Name: ${booking.guestDetails?.name || 'In-House Guest'}`, 55, 137)
-    .text(`Phone: ${booking.guestDetails?.phone || '+92 300 0000000'}`, 55, 151)
-    .text(`Email: ${booking.guestDetails?.email || 'guest@stayza.com'}`, 55, 165)
+  doc.fillColor(mutedColor).fontSize(8).font('Helvetica-Bold').text('GUEST DETAILS', 55, 114, { characterSpacing: 0.5 })
+  doc.fontSize(9.5).font('Helvetica-Bold').fillColor(primaryColor)
+    .text(booking.guestDetails?.name || 'In-House Guest', 55, 127)
+  doc.fontSize(8.5).font('Helvetica').fillColor(mutedColor)
+    .text(booking.guestDetails?.phone || '+92 300 0000000', 55, 141)
+    .text(booking.guestDetails?.email || 'guest@stayza.com', 55, 153)
 
   // Right Column: Booking Details
   const checkInStr = booking.checkInDate ? new Date(booking.checkInDate).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Flexible'
   const checkOutStr = booking.checkOutDate ? new Date(booking.checkOutDate).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Flexible'
   const roomName = booking.room?.name || `Suite ${booking.roomNumber}`
 
-  doc.fillColor(primaryColor).fontSize(9).font('Helvetica-Bold').text('BOOKING DETAILS', 310, 122)
-  doc.fontSize(9).font('Helvetica').fillColor(primaryColor)
-    .text(`Booking Ref: ${booking.bookingReference}`, 310, 137)
-    .text(`Room: Suite ${booking.roomNumber} - ${roomName}`, 310, 151)
-    .text(`Duration: ${checkInStr} to ${checkOutStr} (${booking.numberOfNights || 1}N)`, 310, 165)
+  doc.fillColor(mutedColor).fontSize(8).font('Helvetica-Bold').text('RESERVATION DETAILS', 310, 114, { characterSpacing: 0.5 })
+  doc.fontSize(9.5).font('Helvetica-Bold').fillColor(primaryColor)
+    .text(`Ref: ${booking.bookingReference}`, 310, 127)
+  doc.fontSize(8.5).font('Helvetica').fillColor(primaryColor)
+    .text(`Suite ${booking.roomNumber} • ${roomName}`, 310, 141)
+  doc.fontSize(8.5).font('Helvetica').fillColor(mutedColor)
+    .text(`Duration: ${checkInStr} to ${checkOutStr} (${booking.numberOfNights || 1}N)`, 310, 153)
 
   // 3. Charges Table Header
-  const tableTop = 208
+  const tableTop = 192
   doc.rect(40, tableTop, 515, 22).fillAndStroke(primaryColor, primaryColor)
-  doc.fontSize(9).font('Helvetica-Bold').fillColor('#FFFFFF')
+  doc.fontSize(8.5).font('Helvetica-Bold').fillColor('#FFFFFF')
     .text('Description', 52, tableTop + 6)
-    .text('Qty / Duration', 290, tableTop + 6, { width: 80, align: 'center' })
-    .text('Rate (PKR)', 380, tableTop + 6, { width: 75, align: 'right' })
-    .text('Amount (PKR)', 465, tableTop + 6, { width: 80, align: 'right' })
+    .text('Duration', 285, tableTop + 6, { width: 75, align: 'center' })
+    .text('Rate (PKR)', 375, tableTop + 6, { width: 75, align: 'right' })
+    .text('Amount (PKR)', 460, tableTop + 6, { width: 85, align: 'right' })
 
   // Room Accommodation Row
-  let currentY = tableTop + 30
+  let currentY = tableTop + 28
   const nights = booking.numberOfNights || 1
   const nightlyRate = booking.pricingSnapshot?.nightlyRate || 110000
   const roomTotal = nightlyRate * nights
 
   doc.fontSize(9).font('Helvetica-Bold').fillColor(primaryColor)
-    .text(`Suite ${booking.roomNumber} - Accommodation`, 52, currentY)
+    .text(`Suite ${booking.roomNumber} Accommodation`, 52, currentY)
   doc.fontSize(8).font('Helvetica').fillColor(mutedColor)
-    .text(`${roomName} • Oceanfront Luxury Stay`, 52, currentY + 12)
+    .text(`${roomName} • Oceanfront Sanctuary`, 52, currentY + 12)
   doc.fontSize(9).font('Helvetica').fillColor(primaryColor)
-    .text(`${nights} ${nights === 1 ? 'Night' : 'Nights'}`, 290, currentY + 4, { width: 80, align: 'center' })
-    .text(nightlyRate.toLocaleString(), 380, currentY + 4, { width: 75, align: 'right' })
-    .text(roomTotal.toLocaleString(), 465, currentY + 4, { width: 80, align: 'right' })
+    .text(`${nights} ${nights === 1 ? 'Night' : 'Nights'}`, 285, currentY + 4, { width: 75, align: 'center' })
+    .text(nightlyRate.toLocaleString(), 375, currentY + 4, { width: 75, align: 'right' })
+    .text(roomTotal.toLocaleString(), 460, currentY + 4, { width: 85, align: 'right' })
 
   currentY += 30
 
-  // Optional Incidentals / Services (if present on booking)
+  // Optional Incidentals / Services
   if (Array.isArray(booking.incidentals) && booking.incidentals.length > 0) {
     for (const item of booking.incidentals) {
       doc.moveTo(40, currentY).lineTo(555, currentY).strokeColor('#F1F5F9').lineWidth(0.5).stroke()
@@ -109,20 +148,36 @@ function buildPDFDocument(booking, payments = []) {
       doc.fontSize(9).font('Helvetica').fillColor(primaryColor).text(item.title, 52, currentY)
       doc.fontSize(8).font('Helvetica').fillColor(mutedColor).text(item.category || 'Hotel Service', 52, currentY + 11)
       doc.fontSize(9).font('Helvetica').fillColor(primaryColor)
-        .text('1', 290, currentY + 2, { width: 80, align: 'center' })
-        .text(item.price.toLocaleString(), 380, currentY + 2, { width: 75, align: 'right' })
-        .text(item.price.toLocaleString(), 465, currentY + 2, { width: 80, align: 'right' })
+        .text('1', 285, currentY + 2, { width: 75, align: 'center' })
+        .text((item.price || 0).toLocaleString(), 375, currentY + 2, { width: 75, align: 'right' })
+        .text((item.price || 0).toLocaleString(), 460, currentY + 2, { width: 85, align: 'right' })
       currentY += 26
     }
   }
 
   // Divider under table
-  doc.moveTo(40, currentY).lineTo(555, currentY).strokeColor('#E2E8F0').lineWidth(1).stroke()
+  doc.moveTo(40, currentY).lineTo(555, currentY).strokeColor(borderColor).lineWidth(1).stroke()
 
-  // 4. Financial Calculations & Settlement Breakdown
+  // 4. Financial Breakdown Box (Full-Width Symmetrical Two-Column Card)
   currentY += 12
-  const sumX = 330
-  const sumW = 215
+  const cardH = 92
+  doc.roundedRect(40, currentY, 515, cardH, 3).fillAndStroke(warmBg, borderColor)
+
+  // Left Section of Card: Audit & Payment Summary
+  const leftX = 55
+  doc.fontSize(8).font('Helvetica-Bold').fillColor(mutedColor)
+    .text('PAYMENT VERIFICATION', leftX, currentY + 12, { characterSpacing: 0.5 })
+  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText)
+    .text('30% Advance Deposit Verified via Safepay Online', leftX, currentY + 26)
+  doc.fontSize(8).font('Helvetica').fillColor(mutedColor)
+    .text(`Online Receipt Ref: ${receiptNumber}`, leftX, currentY + 40)
+  doc.fontSize(7.5).font('Helvetica').fillColor(lightMuted)
+    .text('Remaining 70% balance is payable upon check-in at the Front Desk via Cash or Card POS.', leftX, currentY + 56, { width: 220, lineGap: 2 })
+
+  // Right Section of Card: Financial Calculations
+  const sumLabelX = 295
+  const sumValX = 425
+  const sumValW = 120
 
   const subtotal = booking.pricingSnapshot?.subtotal || roomTotal
   const taxAmount = booking.pricingSnapshot?.taxAmount || 0
@@ -130,58 +185,41 @@ function buildPDFDocument(booking, payments = []) {
   const advanceAmount = booking.pricingSnapshot?.advancePaid || booking.pricingSnapshot?.advanceAmount || Math.round(totalAmount * 0.3)
   const balanceDue = isFullySettled ? 0 : Math.max(0, totalAmount - advanceAmount)
 
-  // Subtotal
-  doc.fontSize(9).font('Helvetica').fillColor(mutedColor).text('Services Subtotal:', sumX, currentY)
-  doc.font('Helvetica-Bold').fillColor(primaryColor).text(`PKR ${subtotal.toLocaleString()}`, sumX, currentY, { align: 'right', width: sumW })
+  // Subtotal Row
+  let rightY = currentY + 12
+  doc.fontSize(8.5).font('Helvetica').fillColor(mutedColor).text('Services Subtotal:', sumLabelX, rightY)
+  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(primaryColor).text(`PKR ${subtotal.toLocaleString()}`, sumValX, rightY, { align: 'right', width: sumValW })
 
-  // Total Amount Box
-  currentY += 18
-  doc.rect(sumX - 10, currentY - 4, sumW + 20, 24).fillAndStroke('#F1F5F9', '#CBD5E1')
-  doc.fontSize(10).font('Helvetica-Bold').fillColor(primaryColor).text('TOTAL AMOUNT:', sumX, currentY + 3)
-  doc.text(`PKR ${totalAmount.toLocaleString()}`, sumX, currentY + 3, { align: 'right', width: sumW })
+  // Total Amount Row
+  rightY += 16
+  doc.fontSize(9.5).font('Helvetica-Bold').fillColor(primaryColor).text('Total Stay Amount:', sumLabelX, rightY)
+  doc.fontSize(9.5).font('Helvetica-Bold').fillColor(primaryColor).text(`PKR ${totalAmount.toLocaleString()}`, sumValX, rightY, { align: 'right', width: sumValW })
 
-  // Advance Deposit Paid
-  currentY += 28
-  doc.fontSize(9).font('Helvetica-Bold').fillColor(accentGreen)
-    .text('Less: 30% Online Advance Deposit Paid:', 210, currentY)
-  doc.text(`- PKR ${advanceAmount.toLocaleString()}`, sumX, currentY, { align: 'right', width: sumW })
-  doc.fontSize(8).font('Helvetica').fillColor(mutedColor)
-    .text(`(Safepay Online Receipt #: ${receiptNumber})`, 210, currentY + 11)
+  // Advance Deposit Paid Row (Clean Emerald Pill)
+  rightY += 18
+  doc.roundedRect(sumLabelX - 5, rightY - 3, 255, 18, 2).fillAndStroke(emeraldBg, emeraldBorder)
+  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText).text('30% Advance Deposit Paid:', sumLabelX, rightY + 2)
+  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText).text(`- PKR ${advanceAmount.toLocaleString()}`, sumValX, rightY + 2, { align: 'right', width: sumValW })
 
-  // Balance Due Box
-  currentY += 25
-  const balanceBg = balanceDue === 0 ? '#ECFDF5' : '#FEF3C7'
-  const balanceBorder = balanceDue === 0 ? '#10B981' : '#F59E0B'
-  const balanceText = balanceDue === 0 ? '#065F46' : '#92400E'
+  // Balance Due Row (Clean Amber Pill)
+  rightY += 22
+  doc.roundedRect(sumLabelX - 5, rightY - 3, 255, 18, 2).fillAndStroke(amberBg, amberBorder)
+  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(amberText)
+    .text(balanceDue === 0 ? 'Balance (Settled):' : 'Balance Due at Check-in:', sumLabelX, rightY + 2)
+  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(amberText)
+    .text(`PKR ${balanceDue.toLocaleString()}`, sumValX, rightY + 2, { align: 'right', width: sumValW })
 
-  doc.rect(sumX - 10, currentY - 4, sumW + 20, 24).fillAndStroke(balanceBg, balanceBorder)
-  doc.fontSize(10).font('Helvetica-Bold').fillColor(balanceText)
-    .text(balanceDue === 0 ? 'BALANCE DUE (SETTLED):' : 'BALANCE DUE AT CHECK-IN:', sumX, currentY + 3)
-  doc.text(`PKR ${balanceDue.toLocaleString()}`, sumX, currentY + 3, { align: 'right', width: sumW })
+  // 5. Official Verification Stamp Box
+  currentY += cardH + 14
+  doc.roundedRect(40, currentY, 515, 48, 3).fillAndStroke('#FFFFFF', borderColor)
+  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText)
+    .text('[ CONFIRMED RESERVATION ] • 30% Advance Deposit Verified', 55, currentY + 11)
+  doc.fontSize(7.5).font('Helvetica').fillColor(mutedColor)
+    .text('Official Stayza Hospitality Reservation Folio. Please present this booking reference or valid CNIC/Passport upon arrival at the Front Desk.', 55, currentY + 24, { width: 485, lineGap: 1.5 })
 
-  // 5. Verification Notice Box
-  const noticeY = Math.max(currentY + 45, 490)
-  doc.rect(40, noticeY, 515, 62).fillAndStroke(lightBg, '#E2E8F0')
-
-  if (isFullySettled) {
-    doc.fontSize(9).font('Helvetica-Bold').fillColor(accentGreen)
-      .text('[ OFFICIAL TAX INVOICE ]  All Charges Settled & Account Closed', 55, noticeY + 12)
-    doc.fontSize(8).font('Helvetica').fillColor(mutedColor)
-      .text('This official folio invoice is system-generated for Stayza Luxury Hotel & Sanctuary.', 55, noticeY + 26)
-      .text(`Booking Reference: ${booking.bookingReference} • Departure Date: ${new Date().toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })}`, 55, noticeY + 38)
-      .text('Thank you for choosing Stayza Hotel & Resort. For accounting inquiries, email hello@stayza.com', 55, noticeY + 50)
-  } else {
-    doc.fontSize(9).font('Helvetica-Bold').fillColor(accentGreen)
-      .text('[ VERIFIED RESERVATION ]  30% Online Advance Deposit Confirmed', 55, noticeY + 12)
-    doc.fontSize(8).font('Helvetica').fillColor(mutedColor)
-      .text('This official folio invoice is system-generated for Stayza Luxury Hotel & Sanctuary.', 55, noticeY + 26)
-      .text(`Please present this document or booking code ${booking.bookingReference} upon arrival at the Front Desk.`, 55, noticeY + 38)
-      .text('Thank you for choosing Stayza Hotel & Resort. For assistance, email hello@stayza.com', 55, noticeY + 50)
-  }
-
-  // 6. Footer
-  doc.fontSize(8).font('Helvetica').fillColor(mutedColor)
-    .text('Stayza Hotel & Resort • Beachfront Avenue, Thatta, Sindh • www.stayza.com', 40, 785, { align: 'center', width: 515 })
+  // 6. Minimalist Luxury Footer
+  doc.fontSize(7.5).font('Helvetica').fillColor(lightMuted)
+    .text('Stayza Hotel & Resort • Coastal Highway, Thatta, Sindh, Pakistan • reservations@stayza.com', 40, 775, { align: 'center', width: 515 })
 
   return doc
 }
@@ -208,10 +246,10 @@ function generateInvoicePDFBuffer(booking, payments = []) {
   return new Promise((resolve, reject) => {
     try {
       const doc = buildPDFDocument(booking, payments)
-      const chunks = []
+      const buffers = []
 
-      doc.on('data', (chunk) => chunks.push(chunk))
-      doc.on('end', () => resolve(Buffer.concat(chunks)))
+      doc.on('data', (chunk) => buffers.push(chunk))
+      doc.on('end', () => resolve(Buffer.concat(buffers)))
       doc.on('error', (err) => reject(err))
 
       doc.end()
@@ -222,6 +260,7 @@ function generateInvoicePDFBuffer(booking, payments = []) {
 }
 
 module.exports = {
+  buildPDFDocument,
   generateInvoicePDF,
   generateInvoicePDFBuffer,
 }
