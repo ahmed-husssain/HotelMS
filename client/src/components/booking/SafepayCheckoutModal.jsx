@@ -177,12 +177,6 @@ export default function SafepayCheckoutModal({
             </button>
           </div>
         </div>
-
-        {/* Footer */}
-        <div className="bg-slate-50 px-6 py-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-mono">
-          <span>Protected by Safepay Sandbox</span>
-          <span>Official 256-Bit SSL Encrypted</span>
-        </div>
       </div>
     </div>
   )
