@@ -312,8 +312,60 @@ input[type="number"] {
 .stayza-guest-dark .border-slate-200\/80,
 .stayza-guest-dark .border-slate-200\/60,
 .stayza-guest-dark .border-slate-200\/50,
-.stayza-guest-dark .border-slate-200\/40 {
+.stayza-guest-dark .border-slate-200\/40,
+.stayza-guest-dark .border-slate-100 {
   border-color: #1E293B !important;
+}
+.stayza-guest-dark .border-slate-300,
+.stayza-guest-dark .border-slate-900 {
+  border-color: #334155 !important;
+}
+
+/* Enhanced Contrast for Green Text and Badges in Dark Theme */
+.stayza-guest-dark .text-emerald-600,
+.stayza-guest-dark .text-emerald-700,
+.stayza-guest-dark .text-emerald-800,
+.stayza-guest-dark .text-emerald-900 {
+  color: #34D399 !important; /* emerald-400 */
+}
+.stayza-guest-dark .border-emerald-600,
+.stayza-guest-dark .border-emerald-700,
+.stayza-guest-dark .border-emerald-800 {
+  border-color: #059669 !important;
+}
+.stayza-guest-dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+.stayza-guest-dark .bg-emerald-50 {
+  background-color: rgba(6, 78, 59, 0.45) !important;
+  color: #6EE7B7 !important; /* emerald-300 */
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+.stayza-guest-dark .bg-emerald-100 {
+  background-color: rgba(6, 78, 59, 0.65) !important;
+  color: #A7F3D0 !important;
+}
+
+/* Enhanced Contrast for Amber Icons and Badges in Dark Theme */
+.stayza-guest-dark .text-amber-700,
+.stayza-guest-dark .text-amber-800,
+.stayza-guest-dark .text-amber-900 {
+  color: #FCD34D !important; /* amber-300 warm gold */
+}
+.stayza-guest-dark .bg-amber-50 {
+  background-color: rgba(120, 53, 15, 0.4) !important;
+  color: #FDE68A !important; /* amber-200 */
+  border-color: rgba(245, 158, 11, 0.3) !important;
+}
+
+/* Enhanced Contrast for Sky Badges in Dark Theme */
+.stayza-guest-dark .text-sky-800 {
+  color: #7DD3FC !important; /* sky-300 */
+}
+.stayza-guest-dark .bg-sky-50 {
+  background-color: rgba(12, 74, 110, 0.4) !important;
+  color: #BAE6FD !important;
+  border-color: rgba(56, 189, 248, 0.3) !important;
 }
 .stayza-guest-dark .guest-surface {
   background-color: #0F172A !important;

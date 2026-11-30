@@ -2127,14 +2127,18 @@ export default function GuestPortalPage() {
                 {/* 3. Sleek Widescreen Suite Photo (21:9 ratio) */}
                 <div className="relative aspect-[21/9] rounded-xl overflow-hidden bg-slate-900 border border-slate-200/80 shadow-xs">
                   <img
-                    src={currentBooking.residence?.detailImage || 'https://res.cloudinary.com/v1rl3ras/image/upload/v1795019369/hotel-suites/suite-301/suite-301-bedroom.webp'}
-                    alt={`${currentBooking.roomNumber || 'Suite 301'} Master Bedroom`}
+                    src={currentBooking.residence?.detailImage || currentBooking.residence?.images?.[0] || 'https://res.cloudinary.com/v1rl3ras/image/upload/v1795019369/hotel-suites/suite-301/suite-301-bedroom.webp'}
+                    alt={`${currentBooking.roomNumber || 'Suite SC-301'} Master Bedroom`}
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
                   <div className="absolute bottom-2.5 inset-x-3 flex items-center justify-between text-white font-mono text-[11px]">
-                    <span className="font-semibold text-white/95">{currentBooking.roomNumber || 'Suite 301'} &bull; 210 m² Living Space</span>
-                    <span className="text-amber-300 font-bold text-[10px]">Private Plunge Pool</span>
+                    <span className="font-semibold text-white/95">
+                      {currentBooking.roomNumber || 'SC-301'} &bull; {currentBooking.residence?.specs?.find((s) => s.label === 'AREA')?.value || '210 M²'} Living Space
+                    </span>
+                    <span className="text-amber-300 font-bold text-[10px]">
+                      {currentBooking.residence?.specs?.find((s) => s.label === 'VIEW')?.value || 'Scenic Panorama'}
+                    </span>
                   </div>
                 </div>
 
@@ -2343,14 +2347,18 @@ export default function GuestPortalPage() {
                   {/* 2. CINEMATIC SUITE PREVIEW CARD */}
                   <div className="relative aspect-[16/9] rounded-xl overflow-hidden bg-slate-900 border border-slate-200/80 shadow-xs group">
                     <img
-                      src={currentBooking.residence?.detailImage || 'https://res.cloudinary.com/v1rl3ras/image/upload/v1795019369/hotel-suites/suite-301/suite-301-bedroom.webp'}
-                      alt={`${currentBooking.roomNumber || 'Suite 301'} Master Bedroom`}
+                      src={currentBooking.residence?.detailImage || currentBooking.residence?.images?.[0] || 'https://res.cloudinary.com/v1rl3ras/image/upload/v1795019369/hotel-suites/suite-301/suite-301-bedroom.webp'}
+                      alt={`${currentBooking.roomNumber || 'Suite SC-301'} Master Bedroom`}
                       className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
                     <div className="absolute bottom-3 inset-x-3 sm:inset-x-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-white font-mono text-xs">
-                      <span className="font-semibold text-white/95">{currentBooking.roomNumber || 'Suite 301'} &bull; 210 m² Living Space</span>
-                      <span className="text-amber-300 font-bold text-[11px] sm:text-xs">Private Plunge Pool</span>
+                      <span className="font-semibold text-white/95">
+                        {currentBooking.roomNumber || 'SC-301'} &bull; {currentBooking.residence?.specs?.find((s) => s.label === 'AREA')?.value || '210 M²'} Living Space
+                      </span>
+                      <span className="text-amber-300 font-bold text-[11px] sm:text-xs">
+                        {currentBooking.residence?.specs?.find((s) => s.label === 'VIEW')?.value || 'Scenic Panorama'}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -3224,7 +3232,7 @@ export default function GuestPortalPage() {
       {/* 3. ULTRA-MINIMAL GUEST FOOTER (ONLY WHEN IN-RESIDENCE)          */}
       {/* ============================================================== */}
       {isUnlocked && (
-        <footer className="shrink-0 border-t border-slate-200/60 bg-[#FAF8F5] py-2.5 px-4 sm:px-8">
+        <footer className={`shrink-0 border-t py-2.5 px-4 sm:px-8 transition-colors ${guestTheme === 'dark' ? 'border-slate-800/60 bg-[#0B1120]' : 'border-slate-200/60 bg-[#FAF8F5]'}`}>
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-2 text-[10px] font-mono text-slate-500">
             <span className="uppercase tracking-widest text-[9px] text-slate-400">STAYZA LUXURY RESIDENCES &bull; IN-RESIDENCE GUEST OS</span>
             <span className="text-[10px] text-slate-400 font-mono">FOLIO #{currentBooking?.bookingRef || 'TH-301'} &bull; 24/7 BUTLER CONCIERGE ACTIVE</span>
