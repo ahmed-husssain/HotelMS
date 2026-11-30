@@ -1,14 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import BrandLogo from '../BrandLogo'
 import { downloadBookingInvoice } from '../../services/api'
 
 /**
- * InvoicePreviewModal — Mobile-First, Minimal Luxury Hotel Tax Document
+ * InvoicePreviewModal — Publication-Grade Luxury Hotel Tax Document
  * 
- * Fully responsive:
- * - On Mobile: Full-width clean sheet, stacked accommodation card (zero horizontal overflow),
- *   compact top action bar, and easy-tap buttons.
- * - On Desktop: Publication-grade A4 layout with clean 4-column ledger and printable styling.
+ * Renders via React Portal directly into document.body:
+ * - In Web UI: Responsive centered modal with frosted obsidian backdrop.
+ * - In Print Mode: #root is set to display:none, eliminating all background 100vh space.
+ *   The document starts at the very top (0, 0) of Page 1 with zero blank pages and zero clipping.
  */
 export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalInvoice = false, type }) {
   const invoiceRef = useRef(null)
@@ -51,7 +52,7 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
     return 1
   }, [booking])
 
-  if (!isOpen || !booking) return null
+  if (!isOpen || !booking || typeof document === 'undefined') return null
 
   const isFinal = Boolean(isFinalInvoice || type === 'FINAL_TAX_INVOICE')
 
@@ -96,7 +97,8 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
     }
   }
 
-  return (
+  // Render modal into document.body to isolate print rendering from #root height
+  return createPortal(
     <div
       className="invoice-preview-backdrop fixed inset-0 z-50 overflow-y-auto bg-black/60 p-0 sm:p-6 flex justify-center items-start print:p-0 print:bg-white print:static transition-opacity duration-200 opacity-100"
       role="dialog"
@@ -107,37 +109,45 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
     >
       <style>{`
         @media print {
-          /* Clean single A4 page print without website background or blank print clipping */
-          body {
-            visibility: hidden !important;
-            background: #ffffff !important;
-            margin: 0 !important;
-            padding: 0 !important;
-          }
-          body * {
-            visibility: hidden !important;
+          /* 1. Completely collapse the main React app so it occupies 0px height */
+          #root {
+            display: none !important;
+            height: 0 !important;
+            min-height: 0 !important;
+            max-height: 0 !important;
+            overflow: hidden !important;
           }
 
-          /* Reset outer modal backdrop so it does not center, letterbox, or clip the document */
+          /* 2. Reset body & html to pristine white document canvas */
+          html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            color: #000000 !important;
+            overflow: visible !important;
+            height: auto !important;
+            min-height: 0 !important;
+          }
+
+          /* 3. Strip all modal wrapper styling, letterboxing, and shadows */
           .invoice-preview-backdrop {
             position: static !important;
             display: block !important;
             background: transparent !important;
             padding: 0 !important;
             margin: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
             height: auto !important;
             min-height: 0 !important;
-            max-height: none !important;
             overflow: visible !important;
-            visibility: visible !important;
           }
 
-          /* Reset inner modal card so overflow-hidden and transform do NOT clip the printable page */
           .invoice-preview-card {
             position: static !important;
             display: block !important;
             transform: none !important;
-            background: transparent !important;
+            background: #ffffff !important;
             border: none !important;
             box-shadow: none !important;
             padding: 0 !important;
@@ -146,17 +156,13 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
             width: 100% !important;
             height: auto !important;
             min-height: 0 !important;
-            max-height: none !important;
             overflow: visible !important;
-            visibility: visible !important;
           }
 
-          /* Fix: Pin printable invoice directly to top-left of Page 1 in full width */
+          /* 4. Document starts cleanly at the top of Page 1 */
           #invoice-preview-printable {
-            visibility: visible !important;
-            position: fixed !important;
-            top: 0 !important;
-            left: 0 !important;
+            position: static !important;
+            display: block !important;
             width: 100% !important;
             max-width: 100% !important;
             margin: 0 !important;
@@ -165,15 +171,8 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
             color: #000000 !important;
             box-shadow: none !important;
             border: none !important;
-            border-radius: 0 !important;
             overflow: visible !important;
             page-break-inside: avoid !important;
-            page-break-before: avoid !important;
-            page-break-after: avoid !important;
-          }
-
-          #invoice-preview-printable * {
-            visibility: visible !important;
           }
 
           .no-print,
@@ -183,12 +182,12 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
 
           @page {
             size: A4 portrait;
-            margin: 12mm 15mm;
+            margin: 15mm 18mm;
           }
         }
       `}</style>
 
-      {/* Modal Container: Full-width on mobile, centered card on desktop */}
+      {/* Modal Container: Full-width on mobile, centered luxury card on desktop */}
       <div
         className="invoice-preview-card relative w-full max-w-2xl bg-white border-0 sm:border sm:border-slate-200 rounded-none sm:rounded-lg shadow-2xl my-0 sm:my-8 flex flex-col min-h-screen sm:min-h-0 overflow-hidden print:border-none print:shadow-none print:w-full print:m-0 scale-100"
         onClick={(e) => e.stopPropagation()}
@@ -238,27 +237,29 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
             <div className="flex items-center gap-3.5">
               <BrandLogo variant="emblem" theme="dark" size="lg" />
               <div>
-                <h1 className="text-lg sm:text-xl font-bold tracking-wider text-slate-900 uppercase font-serif-grand">
-                  STAYZA HOTEL &amp; RESORT
+                <h1 className="text-xl sm:text-2xl font-black tracking-[0.2em] text-slate-900 uppercase font-serif-grand">
+                  STAYZA
                 </h1>
-                <p className="text-xs text-slate-500 mt-0.5 leading-relaxed font-sans-clean">
-                  Beachfront Avenue, Coastal Highway, Thatta, Sindh, Pakistan<br />
-                  Phone: +92 21 3890 0000 &bull; Email: hello@stayza.com
+                <p className="text-[10px] font-mono tracking-[0.25em] text-slate-500 uppercase font-semibold">
+                  HOTEL &amp; RESORT &bull; SINDH, PAKISTAN
+                </p>
+                <p className="text-xs text-slate-400 mt-1 leading-relaxed font-sans-clean">
+                  Beachfront Avenue, Coastal Highway, Thatta &bull; hello@stayza.com &bull; +92 21 3890 0000
                 </p>
               </div>
             </div>
 
             <div className="text-left sm:text-right text-xs text-slate-600 space-y-0.5 shrink-0">
-              <span className="font-bold text-sm text-slate-900 block">{docTitle}</span>
-              <span className="font-mono text-slate-700 block font-medium">Invoice #: {invoiceNum}</span>
-              <span className="text-slate-500 block">
+              <span className="font-bold text-sm text-slate-900 block uppercase tracking-wider">{docTitle}</span>
+              <span className="font-mono text-slate-700 block font-semibold">Invoice #: {invoiceNum}</span>
+              <span className="text-slate-500 block font-mono text-[11px]">
                 Issued: {new Date().toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })}
               </span>
-              <span className="text-slate-500 block">NTN: 9821481-2 &bull; STRN: 17-00-9821-001</span>
+              <span className="text-slate-400 block font-mono text-[11px]">NTN: 9821481-2 &bull; STRN: 17-00-9821-001</span>
             </div>
           </div>
 
-          {/* Guest & Reservation Details (Responsive Stack) */}
+          {/* Guest & Reservation Details (Responsive 2-Column Stack) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 bg-[#FAF8F5] p-3.5 sm:p-4 rounded-md border border-slate-200 text-xs">
             <div>
               <span className="font-semibold text-slate-500 uppercase tracking-wider text-[11px] block mb-1">
@@ -316,30 +317,30 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-xs border-collapse">
                 <thead>
-                  <tr className="bg-slate-100 text-slate-600 uppercase text-[11px] border-y border-slate-200">
-                    <th className="py-2 px-3 text-left font-semibold">Description</th>
-                    <th className="py-2 px-3 text-center font-semibold">Duration</th>
-                    <th className="py-2 px-3 text-right font-semibold">Rate (PKR)</th>
-                    <th className="py-2 px-3 text-right font-semibold">Amount (PKR)</th>
+                  <tr className="bg-[#0F172A] text-white uppercase text-[11px]">
+                    <th className="py-2.5 px-3 text-left font-semibold">Description</th>
+                    <th className="py-2.5 px-3 text-center font-semibold">Duration</th>
+                    <th className="py-2.5 px-3 text-right font-semibold">Rate (PKR)</th>
+                    <th className="py-2.5 px-3 text-right font-semibold">Amount (PKR)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  <tr>
-                    <td className="py-2.5 px-3">
-                      <span className="font-semibold text-slate-900 block">Suite {residence.roomNumber} Accommodation</span>
-                      <span className="text-[11px] text-slate-500">{residence.name}</span>
+                  <tr className="border-b border-slate-200/80">
+                    <td className="py-3 px-3">
+                      <span className="font-semibold text-slate-900 block text-xs">Suite {residence.roomNumber} Accommodation</span>
+                      <span className="text-[11px] text-slate-500">{residence.name} &bull; Oceanfront Sanctuary</span>
                     </td>
-                    <td className="py-2.5 px-3 text-center text-slate-600">{nights} Nights</td>
-                    <td className="py-2.5 px-3 text-right text-slate-600 font-mono">{(nightlyRate || 0).toLocaleString()}</td>
-                    <td className="py-2.5 px-3 text-right font-semibold text-slate-900 font-mono">{(suiteSubtotal || 0).toLocaleString()}</td>
+                    <td className="py-3 px-3 text-center text-slate-600">{nights} Nights</td>
+                    <td className="py-3 px-3 text-right text-slate-600 font-mono">{(nightlyRate || 0).toLocaleString()}</td>
+                    <td className="py-3 px-3 text-right font-semibold text-slate-900 font-mono">{(suiteSubtotal || 0).toLocaleString()}</td>
                   </tr>
 
                   {(booking.diningOrders || []).map((item, idx) => (
-                    <tr key={`item-${idx}`}>
-                      <td className="py-2 px-3 text-slate-800">{item.title}</td>
-                      <td className="py-2 px-3 text-center text-slate-600">1</td>
-                      <td className="py-2 px-3 text-right text-slate-600 font-mono">{(item.price || 0).toLocaleString()}</td>
-                      <td className="py-2 px-3 text-right font-medium text-slate-900 font-mono">{(item.price || 0).toLocaleString()}</td>
+                    <tr key={`item-${idx}`} className="border-b border-slate-200/60">
+                      <td className="py-2.5 px-3 text-slate-800">{item.title}</td>
+                      <td className="py-2.5 px-3 text-center text-slate-600">1</td>
+                      <td className="py-2.5 px-3 text-right text-slate-600 font-mono">{(item.price || 0).toLocaleString()}</td>
+                      <td className="py-2.5 px-3 text-right font-medium text-slate-900 font-mono">{(item.price || 0).toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -382,20 +383,9 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
             </strong>
             Official Stayza Hospitality Reservation Folio. Please present this booking reference or valid CNIC/Passport upon arrival at the Front Desk.
           </div>
-
-          {/* Mobile Bottom Action: Full-width download button */}
-          <div className="sm:hidden pt-2">
-            <button
-              type="button"
-              onClick={handleDownloadPDF}
-              className="w-full py-3 bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-wider rounded-md flex items-center justify-center gap-2 shadow-sm cursor-pointer touch-target"
-            >
-              <span>Download Official PDF Receipt</span>
-              <span>&darr;</span>
-            </button>
-          </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
