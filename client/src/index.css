@@ -14,6 +14,13 @@
   }
 
   /* Keep viewport width constant when modals lock scroll (eliminates 15px layout reflow) */
+  html,
+  body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  /* Keep viewport width constant when modals lock scroll (eliminates 15px layout reflow) */
   html {
     scrollbar-gutter: stable;
   }
