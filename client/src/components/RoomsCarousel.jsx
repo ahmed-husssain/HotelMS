@@ -333,7 +333,7 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
         </div>
 
         {/* Unified Lower-Third Editorial Interface — The Pure Whisper (Clean, Calm, Borderless) */}
-        <div className="absolute inset-x-0 bottom-0 z-20 pointer-events-none bg-gradient-to-t from-black/80 via-black/35 to-transparent pt-16 sm:pt-24 pb-5 sm:pb-7 px-4 sm:px-8">
+        <div className="absolute inset-x-0 bottom-0 z-20 pointer-events-none bg-gradient-to-t from-black/50 via-black/15 to-transparent pt-10 sm:pt-16 pb-5 sm:pb-7 px-4 sm:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-6">
             
             {/* Left: Suite Name & Clean Whisper Specs (No shouting labels) */}

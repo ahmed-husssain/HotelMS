@@ -38,7 +38,7 @@ export default function BookingSummary({
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
         {/* Editorial vignette gradient: keeps architecture bright while text stays crisp */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/15 to-transparent" />
 
         <div className="absolute top-3.5 right-3.5 bg-black/60 backdrop-blur-md border border-white/10 px-3 py-1 rounded-full text-[11px] font-mono font-bold text-white shadow-sm">
           Suite {selectedResidence.roomNumber}

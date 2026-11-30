@@ -79,7 +79,7 @@ export default function NavMenu({
             decoding="async"
             className="w-full h-full object-cover transition-all duration-700 filter brightness-[0.88] scale-100"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent flex flex-col justify-end p-10 lg:p-14 text-white">
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-slate-950/15 to-transparent flex flex-col justify-end p-10 lg:p-14 text-white">
             <span className="font-mono text-[10px] tracking-[0.28em] text-slate-300 font-medium uppercase">
               {activePreview.tag}
             </span>

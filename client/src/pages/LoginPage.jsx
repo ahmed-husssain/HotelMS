@@ -180,9 +180,9 @@ export default function LoginPage() {
           <img
             src="/assets/hero-drone-poster.webp"
             alt="Stayza Architecture"
-            className="absolute inset-0 w-full h-full object-cover filter brightness-[0.5] contrast-[1.08] scale-105"
+            className="absolute inset-0 w-full h-full object-cover filter brightness-[0.75] contrast-[1.05] scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0E1201] via-[#0E1201]/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0E1201]/70 via-[#0E1201]/25 to-transparent" />
 
           <div className="relative z-10">
             <span className="font-serif-grand text-2xl font-extrabold tracking-[0.24em] text-[#FAF8F5] block">

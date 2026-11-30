@@ -2131,7 +2131,7 @@ export default function GuestPortalPage() {
                     alt={`${currentBooking.roomNumber || 'Suite SC-301'} Master Bedroom`}
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/15 to-transparent pointer-events-none" />
                   <div className="absolute bottom-2.5 inset-x-3 flex items-center justify-between text-white font-mono text-[11px]">
                     <span className="font-semibold text-white/95">
                       {currentBooking.roomNumber || 'SC-301'} &bull; {currentBooking.residence?.specs?.find((s) => s.label === 'AREA')?.value || '210 M²'} Living Space
@@ -2351,7 +2351,7 @@ export default function GuestPortalPage() {
                       alt={`${currentBooking.roomNumber || 'Suite SC-301'} Master Bedroom`}
                       className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/15 to-transparent pointer-events-none" />
                     <div className="absolute bottom-3 inset-x-3 sm:inset-x-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-white font-mono text-xs">
                       <span className="font-semibold text-white/95">
                         {currentBooking.roomNumber || 'SC-301'} &bull; {currentBooking.residence?.specs?.find((s) => s.label === 'AREA')?.value || '210 M²'} Living Space
@@ -2738,7 +2738,7 @@ export default function GuestPortalPage() {
                             <DiningIcon className="w-10 h-10 opacity-30" />
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#141210] via-black/35 to-black/10 pointer-events-none" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#141210]/60 via-black/15 to-transparent pointer-events-none" />
 
                         {/* Top Badges */}
                         <div className="absolute top-3 inset-x-3 flex items-center justify-between">
@@ -2839,7 +2839,7 @@ export default function GuestPortalPage() {
                             <SpaIcon className="w-10 h-10 opacity-30" />
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#141210] via-black/35 to-black/10 pointer-events-none" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#141210]/60 via-black/15 to-transparent pointer-events-none" />
 
                         {/* Top Badges */}
                         <div className="absolute top-3 inset-x-3 flex items-center justify-between">
@@ -2940,7 +2940,7 @@ export default function GuestPortalPage() {
                             <CarIcon className="w-10 h-10 opacity-30" />
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#141210] via-black/35 to-black/10 pointer-events-none" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#141210]/60 via-black/15 to-transparent pointer-events-none" />
 
                         {/* Top Badges */}
                         <div className="absolute top-3 inset-x-3 flex items-center justify-between">

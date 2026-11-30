@@ -333,7 +333,7 @@ export default function EstatePage() {
               style={{ top: '-15%', height: '130%' }}
             />
             {/* Subtle Gradient Shadow */}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent pointer-events-none" />
 
             {/* Bottom Caption Pill */}
             <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-xs font-mono text-[#FAF8F5] pointer-events-none">
