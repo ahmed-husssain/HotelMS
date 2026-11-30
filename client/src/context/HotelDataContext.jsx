@@ -8,6 +8,9 @@ import {
   postFolioCharge,
   patchRoomStatus,
   patchRoomChecklist,
+  createAdminSuite,
+  updateAdminSuite,
+  deleteAdminSuite,
   patchAdminRoomRate,
   fetchHousekeepingDashboard,
   restockInventoryItem,
@@ -1356,6 +1359,101 @@ export function HotelDataProvider({ children }) {
   }
 
   /**
+   * Action: Create New Luxury Suite (Invoked on /admin)
+   * Optimistically prepends room to state and persists to MongoDB Atlas via POST /api/admin/rooms
+   */
+  const createSuite = async (suiteData, actorName = 'General Manager') => {
+    const formattedRoom = {
+      ...suiteData,
+      nightlyRate: Number(suiteData.baseNightlyRate || suiteData.nightlyRate),
+      status: suiteData.status || 'AVAILABLE',
+      cleaningTasks: { linen: true, bathSalts: true, minibar: true, inspection: true },
+    }
+
+    setRooms((prev) => [formattedRoom, ...prev])
+    addAuditLog(
+      'SUITE_CREATED',
+      'INVENTORY',
+      `Created new ${formattedRoom.tier || 'Suite'} ${formattedRoom.roomNumber} (${formattedRoom.name}) at ${formattedRoom.locationId}.`,
+      actorName
+    )
+
+    try {
+      const res = await createAdminSuite(suiteData)
+      if (res?.data) {
+        setRooms((prev) =>
+          prev.map((r) =>
+            r.roomNumber === formattedRoom.roomNumber
+              ? { ...r, ...res.data, nightlyRate: res.data.baseNightlyRate || r.nightlyRate }
+              : r
+          )
+        )
+      }
+      return res?.data || formattedRoom
+    } catch (err) {
+      console.warn('[HotelDataContext.createSuite] Remote sync warning:', err.message)
+      throw err
+    }
+  }
+
+  /**
+   * Action: Update Suite Details (Invoked on /admin)
+   * Updates state optimistically and persists to MongoDB Atlas via PUT /api/admin/rooms/:id
+   */
+  const updateSuite = async (roomNumber, updatedData, actorName = 'General Manager') => {
+    setRooms((prev) =>
+      prev.map((r) => {
+        if (r.roomNumber === roomNumber) {
+          const nextRate = updatedData.baseNightlyRate !== undefined
+            ? Number(updatedData.baseNightlyRate)
+            : updatedData.nightlyRate !== undefined
+            ? Number(updatedData.nightlyRate)
+            : r.nightlyRate
+
+          return { ...r, ...updatedData, nightlyRate: nextRate }
+        }
+        return r
+      })
+    )
+
+    addAuditLog(
+      'SUITE_UPDATED',
+      'INVENTORY',
+      `Updated suite ${roomNumber} details and specifications.`,
+      actorName
+    )
+
+    try {
+      const res = await updateAdminSuite(roomNumber, updatedData)
+      return res?.data
+    } catch (err) {
+      console.warn('[HotelDataContext.updateSuite] Remote sync warning:', err.message)
+      throw err
+    }
+  }
+
+  /**
+   * Action: Delete / Decommission Suite (Invoked on /admin)
+   * Removes from state optimistically and deletes in MongoDB Atlas via DELETE /api/admin/rooms/:id
+   */
+  const deleteSuite = async (roomNumber, actorName = 'General Manager') => {
+    setRooms((prev) => prev.filter((r) => r.roomNumber !== roomNumber))
+    addAuditLog(
+      'SUITE_DECOMMISSIONED',
+      'INVENTORY',
+      `Decommissioned suite ${roomNumber} from active hotel inventory.`,
+      actorName
+    )
+
+    try {
+      await deleteAdminSuite(roomNumber)
+    } catch (err) {
+      console.warn('[HotelDataContext.deleteSuite] Remote sync warning:', err.message)
+      throw err
+    }
+  }
+
+  /**
    * Action K: Update Base Room Rate (Invoked on /admin)
    * Updates state optimistically and persists to MongoDB Atlas via PATCH /api/admin/rooms/:id/rate
    */
@@ -1456,6 +1554,9 @@ export function HotelDataProvider({ children }) {
     markServiceDelivered,
     createMaintenanceTicket,
     restockInventory,
+    createSuite,
+    updateSuite,
+    deleteSuite,
     updateRoomRate,
     toggleRoomMaintenance,
     updateSettings,

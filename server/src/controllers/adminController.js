@@ -526,6 +526,263 @@ async function getGuestDirectory(req, res) {
   }
 }
 
+// @desc    Create a New Luxury Suite / Residence
+// @route   POST /api/admin/rooms
+// @access  Private (Admin Only)
+async function createSuite(req, res) {
+  try {
+    const {
+      roomNumber,
+      name,
+      tier,
+      locationId,
+      roomType = 'suite',
+      baseNightlyRate,
+      floor = 1,
+      dimensions = '150 m²',
+      capacity = { adults: 2, children: 0 },
+      description = '',
+      amenities = [],
+      images = [],
+    } = req.body
+
+    // 1. Validation
+    if (!roomNumber || !name || !tier || !locationId || !baseNightlyRate) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide roomNumber, name, tier, locationId, and baseNightlyRate.',
+      })
+    }
+
+    const cleanRoomNum = String(roomNumber).trim().toUpperCase()
+    const rateNum = Number(baseNightlyRate)
+    if (isNaN(rateNum) || rateNum <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Base nightly rate must be a positive number.',
+      })
+    }
+
+    // 2. Uniqueness check
+    const existing = await Room.findOne({ roomNumber: cleanRoomNum })
+    if (existing) {
+      return res.status(409).json({
+        success: false,
+        message: `Suite ${cleanRoomNum} already exists in hotel inventory.`,
+      })
+    }
+
+    // 3. Derive city and property label
+    const locMeta = (LOCATIONS || []).find((l) => l.id === locationId.toLowerCase())
+    const city = locMeta?.city || (locationId === 'hunza' ? 'Karimabad, Hunza' : locationId === 'lahore' ? 'Lahore' : locationId === 'murree' ? 'Murree' : 'Karachi')
+    const propertyName = locMeta?.name || 'Stayza Sanctuary'
+
+    // 4. Create Room Document
+    const newRoom = await Room.create({
+      roomNumber: cleanRoomNum,
+      locationId: locationId.toLowerCase(),
+      city,
+      name: String(name).trim(),
+      tier: String(tier).trim().toUpperCase(),
+      roomType: String(roomType).toLowerCase(),
+      floor: Number(floor) || 1,
+      dimensions: String(dimensions).trim() || '150 m²',
+      baseNightlyRate: rateNum,
+      capacity: {
+        adults: Math.max(1, Number(capacity?.adults) || 2),
+        children: Math.max(0, Number(capacity?.children) || 0),
+      },
+      amenities: Array.isArray(amenities) ? amenities : [],
+      images: Array.isArray(images) && images.length > 0 ? images : [
+        'https://res.cloudinary.com/v1rl3ras/image/upload/v1795019369/hotel-suites/suite-301/suite-301-bedroom.webp'
+      ],
+      description: String(description).trim() || `${tier} residence located at ${propertyName}.`,
+      status: 'AVAILABLE',
+      credentials: {
+        wifiNetwork: `Stayza_${locMeta?.shortName || 'Guest'}`,
+        wifiPassword: `${locationId}2026`,
+      },
+      valetBay: `${locMeta?.shortName || 'Courtyard'} Bay #${cleanRoomNum.replace(/\D/g, '') || '1'}`,
+      assignedButler: 'Hamza Malik',
+      cleaningTasks: { linen: true, bathSalts: true, minibar: true, inspection: true },
+    })
+
+    // 5. Audit Log Entry
+    await ActivityLog.create({
+      userId: req.user._id,
+      actorName: req.user.name || 'General Manager',
+      action: 'SUITE_CREATED',
+      category: 'INVENTORY',
+      details: `Created new ${newRoom.tier} ${newRoom.roomNumber} (${newRoom.name}) at ${locMeta?.shortName || locationId} with nightly rate PKR ${rateNum.toLocaleString()}.`,
+      targetModel: 'Room',
+      targetId: newRoom._id.toString(),
+    })
+
+    // 6. Broadcast via WebSocket
+    const io = req.app.get('io')
+    if (io) {
+      io.emit('room:created', newRoom)
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: `Suite ${cleanRoomNum} created successfully.`,
+      data: newRoom,
+    })
+  } catch (error) {
+    console.error('[AdminController.createSuite] Error:', error.message)
+    return res.status(500).json({ success: false, message: error.message })
+  }
+}
+
+// @desc    Update Existing Luxury Suite / Residence
+// @route   PUT /api/admin/rooms/:id
+// @access  Private (Admin Only)
+async function updateSuite(req, res) {
+  try {
+    const { id } = req.params
+    const {
+      name,
+      tier,
+      baseNightlyRate,
+      roomType,
+      floor,
+      dimensions,
+      capacity,
+      description,
+      amenities,
+      images,
+      status,
+    } = req.body
+
+    let room = null
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      room = await Room.findById(id)
+    }
+    if (!room) {
+      room = await Room.findOne({ roomNumber: id.toUpperCase() })
+    }
+
+    if (!room) {
+      return res.status(404).json({ success: false, message: 'Suite not found.' })
+    }
+
+    if (name) room.name = String(name).trim()
+    if (tier) room.tier = String(tier).trim().toUpperCase()
+    if (baseNightlyRate) {
+      const rateNum = Number(baseNightlyRate)
+      if (rateNum > 0) room.baseNightlyRate = rateNum
+    }
+    if (roomType) room.roomType = String(roomType).toLowerCase()
+    if (floor !== undefined) room.floor = Number(floor) || room.floor
+    if (dimensions) room.dimensions = String(dimensions).trim()
+    if (capacity) {
+      if (capacity.adults !== undefined) room.capacity.adults = Math.max(1, Number(capacity.adults))
+      if (capacity.children !== undefined) room.capacity.children = Math.max(0, Number(capacity.children))
+    }
+    if (description !== undefined) room.description = String(description).trim()
+    if (Array.isArray(amenities)) room.amenities = amenities
+    if (Array.isArray(images) && images.length > 0) room.images = images
+    if (status) room.status = status
+
+    await room.save()
+
+    // Audit Log Entry
+    await ActivityLog.create({
+      userId: req.user._id,
+      actorName: req.user.name || 'General Manager',
+      action: 'SUITE_UPDATED',
+      category: 'INVENTORY',
+      details: `Updated suite ${room.roomNumber} (${room.name}) details and specifications.`,
+      targetModel: 'Room',
+      targetId: room._id.toString(),
+    })
+
+    // Broadcast via WebSocket
+    const io = req.app.get('io')
+    if (io) {
+      io.emit('room:updated', room)
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Suite ${room.roomNumber} updated successfully.`,
+      data: room,
+    })
+  } catch (error) {
+    console.error('[AdminController.updateSuite] Error:', error.message)
+    return res.status(500).json({ success: false, message: error.message })
+  }
+}
+
+// @desc    Delete / Decommission a Suite from Inventory
+// @route   DELETE /api/admin/rooms/:id
+// @access  Private (Admin Only)
+async function deleteSuite(req, res) {
+  try {
+    const { id } = req.params
+
+    let room = null
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      room = await Room.findById(id)
+    }
+    if (!room) {
+      room = await Room.findOne({ roomNumber: id.toUpperCase() })
+    }
+
+    if (!room) {
+      return res.status(404).json({ success: false, message: 'Suite not found.' })
+    }
+
+    // Safety Guard 1: Active in-house guest
+    if (room.status === 'OCCUPIED') {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot decommission suite ${room.roomNumber} while currently occupied by in-house guests.`,
+      })
+    }
+
+    // Safety Guard 2: Active or upcoming confirmed bookings
+    const activeBooking = await Booking.findOne({
+      roomNumber: room.roomNumber,
+      status: { $in: ['CONFIRMED', 'CHECKED_IN'] },
+    })
+    if (activeBooking) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot decommission suite ${room.roomNumber} with active or upcoming confirmed bookings.`,
+      })
+    }
+
+    await Room.findByIdAndDelete(room._id)
+
+    // Audit Log Entry
+    await ActivityLog.create({
+      userId: req.user._id,
+      actorName: req.user.name || 'General Manager',
+      action: 'SUITE_DECOMMISSIONED',
+      category: 'INVENTORY',
+      details: `Decommissioned suite ${room.roomNumber} (${room.name}) from ${room.locationId} inventory.`,
+      targetModel: 'Room',
+      targetId: room._id.toString(),
+    })
+
+    // Broadcast via WebSocket
+    const io = req.app.get('io')
+    if (io) {
+      io.emit('room:deleted', { roomNumber: room.roomNumber })
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Suite ${room.roomNumber} decommissioned successfully.`,
+    })
+  } catch (error) {
+    console.error('[AdminController.deleteSuite] Error:', error.message)
+    return res.status(500).json({ success: false, message: error.message })
+  }
+}
+
 // @desc    Update Base Nightly Tariff for a Residence
 // @route   PATCH /api/admin/rooms/:id/rate
 // @access  Private (Admin Only)
@@ -633,6 +890,9 @@ module.exports = {
   updateStaffAccount,
   deleteStaffAccount,
   getGuestDirectory,
+  createSuite,
+  updateSuite,
+  deleteSuite,
   updateRoomRate,
   getAuditLogs,
 }

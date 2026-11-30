@@ -8,6 +8,9 @@ const {
   updateStaffAccount,
   deleteStaffAccount,
   getGuestDirectory,
+  createSuite,
+  updateSuite,
+  deleteSuite,
   updateRoomRate,
   getAuditLogs,
 } = require('../controllers/adminController')
@@ -37,7 +40,10 @@ router.delete('/staff/:id', deleteStaffAccount)
 // 3. Guest CRM & Directory
 router.get('/guests', getGuestDirectory)
 
-// 4. Dynamic Room Tariffs
+// 4. Suite Governance & Pricing (Full CRUD)
+router.post('/rooms', createSuite)
+router.put('/rooms/:id', updateSuite)
+router.delete('/rooms/:id', deleteSuite)
 router.patch('/rooms/:id/rate', updateRoomRate)
 
 // 5. Central Activity Audit Trail

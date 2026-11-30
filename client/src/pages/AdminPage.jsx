@@ -24,6 +24,9 @@ export default function AdminPage() {
     rooms,
     systemSettings,
     auditLogs,
+    createSuite,
+    updateSuite,
+    deleteSuite,
     updateRoomRate,
     toggleRoomMaintenance,
     updateSettings,
@@ -159,6 +162,9 @@ export default function AdminPage() {
         {activeTab === 'RESIDENCES' && (
           <RoomPricing
             rooms={rooms}
+            onCreateSuite={createSuite}
+            onUpdateSuite={updateSuite}
+            onDeleteSuite={deleteSuite}
             onUpdateRate={updateRoomRate}
             onToggleMaintenance={toggleRoomMaintenance}
           />

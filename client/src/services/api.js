@@ -298,6 +298,26 @@ export async function fetchAdminGuests() {
   return request('/admin/guests')
 }
 
+export async function createAdminSuite(suiteData) {
+  return request('/admin/rooms', {
+    method: 'POST',
+    body: JSON.stringify(suiteData),
+  })
+}
+
+export async function updateAdminSuite(id, suiteData) {
+  return request(`/admin/rooms/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: JSON.stringify(suiteData),
+  })
+}
+
+export async function deleteAdminSuite(id) {
+  return request(`/admin/rooms/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  })
+}
+
 export async function patchAdminRoomRate(roomIdentifier, nightlyRate) {
   return request(`/admin/rooms/${encodeURIComponent(roomIdentifier)}/rate`, {
     method: 'PATCH',
