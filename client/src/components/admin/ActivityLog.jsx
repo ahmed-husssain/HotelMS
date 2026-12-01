@@ -3,6 +3,7 @@ import { fetchAdminAuditLogs } from '../../services/api'
 
 const CATEGORIES = [
   { id: 'ALL', label: 'All Categories' },
+  { id: 'EMAIL', label: 'Emails & Receipts' },
   { id: 'SECURITY', label: 'Security & Logins' },
   { id: 'RESERVATION', label: 'Bookings & Holds' },
   { id: 'PMS', label: 'Front Desk Operations' },
@@ -132,6 +133,10 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
       case 'STAFF_ACCOUNT_CREATED':
       case 'STAFF_ACCOUNT_UPDATED':
         return 'bg-purple-100 text-purple-950 border-purple-300'
+      case 'EMAIL_SENT':
+        return 'bg-emerald-100 text-emerald-950 border-emerald-300'
+      case 'EMAIL_FAILED':
+        return 'bg-red-100 text-red-900 border-red-300'
       case 'STAFF_ACCOUNT_DELETED':
       case 'STAFF_ACCOUNT_DEACTIVATED':
         return 'bg-red-100 text-red-900 border-red-300'

@@ -1,5 +1,6 @@
 const nodemailer = require('nodemailer')
 const { generateInvoicePDFBuffer } = require('./invoiceService')
+const ActivityLog = require('../models/ActivityLog')
 
 /**
  * Email Service — Transactional Hotel Email & Invoicing Pipeline
@@ -71,6 +72,94 @@ function getSenderAddress(fallbackLabel = 'Stayza Hotel & Resort', fallbackEmail
 }
 
 /**
+ * Record email delivery outcome in System History Logs (ActivityLog)
+ * Non-blocking: audit log failures never disrupt email dispatch or booking flows.
+ */
+async function logEmailActivity({
+  success,
+  recipientEmail = '',
+  emailLabel = 'Guest Email',
+  targetModel = 'Booking',
+  targetId = '',
+  actorName = 'System Mailer',
+  userId = null,
+  reason = '',
+}) {
+  try {
+    const refPart = targetId ? ` (Ref: ${targetId})` : ''
+    const cleanReason = reason ? ` — ${String(reason).slice(0, 100)}` : ''
+    const details = success
+      ? `${emailLabel} sent to ${recipientEmail}${refPart}`
+      : `${emailLabel} failed${recipientEmail ? ` for ${recipientEmail}` : ''}${refPart}${cleanReason}`
+
+    await ActivityLog.create({
+      userId,
+      actorName: actorName || 'System Mailer',
+      action: success ? 'EMAIL_SENT' : 'EMAIL_FAILED',
+      category: 'EMAIL',
+      targetModel,
+      targetId: targetId ? String(targetId) : '',
+      details,
+    })
+  } catch (logErr) {
+    console.warn('[EmailService] Non-fatal ActivityLog warning:', logErr.message)
+  }
+}
+
+/**
+ * Send mail via Nodemailer, verify SMTP accepted/rejected response, and log to ActivityLog
+ */
+async function dispatchMailWithAudit({
+  transporter,
+  mailOptions,
+  emailLabel,
+  recipientEmail,
+  targetModel = 'Booking',
+  targetId = '',
+  meta = {},
+}) {
+  const info = await transporter.sendMail(mailOptions)
+  const rejected = Array.isArray(info?.rejected) ? info.rejected : []
+
+  // SMTP server explicitly rejected the recipient address
+  if (rejected.length > 0) {
+    await logEmailActivity({
+      success: false,
+      recipientEmail,
+      emailLabel,
+      targetModel,
+      targetId,
+      actorName: meta.actorName,
+      userId: meta.userId,
+      reason: 'Recipient rejected by SMTP server',
+    })
+    return {
+      success: false,
+      error: 'Recipient email was rejected by the SMTP server.',
+      messageId: info.messageId,
+    }
+  }
+
+  console.log(`[EmailService] ${emailLabel} dispatched to ${recipientEmail} (MessageId: ${info.messageId})`)
+  const previewUrl = nodemailer.getTestMessageUrl(info)
+  if (previewUrl) {
+    console.log(`[EmailService] Virtual Preview URL: ${previewUrl}`)
+  }
+
+  await logEmailActivity({
+    success: true,
+    recipientEmail,
+    emailLabel,
+    targetModel,
+    targetId,
+    actorName: meta.actorName,
+    userId: meta.userId,
+  })
+
+  return { success: true, messageId: info.messageId, previewUrl }
+}
+
+/**
  * Base email layout wrapper with Stayza styling
  */
 function wrapEmailLayout({ preheader, contentHtml }) {
@@ -123,17 +212,40 @@ function wrapEmailLayout({ preheader, contentHtml }) {
 /**
  * Trigger 1: Send Booking Confirmation Email with 30% Deposit PDF
  */
-async function sendBookingConfirmationEmail(booking, payment) {
+async function sendBookingConfirmationEmail(booking, payment, meta = {}) {
+  const emailLabel = meta.emailLabel || 'Booking Confirmation PDF'
+  const ref = booking?.bookingReference || ''
+  const recipientEmail = booking?.guestDetails?.email
+
   try {
-    const recipientEmail = booking.guestDetails?.email
     if (!recipientEmail || recipientEmail === 'guest@stayza.com' || recipientEmail === 'guest@stayza.pk') {
       console.log(`[EmailService] Skipping booking confirmation: No real guest email on record (${recipientEmail})`)
+      await logEmailActivity({
+        success: false,
+        recipientEmail: recipientEmail || 'N/A',
+        emailLabel,
+        targetModel: 'Booking',
+        targetId: ref,
+        actorName: meta.actorName,
+        userId: meta.userId,
+        reason: 'No valid guest email on record',
+      })
       return { success: false, reason: 'NO_RECIPIENT_EMAIL' }
     }
 
     const transporter = await getTransporter()
     if (!transporter) {
       console.log('[EmailService] Transporter unavailable; skipping email dispatch.')
+      await logEmailActivity({
+        success: false,
+        recipientEmail,
+        emailLabel,
+        targetModel: 'Booking',
+        targetId: ref,
+        actorName: meta.actorName,
+        userId: meta.userId,
+        reason: 'SMTP transporter unavailable',
+      })
       return { success: false, reason: 'NO_TRANSPORTER' }
     }
 
@@ -142,7 +254,6 @@ async function sendBookingConfirmationEmail(booking, payment) {
 
     // 2. Format details
     const guestName = booking.guestDetails?.name || 'Valued Guest'
-    const ref = booking.bookingReference
     const roomName = booking.room?.name || `Suite ${booking.roomNumber}`
     const nights = booking.numberOfNights || 1
     const checkInStr = booking.checkInDate
@@ -240,29 +351,39 @@ async function sendBookingConfirmationEmail(booking, payment) {
 
     const sender = getSenderAddress('Stayza Hotel & Resort', 'hello@stayza.com')
 
-    const info = await transporter.sendMail({
-      from: sender,
-      to: recipientEmail,
-      subject: `Reservation Confirmed — Suite ${booking.roomNumber} | Stayza Hotel & Resort`,
-      html,
-      attachments: [
-        {
-          filename: `Stayza-Deposit-Receipt-${ref}.pdf`,
-          content: pdfBuffer,
-          contentType: 'application/pdf',
-        },
-      ],
+    return await dispatchMailWithAudit({
+      transporter,
+      mailOptions: {
+        from: sender,
+        to: recipientEmail,
+        subject: `Reservation Confirmed — Suite ${booking.roomNumber} | Stayza Hotel & Resort`,
+        html,
+        attachments: [
+          {
+            filename: `Stayza-Deposit-Receipt-${ref}.pdf`,
+            content: pdfBuffer,
+            contentType: 'application/pdf',
+          },
+        ],
+      },
+      emailLabel,
+      recipientEmail,
+      targetModel: 'Booking',
+      targetId: ref,
+      meta,
     })
-
-    console.log(`[EmailService] Booking confirmation email dispatched to ${recipientEmail} (MessageId: ${info.messageId})`)
-    const previewUrl = nodemailer.getTestMessageUrl(info)
-    if (previewUrl) {
-      console.log(`[EmailService] Virtual Preview URL: ${previewUrl}`)
-    }
-
-    return { success: true, messageId: info.messageId, previewUrl }
   } catch (err) {
     console.error('[EmailService.sendBookingConfirmationEmail] Error dispatching mail:', err.message)
+    await logEmailActivity({
+      success: false,
+      recipientEmail: recipientEmail || '',
+      emailLabel,
+      targetModel: 'Booking',
+      targetId: ref,
+      actorName: meta.actorName,
+      userId: meta.userId,
+      reason: err.message,
+    })
     return { success: false, error: err.message }
   }
 }
@@ -270,17 +391,40 @@ async function sendBookingConfirmationEmail(booking, payment) {
 /**
  * Trigger 2: Send Check-Out Final Tax Invoice Email (100% Settled)
  */
-async function sendCheckoutInvoiceEmail(booking, payments = []) {
+async function sendCheckoutInvoiceEmail(booking, payments = [], meta = {}) {
+  const emailLabel = meta.emailLabel || 'Checkout Invoice PDF'
+  const ref = booking?.bookingReference || ''
+  const recipientEmail = booking?.guestDetails?.email
+
   try {
-    const recipientEmail = booking.guestDetails?.email
     if (!recipientEmail || recipientEmail === 'guest@stayza.com' || recipientEmail === 'guest@stayza.pk') {
       console.log(`[EmailService] Skipping checkout invoice: No real guest email on record (${recipientEmail})`)
+      await logEmailActivity({
+        success: false,
+        recipientEmail: recipientEmail || 'N/A',
+        emailLabel,
+        targetModel: 'Booking',
+        targetId: ref,
+        actorName: meta.actorName,
+        userId: meta.userId,
+        reason: 'No valid guest email on record',
+      })
       return { success: false, reason: 'NO_RECIPIENT_EMAIL' }
     }
 
     const transporter = await getTransporter()
     if (!transporter) {
       console.log('[EmailService] Transporter unavailable; skipping checkout email dispatch.')
+      await logEmailActivity({
+        success: false,
+        recipientEmail,
+        emailLabel,
+        targetModel: 'Booking',
+        targetId: ref,
+        actorName: meta.actorName,
+        userId: meta.userId,
+        reason: 'SMTP transporter unavailable',
+      })
       return { success: false, reason: 'NO_TRANSPORTER' }
     }
 
@@ -289,7 +433,6 @@ async function sendCheckoutInvoiceEmail(booking, payments = []) {
 
     // 2. Format details
     const guestName = booking.guestDetails?.name || 'Valued Guest'
-    const ref = booking.bookingReference
     const invoiceNum = `INV-2026-${ref.slice(-4)}`
     const roomName = booking.room?.name || `Suite ${booking.roomNumber}`
     const nights = booking.numberOfNights || 1
@@ -385,29 +528,39 @@ async function sendCheckoutInvoiceEmail(booking, payments = []) {
 
     const sender = getSenderAddress('Stayza Hotel & Resort', 'hello@stayza.com')
 
-    const info = await transporter.sendMail({
-      from: sender,
-      to: recipientEmail,
-      subject: `Official Tax Invoice & Stay Statement — Stayza Hotel & Resort`,
-      html,
-      attachments: [
-        {
-          filename: `Stayza-Tax-Invoice-${ref}.pdf`,
-          content: pdfBuffer,
-          contentType: 'application/pdf',
-        },
-      ],
+    return await dispatchMailWithAudit({
+      transporter,
+      mailOptions: {
+        from: sender,
+        to: recipientEmail,
+        subject: `Official Tax Invoice & Stay Statement — Stayza Hotel & Resort`,
+        html,
+        attachments: [
+          {
+            filename: `Stayza-Tax-Invoice-${ref}.pdf`,
+            content: pdfBuffer,
+            contentType: 'application/pdf',
+          },
+        ],
+      },
+      emailLabel,
+      recipientEmail,
+      targetModel: 'Booking',
+      targetId: ref,
+      meta,
     })
-
-    console.log(`[EmailService] Check-out tax invoice dispatched to ${recipientEmail} (MessageId: ${info.messageId})`)
-    const previewUrl = nodemailer.getTestMessageUrl(info)
-    if (previewUrl) {
-      console.log(`[EmailService] Virtual Preview URL: ${previewUrl}`)
-    }
-
-    return { success: true, messageId: info.messageId, previewUrl }
   } catch (err) {
     console.error('[EmailService.sendCheckoutInvoiceEmail] Error dispatching checkout mail:', err.message)
+    await logEmailActivity({
+      success: false,
+      recipientEmail: recipientEmail || '',
+      emailLabel,
+      targetModel: 'Booking',
+      targetId: ref,
+      actorName: meta.actorName,
+      userId: meta.userId,
+      reason: err.message,
+    })
     return { success: false, error: err.message }
   }
 }
@@ -415,15 +568,34 @@ async function sendCheckoutInvoiceEmail(booking, payments = []) {
 /**
  * Trigger 3: Send One-Time Passcode (OTP) for Guest Password Reset
  */
-async function sendPasswordResetOtpEmail({ email, name, otp }) {
+async function sendPasswordResetOtpEmail({ email, name, otp }, meta = {}) {
+  const emailLabel = 'Verification OTP Email'
   try {
     if (!email) {
+      await logEmailActivity({
+        success: false,
+        recipientEmail: 'N/A',
+        emailLabel,
+        targetModel: 'User',
+        actorName: meta.actorName,
+        userId: meta.userId,
+        reason: 'No recipient email provided',
+      })
       return { success: false, reason: 'NO_RECIPIENT_EMAIL' }
     }
 
     const transporter = await getTransporter()
     if (!transporter) {
       console.log(`[EmailService] Simulation Mode: OTP for ${email} is: [${otp}]`)
+      await logEmailActivity({
+        success: false,
+        recipientEmail: email,
+        emailLabel,
+        targetModel: 'User',
+        actorName: meta.actorName,
+        userId: meta.userId,
+        reason: 'SMTP transporter unavailable',
+      })
       return { success: true, simulated: true, otp }
     }
 
@@ -461,22 +633,32 @@ async function sendPasswordResetOtpEmail({ email, name, otp }) {
 
     const sender = getSenderAddress('Stayza Security & Concierge', 'concierge@stayza.com')
 
-    const info = await transporter.sendMail({
-      from: sender,
-      to: email,
-      subject: `${otp} is your Stayza verification code`,
-      html,
+    const dispatchRes = await dispatchMailWithAudit({
+      transporter,
+      mailOptions: {
+        from: sender,
+        to: email,
+        subject: `${otp} is your Stayza verification code`,
+        html,
+      },
+      emailLabel,
+      recipientEmail: email,
+      targetModel: 'User',
+      meta,
     })
 
-    console.log(`[EmailService] Password reset OTP dispatched to ${email} (MessageId: ${info.messageId})`)
-    const previewUrl = nodemailer.getTestMessageUrl(info)
-    if (previewUrl) {
-      console.log(`[EmailService] Virtual Preview URL: ${previewUrl}`)
-    }
-
-    return { success: true, messageId: info.messageId, previewUrl, otp }
+    return { ...dispatchRes, otp }
   } catch (err) {
     console.error('[EmailService.sendPasswordResetOtpEmail] Error dispatching OTP email:', err.message)
+    await logEmailActivity({
+      success: false,
+      recipientEmail: email || '',
+      emailLabel,
+      targetModel: 'User',
+      actorName: meta.actorName,
+      userId: meta.userId,
+      reason: err.message,
+    })
     return { success: false, error: err.message, otp }
   }
 }

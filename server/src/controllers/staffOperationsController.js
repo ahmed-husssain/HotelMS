@@ -452,7 +452,10 @@ async function checkOutGuest(req, res) {
     // Transactional Email Dispatch: Send Final PDF Tax Invoice to guest (awaited for serverless resilience)
     try {
       const payments = await Payment.find({ bookingId: booking._id })
-      await sendCheckoutInvoiceEmail(booking, payments)
+      await sendCheckoutInvoiceEmail(booking, payments, {
+        actorName: req.user?.name || req.body?.actorName || 'Front Desk',
+        userId: req.user?._id || null,
+      })
     } catch (mailErr) {
       console.warn('[StaffOperations.checkOutGuest] Non-blocking email dispatch warning:', mailErr.message)
     }
@@ -598,11 +601,22 @@ async function sendBookingReceiptEmail(req, res) {
     const payments = await Payment.find({ bookingId: booking._id }).sort({ createdAt: -1 })
     const latestPayment = payments[0] || null
 
+    const mailMeta = {
+      actorName: req.user?.name || 'Front Desk Staff',
+      userId: req.user?._id || null,
+    }
+
     let result
     if (booking.status === 'CHECKED_OUT') {
-      result = await sendCheckoutInvoiceEmail(booking, payments)
+      result = await sendCheckoutInvoiceEmail(booking, payments, {
+        ...mailMeta,
+        emailLabel: 'Manual Checkout Invoice PDF',
+      })
     } else {
-      result = await sendBookingConfirmationEmail(booking, latestPayment)
+      result = await sendBookingConfirmationEmail(booking, latestPayment, {
+        ...mailMeta,
+        emailLabel: 'Manual Receipt PDF',
+      })
     }
 
     if (!result?.success) {

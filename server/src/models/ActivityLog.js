@@ -29,7 +29,7 @@ const activityLogSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      enum: ['RESERVATION', 'PMS_FRONT_DESK', 'HOUSEKEEPING', 'BILLING', 'MAINTENANCE', 'SECURITY', 'SYSTEM'],
+      enum: ['RESERVATION', 'PMS_FRONT_DESK', 'HOUSEKEEPING', 'BILLING', 'MAINTENANCE', 'SECURITY', 'EMAIL', 'SYSTEM'],
       default: 'SYSTEM',
       index: true,
     },
