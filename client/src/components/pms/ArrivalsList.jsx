@@ -23,6 +23,8 @@ export default function ArrivalsList({
     if (!q) return true
     return (
       (arr.guest && arr.guest.toLowerCase().includes(q)) ||
+      (arr.guestEmail && arr.guestEmail.toLowerCase().includes(q)) ||
+      (arr.email && arr.email.toLowerCase().includes(q)) ||
       (arr.roomNumber && arr.roomNumber.toLowerCase().includes(q)) ||
       (arr.phone && arr.phone.toLowerCase().includes(q)) ||
       (arr.safepayRef && arr.safepayRef.toLowerCase().includes(q))
@@ -35,6 +37,8 @@ export default function ArrivalsList({
     if (!q) return true
     return (
       (r.guest && r.guest.toLowerCase().includes(q)) ||
+      (r.guestEmail && r.guestEmail.toLowerCase().includes(q)) ||
+      (r.email && r.email.toLowerCase().includes(q)) ||
       (r.roomNumber && r.roomNumber.toLowerCase().includes(q)) ||
       (r.folioNumber && r.folioNumber.toLowerCase().includes(q))
     )
@@ -45,11 +49,16 @@ export default function ArrivalsList({
 
   const handleSendArrivalReceipt = async (arr) => {
     const bookingRef = arr.bookingReference || arr.bookingRef || `TH-${arr.roomNumber.replace(/\D/g, '')}-4832`
+    const targetEmail = arr.guestEmail || arr.email
     setSendingEmailRef(bookingRef)
     setEmailStatus(null)
     try {
-      const res = await sendStaffBookingReceipt(bookingRef, arr.guestEmail || arr.email)
-      setEmailStatus({ ref: bookingRef, success: true, message: `Receipt sent to ${arr.guest || 'guest'} ✓` })
+      const res = await sendStaffBookingReceipt(bookingRef, targetEmail)
+      setEmailStatus({
+        ref: bookingRef,
+        success: true,
+        message: res?.message || `Receipt sent to ${targetEmail || arr.guest || 'guest'} ✓`,
+      })
       setTimeout(() => setEmailStatus(null), 4000)
     } catch (err) {
       setEmailStatus({ ref: bookingRef, success: false, message: err.message || 'Failed to dispatch email' })
@@ -144,9 +153,14 @@ export default function ArrivalsList({
                           <strong className="font-serif-grand text-sm text-slate-900 block font-bold">
                             {arr.guest}
                           </strong>
-                          <span className="text-slate-500 text-[11px]">
+                          <span className="text-slate-500 text-[11px] block">
                             {arr.phone} &bull; {arr.nights || 1} {arr.nights === 1 ? 'Night' : 'Nights'}
                           </span>
+                          {(arr.guestEmail || arr.email) && (
+                            <span className="text-slate-600 text-[11px] font-mono block mt-0.5 truncate max-w-[230px]" title={arr.guestEmail || arr.email}>
+                              &#9993; {arr.guestEmail || arr.email}
+                            </span>
+                          )}
                         </td>
                         <td className="py-4 px-4">
                           <span className="text-slate-900 font-bold block">{arr.eta || 'Today'}</span>
@@ -256,6 +270,11 @@ export default function ArrivalsList({
                         <span>{arr.phone}</span>
                         <span className="text-slate-400 font-mono text-[10px]">{arr.safepayRef}</span>
                       </div>
+                      {(arr.guestEmail || arr.email) && (
+                        <div className="text-[11px] text-slate-600 font-mono truncate">
+                          &#9993; {arr.guestEmail || arr.email}
+                        </div>
+                      )}
                     </div>
 
                     {/* Financial Summary */}
@@ -372,9 +391,14 @@ export default function ArrivalsList({
                           <strong className="font-serif-grand text-sm text-slate-900 block font-bold">
                             {room.guest}
                           </strong>
-                          <span className="text-slate-500 text-[11px]">
+                          <span className="text-slate-500 text-[11px] block">
                             {room.phone || 'Phone verified'} &bull; {room.name}
                           </span>
+                          {(room.guestEmail || room.email) && (
+                            <span className="text-slate-600 text-[11px] font-mono block mt-0.5 truncate max-w-[230px]" title={room.guestEmail || room.email}>
+                              &#9993; {room.guestEmail || room.email}
+                            </span>
+                          )}
                         </td>
                         <td className="py-4 px-4">
                           <span className="text-slate-900 font-bold block">
@@ -463,6 +487,11 @@ export default function ArrivalsList({
                       <div className="text-[11px] text-slate-600 font-mono">
                         Stay: {checkInFormatted} &rarr; {checkOutFormatted}
                       </div>
+                      {(room.guestEmail || room.email) && (
+                        <div className="text-[11px] text-slate-600 font-mono truncate">
+                          &#9993; {room.guestEmail || room.email}
+                        </div>
+                      )}
                     </div>
 
                     {/* Financial Summary */}

@@ -776,6 +776,7 @@ export function HotelDataProvider({ children }) {
       id: `ARR-${Math.floor(900 + Math.random() * 100)}`,
       guest: bookingData.guestDossier.fullName,
       phone: bookingData.guestDossier.phone,
+      guestEmail: bookingData.guestDossier.email || null,
       roomNumber: `Suite ${bookingData.residence.roomNumber}`,
       tier: bookingData.residence.tier,
       eta: '14:00 PKT',
