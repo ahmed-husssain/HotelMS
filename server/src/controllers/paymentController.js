@@ -3,7 +3,27 @@ const jwt = require('jsonwebtoken')
 const Booking = require('../models/Booking')
 const Payment = require('../models/Payment')
 const User = require('../models/User')
+const ActivityLog = require('../models/ActivityLog')
 const { sendBookingConfirmationEmail } = require('../services/emailService')
+
+/**
+ * Helper: Record confirmed reservation in System History Logs (non-blocking)
+ */
+async function logReservationActivity(booking, advancePaid) {
+  try {
+    await ActivityLog.create({
+      userId: booking.guest || null,
+      actorName: booking.guestDetails?.name || 'Online Guest',
+      action: 'ONLINE_RESERVATION_CREATED',
+      category: 'RESERVATION',
+      targetModel: 'Booking',
+      targetId: booking._id.toString(),
+      details: `Safepay confirmed booking ${booking.bookingReference} for ${booking.roomNumber} (Advance PKR ${Number(advancePaid || 0).toLocaleString()}).`,
+    })
+  } catch (logErr) {
+    console.warn('[PaymentController] Non-fatal ActivityLog warning:', logErr.message)
+  }
+}
 
 const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? null : 'luxurystay_dev_jwt_secret_2026')
 
@@ -257,6 +277,8 @@ async function verifyCheckoutSession(req, res) {
       console.warn('[Socket.io Dispatch] Front-desk broadcast failed:', wsErr.message)
     }
 
+    await logReservationActivity(booking, advancePaid)
+
     // Transactional Email Dispatch: Send PDF confirmation to guest (awaited for serverless safety)
     try {
       await sendBookingConfirmationEmail(booking, paymentRecord)
@@ -376,6 +398,8 @@ async function handleWebhook(req, res) {
     } catch (wsErr) {
       console.warn('[Socket.io Webhook Dispatch] Alert failed:', wsErr.message)
     }
+
+    await logReservationActivity(booking, advancePaid)
 
     // Transactional Email Dispatch: Send PDF confirmation to guest (awaited for serverless safety)
     try {

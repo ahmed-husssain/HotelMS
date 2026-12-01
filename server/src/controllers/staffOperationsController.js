@@ -255,7 +255,10 @@ async function checkInGuest(req, res) {
 
     // Append to Activity Audit Trail
     await ActivityLog.create({
+      userId: req.user?._id || null,
+      actorName: req.user?.name || actorName || 'Front Desk',
       action: 'CHECKIN_COMPLETED',
+      category: 'PMS_FRONT_DESK',
       details: `Checked in ${booking.guestDetails?.name} to ${booking.roomNumber}. Ref: ${booking.bookingReference}`,
       targetModel: 'Booking',
       targetId: booking._id,
@@ -342,7 +345,10 @@ async function addFolioCharge(req, res) {
 
     // Append to Activity Audit Trail
     await ActivityLog.create({
+      userId: req.user?._id || null,
+      actorName: req.user?.name || 'Front Desk',
       action: 'FOLIO_CHARGE_POSTED',
+      category: 'PMS_FRONT_DESK',
       details: `Posted ${chargeTitle} (PKR ${chargeAmount.toLocaleString()}) to ${booking.bookingReference}`,
       targetModel: 'Booking',
       targetId: booking._id,
@@ -425,7 +431,10 @@ async function checkOutGuest(req, res) {
 
     // Append to Activity Audit Trail
     await ActivityLog.create({
+      userId: req.user?._id || null,
+      actorName: req.user?.name || req.body.actorName || 'Front Desk',
       action: 'CHECKOUT_COMPLETED',
+      category: 'PMS_FRONT_DESK',
       details: `Checked out ${booking.guestDetails?.name} from ${booking.roomNumber}. Balance settled: PKR ${balanceRemaining.toLocaleString()}`,
       targetModel: 'Booking',
       targetId: booking._id,
@@ -498,7 +507,10 @@ async function markNoShow(req, res) {
 
     // Append to Activity Audit Trail
     await ActivityLog.create({
+      userId: req.user?._id || null,
+      actorName: req.user?.name || actorName || 'Front Desk',
       action: 'NO_SHOW_RECORDED',
+      category: 'PMS_FRONT_DESK',
       details: `Guest ${booking.guestDetails?.name || 'Guest'} marked NO-SHOW for ${booking.bookingReference}. Suite ${booking.roomNumber} released to AVAILABLE. 30% deposit retained.`,
       targetModel: 'Booking',
       targetId: booking._id,

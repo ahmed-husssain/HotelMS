@@ -3,6 +3,7 @@ const Room = require('../models/Room')
 const Booking = require('../models/Booking')
 const Payment = require('../models/Payment')
 const User = require('../models/User')
+const ActivityLog = require('../models/ActivityLog')
 const { calculatePricing } = require('../services/pricingService')
 const { checkRoomAvailability } = require('../services/availabilityService')
 const { generateInvoicePDF } = require('../services/invoiceService')
@@ -348,6 +349,21 @@ async function confirmBooking(req, res) {
       notes: notes || 'Online 30% advance reservation deposit',
       paidAt: new Date(),
     })
+
+    // Audit Log: Record confirmed reservation
+    try {
+      await ActivityLog.create({
+        userId: booking.guest || null,
+        actorName: booking.guestDetails?.name || 'Online Guest',
+        action: 'ONLINE_RESERVATION_CREATED',
+        category: 'RESERVATION',
+        targetModel: 'Booking',
+        targetId: booking._id.toString(),
+        details: `Confirmed booking ${booking.bookingReference} for ${booking.roomNumber} (Advance PKR ${advancePaid.toLocaleString()}).`,
+      })
+    } catch (logErr) {
+      console.warn('[BookingController.confirmBooking] Audit log warning:', logErr.message)
+    }
 
     // Transactional Email Dispatch: Send PDF confirmation to guest (awaited for serverless safety)
     try {

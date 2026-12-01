@@ -2,13 +2,14 @@ import React, { useState, useEffect, useRef } from 'react'
 import { fetchAdminAuditLogs } from '../../services/api'
 
 const CATEGORIES = [
-  { id: 'ALL', label: 'All Categories' },
-  { id: 'EMAIL', label: 'Emails & Receipts' },
-  { id: 'SECURITY', label: 'Security & Logins' },
-  { id: 'RESERVATION', label: 'Bookings & Holds' },
-  { id: 'PMS', label: 'Front Desk Operations' },
-  { id: 'HOUSEKEEPING', label: 'Housekeeping' },
-  { id: 'SETTINGS', label: 'Prices & Settings' },
+  { id: 'ALL', label: 'All Categories', matches: null },
+  { id: 'EMAIL', label: 'Emails & Receipts', matches: ['EMAIL'] },
+  { id: 'SECURITY', label: 'Security & Logins', matches: ['SECURITY'] },
+  { id: 'RESERVATION', label: 'Bookings & Holds', matches: ['RESERVATION'] },
+  { id: 'PMS', label: 'Front Desk Operations', matches: ['PMS', 'PMS_FRONT_DESK', 'BILLING'] },
+  { id: 'HOUSEKEEPING', label: 'Housekeeping', matches: ['HOUSEKEEPING', 'MAINTENANCE'] },
+  { id: 'SETTINGS', label: 'Prices & Settings', matches: ['SETTINGS', 'INVENTORY'] },
+  { id: 'SYSTEM', label: 'System & General', matches: ['SYSTEM'] },
 ]
 
 export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
@@ -82,17 +83,20 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
       .replace(/\?ref=[^ &]*/g, '')
   }
 
+  const activeCategoryObj = CATEGORIES.find((c) => c.id === filterCategory)
+
   const filteredLogs = logs.filter((log) => {
-    if (filterCategory !== 'ALL' && log.category !== filterCategory) {
+    if (activeCategoryObj?.matches && !activeCategoryObj.matches.includes(log.category)) {
       return false
     }
     if (!searchQuery) return true
     const q = searchQuery.toLowerCase()
     return (
-      log.actor?.toLowerCase().includes(q) ||
-      log.action?.toLowerCase().includes(q) ||
-      log.details?.toLowerCase().includes(q) ||
-      log.id?.toLowerCase().includes(q)
+      String(log.actor || '').toLowerCase().includes(q) ||
+      String(log.action || '').toLowerCase().includes(q) ||
+      String(log.details || '').toLowerCase().includes(q) ||
+      String(log.category || '').toLowerCase().includes(q) ||
+      String(log.id || '').toLowerCase().includes(q)
     )
   })
 
@@ -126,9 +130,16 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
         return 'bg-blue-100 text-blue-950 border-blue-300'
       case 'CHECKIN_COMPLETED':
       case 'CHECKOUT_COMPLETED':
+      case 'ROOM_CLEANING_CERTIFIED':
         return 'bg-emerald-100 text-emerald-900 border-emerald-300'
+      case 'FOLIO_CHARGE_POSTED':
+      case 'ROOM_STATUS_CHANGED':
+        return 'bg-sky-100 text-sky-900 border-sky-300'
       case 'ROOM_RATE_UPDATED':
       case 'RATE_ADJUSTMENT':
+      case 'SUITE_CREATED':
+      case 'SUITE_UPDATED':
+      case 'MAINTENANCE_TICKET_CREATED':
         return 'bg-amber-100 text-amber-900 border-amber-300'
       case 'STAFF_ACCOUNT_CREATED':
       case 'STAFF_ACCOUNT_UPDATED':
@@ -136,7 +147,8 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
       case 'EMAIL_SENT':
         return 'bg-emerald-100 text-emerald-950 border-emerald-300'
       case 'EMAIL_FAILED':
-        return 'bg-red-100 text-red-900 border-red-300'
+      case 'NO_SHOW_RECORDED':
+      case 'SUITE_DELETED':
       case 'STAFF_ACCOUNT_DELETED':
       case 'STAFF_ACCOUNT_DEACTIVATED':
         return 'bg-red-100 text-red-900 border-red-300'
@@ -146,7 +158,7 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
   }
 
   return (
-    <div className="bg-white border border-slate-200/90 rounded-[2px] shadow-xs overflow-hidden">
+    <div className="bg-white border border-slate-200/90 rounded-[2px] shadow-xs">
       {/* 1. Header with Controls */}
       <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

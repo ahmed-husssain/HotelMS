@@ -157,9 +157,12 @@ async function certifyRoom(req, res) {
     try {
       await ActivityLog.create({
         userId: req.user?._id,
+        actorName: req.user?.name || 'Housekeeping Staff',
         action: 'ROOM_CLEANING_CERTIFIED',
+        category: 'HOUSEKEEPING',
+        targetModel: 'Room',
         targetId: task.room._id.toString(),
-        notes: `Turnover certified for ${task.roomNumber}. Room marked AVAILABLE.`,
+        details: `Turnover certified for ${task.roomNumber}. Room marked AVAILABLE.`,
       })
     } catch {}
 
@@ -221,9 +224,12 @@ async function createMaintenanceTicket(req, res) {
     try {
       await ActivityLog.create({
         userId: req.user?._id,
+        actorName: req.user?.name || 'Staff Member',
         action: 'MAINTENANCE_TICKET_CREATED',
+        category: 'MAINTENANCE',
+        targetModel: 'Room',
         targetId: room._id.toString(),
-        notes: `Maintenance ticket logged for ${normalized}: ${issueDescription}. Urgency: ${priority}.`,
+        details: `Maintenance ticket logged for ${normalized}: ${issueDescription}. Urgency: ${priority}.`,
       })
     } catch {}
 

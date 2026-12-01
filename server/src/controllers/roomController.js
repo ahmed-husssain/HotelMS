@@ -164,7 +164,9 @@ async function updateRoomStatus(req, res) {
 
     // 1. Audit trail
     await ActivityLog.create({
+      actorName: cleanerName || actor,
       action: status === 'AVAILABLE' ? 'ROOM_CLEANING_CERTIFIED' : 'ROOM_STATUS_CHANGED',
+      category: 'HOUSEKEEPING',
       details: `${room.roomNumber} transitioned from ${previousStatus} to ${status} by ${cleanerName || actor}`,
       targetModel: 'Room',
       targetId: room._id,
