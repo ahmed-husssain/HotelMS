@@ -74,6 +74,26 @@ export default function ArrivalsList({
           </span>
         </div>
 
+        {emailStatus && (
+          <div
+            className={`px-4 sm:px-5 py-2.5 border-b text-xs font-mono flex items-center justify-between gap-3 ${
+              emailStatus.success
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                : 'bg-red-50 border-red-200 text-red-900'
+            }`}
+          >
+            <span>{emailStatus.message}</span>
+            <button
+              type="button"
+              onClick={() => setEmailStatus(null)}
+              className="text-slate-500 hover:text-slate-800 font-bold cursor-pointer"
+              aria-label="Dismiss email notification"
+            >
+              &times;
+            </button>
+          </div>
+        )}
+
         {filteredArrivals.length === 0 ? (
           <div className="p-8 text-center text-xs font-mono text-slate-400">
             {q ? `No arrivals matching "${searchQuery}".` : 'No remaining arrivals in today’s queue.'}

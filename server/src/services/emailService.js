@@ -23,10 +23,11 @@ let cachedTransporter = null
 async function getTransporter() {
   if (cachedTransporter) return cachedTransporter
 
-  const host = process.env.SMTP_HOST
-  const port = parseInt(process.env.SMTP_PORT || '587', 10)
-  const user = process.env.SMTP_USER
-  const pass = process.env.SMTP_PASS
+  // Trim all SMTP env vars to protect against accidental leading/trailing tabs or spaces
+  const host = (process.env.SMTP_HOST || '').trim()
+  const port = parseInt((process.env.SMTP_PORT || '587').trim(), 10) || 587
+  const user = (process.env.SMTP_USER || '').trim()
+  const pass = (process.env.SMTP_PASS || '').trim()
 
   if (user && pass) {
     // Production / Configured SMTP (e.g., Gmail, SendGrid, Brevo, AWS SES)
@@ -57,6 +58,16 @@ async function getTransporter() {
     console.warn('[EmailService] Could not initialize Ethereal; emails will run in simulation mode:', err.message)
     return null
   }
+}
+
+/**
+ * Resolve clean, whitespace-trimmed sender header
+ */
+function getSenderAddress(fallbackLabel = 'Stayza Hotel & Resort', fallbackEmail = 'hello@stayza.com') {
+  const from = (process.env.SMTP_FROM || '').trim()
+  if (from) return from
+  const user = (process.env.SMTP_USER || '').trim() || fallbackEmail
+  return `"${fallbackLabel}" <${user}>`
 }
 
 /**
@@ -227,7 +238,7 @@ async function sendBookingConfirmationEmail(booking, payment) {
       contentHtml,
     })
 
-    const sender = process.env.SMTP_FROM || `"Stayza Hotel & Resort" <${process.env.SMTP_USER || 'hello@stayza.com'}>`
+    const sender = getSenderAddress('Stayza Hotel & Resort', 'hello@stayza.com')
 
     const info = await transporter.sendMail({
       from: sender,
@@ -372,7 +383,7 @@ async function sendCheckoutInvoiceEmail(booking, payments = []) {
       contentHtml,
     })
 
-    const sender = process.env.SMTP_FROM || `"Stayza Hotel & Resort" <${process.env.SMTP_USER || 'hello@stayza.com'}>`
+    const sender = getSenderAddress('Stayza Hotel & Resort', 'hello@stayza.com')
 
     const info = await transporter.sendMail({
       from: sender,
@@ -448,8 +459,10 @@ async function sendPasswordResetOtpEmail({ email, name, otp }) {
       contentHtml,
     })
 
+    const sender = getSenderAddress('Stayza Security & Concierge', 'concierge@stayza.com')
+
     const info = await transporter.sendMail({
-      from: `"Stayza Security & Concierge" <${process.env.SMTP_FROM || 'concierge@stayza.com'}>`,
+      from: sender,
       to: email,
       subject: `${otp} is your Stayza verification code`,
       html,
