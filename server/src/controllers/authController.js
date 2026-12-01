@@ -441,6 +441,153 @@ async function resetPasswordWithOtp(req, res) {
   }
 }
 
+/**
+ * @desc    Public Forgot Password — Send 6-digit OTP to user's email
+ * @route   POST /api/auth/forgot-password
+ * @access  Public (Rate-limited)
+ */
+async function forgotPassword(req, res) {
+  try {
+    const cleanEmail = String(req.body?.email || '').trim().toLowerCase()
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please enter a valid email address.',
+      })
+    }
+
+    const user = await User.findOne({ email: cleanEmail })
+    // Return neutral success when user is missing or inactive to prevent email enumeration
+    if (!user || user.isActive === false) {
+      return res.status(200).json({
+        success: true,
+        message: 'If an account exists for this email, a 6-digit verification code has been sent.',
+      })
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString()
+    user.resetPasswordOtp = otp
+    user.resetPasswordExpires = new Date(Date.now() + 10 * 60 * 1000)
+    await user.save()
+
+    const emailResult = await sendPasswordResetOtpEmail(
+      { email: user.email, name: user.name, otp },
+      { actorName: user.name || 'User', userId: user._id }
+    )
+
+    try {
+      await ActivityLog.create({
+        userId: user._id,
+        actorName: user.name || 'User',
+        action: 'USER_REQUEST_PASSWORD_OTP',
+        category: 'SECURITY',
+        targetModel: 'User',
+        targetId: user._id.toString(),
+        details: `Forgot password OTP requested for ${user.email}.`,
+      })
+    } catch (logErr) {
+      console.warn('[Auth] Non-fatal audit log warning:', logErr.message)
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'If an account exists for this email, a 6-digit verification code has been sent.',
+      data: {
+        expiresInSeconds: 600,
+        demoOtp: process.env.NODE_ENV !== 'production' || emailResult.simulated ? otp : undefined,
+      },
+    })
+  } catch (error) {
+    console.error('[AuthController.forgotPassword] Error:', error.message)
+    res.status(500).json({
+      success: false,
+      message: 'Failed to process password reset request. Please try again.',
+    })
+  }
+}
+
+/**
+ * @desc    Public Forgot Password — Verify email + 6-digit OTP and set new password
+ * @route   POST /api/auth/reset-forgot-password
+ * @access  Public (Rate-limited)
+ */
+async function resetForgotPassword(req, res) {
+  try {
+    const cleanEmail = String(req.body?.email || '').trim().toLowerCase()
+    const otp = String(req.body?.otp || '').trim()
+    const newPassword = String(req.body?.newPassword || '')
+
+    if (!cleanEmail || !otp || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email, 6-digit code, and new password are required.',
+      })
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'New password must be at least 6 characters long.',
+      })
+    }
+
+    const user = await User.findOne({ email: cleanEmail }).select('+password')
+    if (!user || !user.resetPasswordOtp || !user.resetPasswordExpires) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid or expired verification code. Please request a new code.',
+      })
+    }
+
+    if (new Date() > new Date(user.resetPasswordExpires)) {
+      user.resetPasswordOtp = null
+      user.resetPasswordExpires = null
+      await user.save()
+      return res.status(400).json({
+        success: false,
+        message: 'The verification code has expired. Please request a new one.',
+      })
+    }
+
+    if (user.resetPasswordOtp.trim() !== otp) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid verification code. Please check your email and try again.',
+      })
+    }
+
+    user.password = newPassword
+    user.resetPasswordOtp = null
+    user.resetPasswordExpires = null
+    await user.save()
+
+    try {
+      await ActivityLog.create({
+        userId: user._id,
+        actorName: user.name || 'User',
+        action: 'USER_PASSWORD_RESET_OTP',
+        category: 'SECURITY',
+        targetModel: 'User',
+        targetId: user._id.toString(),
+        details: `User ${user.email} reset forgotten password via email OTP verification.`,
+      })
+    } catch (logErr) {
+      console.warn('[Auth] Non-fatal audit log warning:', logErr.message)
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Password reset successful. You can now sign in with your new password.',
+    })
+  } catch (error) {
+    console.error('[AuthController.resetForgotPassword] Error:', error.message)
+    res.status(500).json({
+      success: false,
+      message: 'Failed to reset password. Please try again.',
+    })
+  }
+}
+
 module.exports = {
   login,
   register,
@@ -448,4 +595,6 @@ module.exports = {
   updatePassword,
   sendPasswordOtp,
   resetPasswordWithOtp,
+  forgotPassword,
+  resetForgotPassword,
 }

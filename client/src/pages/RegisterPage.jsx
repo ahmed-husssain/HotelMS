@@ -234,7 +234,7 @@ export default function RegisterPage() {
           )}
 
           {/* The Registration Form (noValidate disables generic browser bubbles) */}
-          <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+          <form onSubmit={handleSubmit} noValidate className="space-y-1.5">
             
             {/* Full Name */}
             <div>
@@ -258,15 +258,13 @@ export default function RegisterPage() {
                     : 'border-slate-300 focus:border-slate-900'
                 }`}
               />
-              {touched.name && errors.name && (
-                <span className="text-[10px] text-red-600 font-mono mt-1 block">
-                  {errors.name}
-                </span>
-              )}
+              <span className="text-[10px] text-red-600 font-mono mt-0.5 block min-h-[16px] leading-4">
+                {touched.name && errors.name ? errors.name : ''}
+              </span>
             </div>
 
             {/* Email & Phone Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1.5">
               <div>
                 <label
                   htmlFor="reg-email"
@@ -288,11 +286,9 @@ export default function RegisterPage() {
                       : 'border-slate-300 focus:border-slate-900'
                   }`}
                 />
-                {touched.email && errors.email && (
-                  <span className="text-[10px] text-red-600 font-mono mt-1 block">
-                    {errors.email}
-                  </span>
-                )}
+                <span className="text-[10px] text-red-600 font-mono mt-0.5 block min-h-[16px] leading-4">
+                  {touched.email && errors.email ? errors.email : ''}
+                </span>
               </div>
 
               <div>
@@ -316,16 +312,14 @@ export default function RegisterPage() {
                       : 'border-slate-300 focus:border-slate-900'
                   }`}
                 />
-                {touched.phone && errors.phone && (
-                  <span className="text-[10px] text-red-600 font-mono mt-1 block">
-                    {errors.phone}
-                  </span>
-                )}
+                <span className="text-[10px] text-red-600 font-mono mt-0.5 block min-h-[16px] leading-4">
+                  {touched.phone && errors.phone ? errors.phone : ''}
+                </span>
               </div>
             </div>
 
             {/* Passcode & Confirm Passcode Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1.5">
               <div>
                 <label
                   htmlFor="reg-pass"
@@ -369,11 +363,9 @@ export default function RegisterPage() {
                     )}
                   </button>
                 </div>
-                {touched.password && errors.password && (
-                  <span className="text-[10px] text-red-600 font-mono mt-1 block">
-                    {errors.password}
-                  </span>
-                )}
+                <span className="text-[10px] text-red-600 font-mono mt-0.5 block min-h-[16px] leading-4">
+                  {touched.password && errors.password ? errors.password : ''}
+                </span>
               </div>
 
               <div>
@@ -419,16 +411,14 @@ export default function RegisterPage() {
                     )}
                   </button>
                 </div>
-                {touched.confirmPassword && errors.confirmPassword && (
-                  <span className="text-[10px] text-red-600 font-mono mt-1 block">
-                    {errors.confirmPassword}
-                  </span>
-                )}
+                <span className="text-[10px] text-red-600 font-mono mt-0.5 block min-h-[16px] leading-4">
+                  {touched.confirmPassword && errors.confirmPassword ? errors.confirmPassword : ''}
+                </span>
               </div>
             </div>
 
             {/* Terms & Conditions */}
-            <div className="pt-1">
+            <div className="pt-0.5">
               <div className="flex items-start gap-2">
                 <input
                   id="reg-terms"
@@ -442,11 +432,9 @@ export default function RegisterPage() {
                   I agree to the Terms of Service and Privacy Policy.
                 </label>
               </div>
-              {touched.terms && errors.terms && (
-                <span className="text-[10px] text-red-600 font-mono mt-1 block">
-                  {errors.terms}
-                </span>
-              )}
+              <span className="text-[10px] text-red-600 font-mono mt-0.5 block min-h-[16px] leading-4">
+                {touched.terms && errors.terms ? errors.terms : ''}
+              </span>
             </div>
 
             {/* Create Account Button */}

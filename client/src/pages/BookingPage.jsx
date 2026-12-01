@@ -192,7 +192,7 @@ export default function BookingPage() {
     if (!cnicDigits) {
       errors.identificationNumber = 'CNIC / National ID is required'
     } else if (cnicDigits.length !== 13) {
-      errors.identificationNumber = `13 digits required (${cnicDigits.length}/13 entered — e.g. 42101-1234567-1)`
+      errors.identificationNumber = `13-digit CNIC required (${cnicDigits.length}/13 entered)`
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/

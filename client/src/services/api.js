@@ -84,6 +84,20 @@ export async function resetPasswordWithOtp(otp, newPassword) {
   })
 }
 
+export async function requestForgotPasswordOtp(email) {
+  return request('/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  })
+}
+
+export async function resetForgotPassword(email, otp, newPassword) {
+  return request('/auth/reset-forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email, otp, newPassword }),
+  })
+}
+
 // 1. Reservation & Pricing
 export async function fetchRoomQuote(roomId, checkInDate, checkOutDate) {
   return request('/bookings/quote', {

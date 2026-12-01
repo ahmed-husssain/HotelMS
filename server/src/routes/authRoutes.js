@@ -7,6 +7,8 @@ const {
   updatePassword,
   sendPasswordOtp,
   resetPasswordWithOtp,
+  forgotPassword,
+  resetForgotPassword,
 } = require('../controllers/authController')
 const { protect } = require('../middleware/auth')
 const { loginLimiter, registerLimiter } = require('../middleware/rateLimiter')
@@ -18,6 +20,8 @@ const { loginLimiter, registerLimiter } = require('../middleware/rateLimiter')
 // Public Endpoints (Protected by sliding-window rate limiters)
 router.post('/login', loginLimiter, login)
 router.post('/register', registerLimiter, register)
+router.post('/forgot-password', loginLimiter, forgotPassword)
+router.post('/reset-forgot-password', loginLimiter, resetForgotPassword)
 
 // Authenticated Endpoints
 router.get('/me', protect, getMe)

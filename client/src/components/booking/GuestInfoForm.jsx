@@ -92,11 +92,13 @@ export default function GuestInfoForm({
                 : 'border-slate-200 focus:border-slate-900 focus:ring-1 focus:ring-slate-900'
             }`}
           />
-          {touched.fullName && errors.fullName && (
-            <p className="text-[11px] font-mono text-rose-600 mt-1 flex items-center gap-1">
-              <span>&bull;</span> {errors.fullName}
-            </p>
-          )}
+          <p className="text-[11px] font-mono text-rose-600 mt-1 min-h-[16px] leading-4 flex items-center gap-1">
+            {touched.fullName && errors.fullName ? (
+              <>
+                <span>&bull;</span> {errors.fullName}
+              </>
+            ) : null}
+          </p>
         </div>
 
         {/* 2. CNIC / National ID */}
@@ -134,11 +136,13 @@ export default function GuestInfoForm({
                 : 'border-slate-200 focus:border-slate-900 focus:ring-1 focus:ring-slate-900'
             }`}
           />
-          {touched.identificationNumber && errors.identificationNumber && (
-            <p className="text-[11px] font-mono text-rose-600 mt-1 flex items-center gap-1">
-              <span>&bull;</span> {errors.identificationNumber}
-            </p>
-          )}
+          <p className="text-[11px] font-mono text-rose-600 mt-1 min-h-[16px] leading-4 flex items-center gap-1">
+            {touched.identificationNumber && errors.identificationNumber ? (
+              <>
+                <span>&bull;</span> {errors.identificationNumber}
+              </>
+            ) : null}
+          </p>
         </div>
 
         {/* 3. Email */}
@@ -160,11 +164,13 @@ export default function GuestInfoForm({
                 : 'border-slate-200 focus:border-slate-900 focus:ring-1 focus:ring-slate-900'
             }`}
           />
-          {touched.email && errors.email && (
-            <p className="text-[11px] font-mono text-rose-600 mt-1 flex items-center gap-1">
-              <span>&bull;</span> {errors.email}
-            </p>
-          )}
+          <p className="text-[11px] font-mono text-rose-600 mt-1 min-h-[16px] leading-4 flex items-center gap-1">
+            {touched.email && errors.email ? (
+              <>
+                <span>&bull;</span> {errors.email}
+              </>
+            ) : null}
+          </p>
         </div>
 
         {/* 4. Phone Number */}
@@ -186,11 +192,13 @@ export default function GuestInfoForm({
                 : 'border-slate-200 focus:border-slate-900 focus:ring-1 focus:ring-slate-900'
             }`}
           />
-          {touched.phone && errors.phone && (
-            <p className="text-[11px] font-mono text-rose-600 mt-1 flex items-center gap-1">
-              <span>&bull;</span> {errors.phone}
-            </p>
-          )}
+          <p className="text-[11px] font-mono text-rose-600 mt-1 min-h-[16px] leading-4 flex items-center gap-1">
+            {touched.phone && errors.phone ? (
+              <>
+                <span>&bull;</span> {errors.phone}
+              </>
+            ) : null}
+          </p>
         </div>
 
         {/* 5. Account Password & Access (Always rendered for consistency across all suites) */}

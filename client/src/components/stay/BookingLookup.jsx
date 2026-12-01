@@ -114,7 +114,7 @@ export default function BookingLookup({
               )}
             </div>
 
-            <form onSubmit={handleFormSubmit} noValidate className="space-y-3">
+            <form onSubmit={handleFormSubmit} noValidate className="space-y-2">
               <div>
                 <label className="text-[10px] font-mono tracking-wider font-semibold text-slate-500 uppercase block mb-1">
                   Booking Reference Code
@@ -134,11 +134,9 @@ export default function BookingLookup({
                       : 'border-slate-300 focus:border-slate-900'
                   }`}
                 />
-                {localError && (
-                  <span className="text-[10px] text-red-600 font-mono mt-1 block">
-                    {localError}
-                  </span>
-                )}
+                <span className="text-[10px] text-red-600 font-mono mt-1 block min-h-[16px] leading-4">
+                  {localError || ''}
+                </span>
               </div>
 
               {searchError && (
