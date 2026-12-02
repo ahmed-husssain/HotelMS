@@ -10,6 +10,7 @@ const {
   updateInStaySettings,
   addIncidental,
   updateIncidentalStatus,
+  cancelIncidental,
   requestCheckout,
   submitFeedback,
   downloadInvoice,
@@ -35,6 +36,7 @@ router.get('/lookup', lookupBooking)
 router.post('/:reference/unlock', protect, verifyBookingOwnerOrStaff, toggleDigitalKey)
 router.patch('/:reference/settings', protect, verifyBookingOwnerOrStaff, updateInStaySettings)
 router.post('/:reference/incidentals', protect, verifyBookingOwnerOrStaff, addIncidental)
+router.delete('/:reference/incidentals/:incidentalId', protect, verifyBookingOwnerOrStaff, cancelIncidental)
 router.patch('/:reference/incidentals/:incidentalId/status', protect, authorize('housekeeping', 'receptionist', 'admin'), updateIncidentalStatus)
 router.post('/:reference/request-checkout', protect, verifyBookingOwnerOrStaff, requestCheckout)
 router.post('/:reference/feedback', protect, verifyBookingOwnerOrStaff, submitFeedback)

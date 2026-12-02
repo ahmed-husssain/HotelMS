@@ -12,6 +12,7 @@ import {
   toggleDigitalDoor,
   updateStaySettings,
   orderStayService,
+  cancelStayService,
   requestStayCheckout,
   submitStayFeedback,
   updatePassword,
@@ -621,11 +622,12 @@ export default function GuestPortalPage() {
   const [reviewComment, setReviewComment] = useState('')
   const [reviewSubmitted, setReviewSubmitted] = useState(false)
 
-  // Financial Calculations
+  // Financial Calculations (only DELIVERED services are billed)
   const financials = useMemo(() => {
     const roomRate = currentBooking.residence?.nightlyRate || 110000
     const roomSubtotal = roomRate * currentBooking.nights
-    const servicesTotal = orderedServices.reduce((sum, item) => sum + item.price, 0)
+    const deliveredServices = orderedServices.filter((s) => (s.status || 'PENDING').toUpperCase() === 'DELIVERED')
+    const servicesTotal = deliveredServices.reduce((sum, item) => sum + (item.price || 0), 0)
     const netSubtotal = roomSubtotal + servicesTotal
     const totalStayAmount = netSubtotal
     const advancePaid = Math.round((roomSubtotal + currentBooking.initialServices.reduce((s, i) => s + i.price, 0)) * 0.3)
@@ -641,20 +643,25 @@ export default function GuestPortalPage() {
   }, [currentBooking, orderedServices])
 
   // Formatted booking payload for Invoice Preview
-  const invoiceBookingData = useMemo(() => ({
-    bookingRef: currentBooking.bookingRef || 'TH-301-9041',
-    residence: currentBooking.residence || RESIDENCES[0],
-    guestName: currentBooking.guestName,
-    guestPhone: currentBooking.guestPhone,
-    guestEmail: currentBooking.guestEmail,
-    nights: currentBooking.nights,
-    safepayRef: currentBooking.safepayRef || 'SPF-892104',
-    suiteSubtotal: financials.roomSubtotal,
-    selectedAddons: [],
-    diningOrders: orderedServices.filter((s) => s.price > 0).map((s) => ({ title: s.title, price: s.price })),
-    advance: financials.advancePaid,
-    status: 'CONFIRMED',
-  }), [currentBooking, financials, orderedServices])
+  const invoiceBookingData = useMemo(() => {
+    const deliveredOrders = orderedServices.filter(
+      (s) => (s.price || 0) > 0 && (s.status || 'PENDING').toUpperCase() === 'DELIVERED'
+    )
+    return {
+      bookingRef: currentBooking.bookingRef || 'TH-301-9041',
+      residence: currentBooking.residence || RESIDENCES[0],
+      guestName: currentBooking.guestName,
+      guestPhone: currentBooking.guestPhone,
+      guestEmail: currentBooking.guestEmail,
+      nights: currentBooking.nights,
+      safepayRef: currentBooking.safepayRef || 'SPF-892104',
+      suiteSubtotal: financials.roomSubtotal,
+      selectedAddons: currentBooking.selectedAddons || [],
+      diningOrders: deliveredOrders.map((s) => ({ title: s.title, price: s.price })),
+      advance: financials.advancePaid,
+      status: 'CONFIRMED',
+    }
+  }, [currentBooking, financials, orderedServices])
 
   // Lookup Form Submission
   const handleLookupSubmit = async (e) => {
@@ -856,9 +863,24 @@ export default function GuestPortalPage() {
       service.category
     )
 
-    setServiceFeedbackNotice(`Request sent to front desk: "${service.title}" added to your bill.`)
-    toast.success(`"${service.title}" added to your room bill`, 'Service Requested')
+    setServiceFeedbackNotice(`Request sent to front desk: "${service.title}" (will be billed upon delivery).`)
+    toast.success(`"${service.title}" sent to Housekeeping`, 'Order Placed')
     setTimeout(() => setServiceFeedbackNotice(''), 4500)
+  }
+
+  // Cancel a PENDING service order before delivery
+  const handleCancelOrder = async (item) => {
+    try {
+      const res = await cancelStayService(currentBooking.bookingRef, item.id)
+      if (res?.success && Array.isArray(res.data)) {
+        setOrderedServices(res.data)
+      } else {
+        setOrderedServices((prev) => prev.filter((s) => s.id !== item.id))
+      }
+      toast.info(`"${item.title}" order cancelled.`, 'Order Cancelled')
+    } catch (err) {
+      toast.error(err.message || 'Could not cancel order.', 'Cancel Failed')
+    }
   }
 
   // Fluid iOS-style Do Not Disturb toggle
@@ -1547,12 +1569,23 @@ export default function GuestPortalPage() {
                               <span className={`font-mono text-xs font-extrabold block ${isDark ? 'text-white' : 'text-slate-950'}`}>
                                 {item.price === 0 ? 'Complimentary' : `PKR ${Number(item.price).toLocaleString()}`}
                               </span>
-                              <span className={`text-[10px] font-bold uppercase tracking-wide flex items-center justify-end gap-1 ${
-                                isDelivered ? 'text-emerald-700' : 'text-amber-600'
-                              }`}>
-                                <span>{isDelivered ? 'Delivered' : 'Pending'}</span>
-                                <span>{isDelivered ? '✓' : '•'}</span>
-                              </span>
+                              <div className="flex items-center justify-end gap-2 mt-0.5">
+                                <span className={`text-[10px] font-bold uppercase tracking-wide flex items-center gap-1 ${
+                                  isDelivered ? 'text-emerald-700' : 'text-amber-600'
+                                }`}>
+                                  <span>{isDelivered ? 'Delivered' : 'Pending'}</span>
+                                  <span>{isDelivered ? '✓' : '•'}</span>
+                                </span>
+                                {!isDelivered && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCancelOrder(item)}
+                                    className="text-[10px] font-mono font-bold uppercase text-rose-600 hover:text-rose-800 underline cursor-pointer"
+                                  >
+                                    Cancel
+                                  </button>
+                                )}
+                              </div>
                             </div>
                           </div>
                         )

@@ -537,10 +537,6 @@ async function addIncidental(req, res) {
     }
 
     booking.incidentals.push(newIncidental)
-    if (booking.pricingSnapshot && cleanPrice > 0) {
-      booking.pricingSnapshot.totalAmount = (booking.pricingSnapshot.totalAmount || 0) + cleanPrice
-      booking.pricingSnapshot.balanceDue = (booking.pricingSnapshot.balanceDue || 0) + cleanPrice
-    }
     await booking.save()
 
     const payload = {
@@ -599,10 +595,18 @@ async function updateIncidentalStatus(req, res) {
       return res.status(404).json({ success: false, message: 'Service request not found' })
     }
 
+    const prevStatus = item.status || 'PENDING'
     const actorName = req.user?.name || 'Housekeeping Staff'
     item.status = nextStatus
     item.deliveredAt = nextStatus === 'DELIVERED' ? new Date() : null
     item.deliveredBy = nextStatus === 'DELIVERED' ? actorName : ''
+
+    // Bill the guest only once the service is actually DELIVERED
+    if (prevStatus !== 'DELIVERED' && nextStatus === 'DELIVERED' && booking.pricingSnapshot && (item.price || 0) > 0) {
+      booking.pricingSnapshot.totalAmount = (booking.pricingSnapshot.totalAmount || 0) + item.price
+      booking.pricingSnapshot.balanceDue = (booking.pricingSnapshot.balanceDue || 0) + item.price
+    }
+
     booking.markModified('incidentals')
     await booking.save()
 
@@ -644,6 +648,55 @@ async function updateIncidentalStatus(req, res) {
     })
   } catch (error) {
     console.error('[BookingController.updateIncidentalStatus] Error:', error.message)
+    res.status(500).json({ success: false, message: error.message })
+  }
+}
+
+// @desc    Cancel a PENDING in-stay service order (Guest / Staff)
+// @route   DELETE /api/bookings/:reference/incidentals/:incidentalId
+// @access  Private (Booking Owner or Staff)
+async function cancelIncidental(req, res) {
+  try {
+    const { reference, incidentalId } = req.params
+    const booking = await Booking.findOne({ bookingReference: reference })
+    if (!booking) {
+      return res.status(404).json({ success: false, message: 'Reservation not found' })
+    }
+
+    const idx = (booking.incidentals || []).findIndex((i) => i.id === incidentalId)
+    if (idx === -1) {
+      return res.status(404).json({ success: false, message: 'Service order not found' })
+    }
+
+    const item = booking.incidentals[idx]
+    if ((item.status || 'PENDING') === 'DELIVERED') {
+      return res.status(400).json({
+        success: false,
+        message: 'Delivered orders cannot be cancelled.',
+      })
+    }
+
+    booking.incidentals.splice(idx, 1)
+    await booking.save()
+
+    try {
+      const io = req.app?.get('io')
+      if (io) {
+        io.emit('service:cancelled', {
+          id: incidentalId,
+          bookingReference: booking.bookingReference,
+          roomNumber: booking.roomNumber,
+        })
+      }
+    } catch {}
+
+    res.status(200).json({
+      success: true,
+      message: 'Pending service order cancelled.',
+      data: booking.incidentals,
+    })
+  } catch (error) {
+    console.error('[BookingController.cancelIncidental] Error:', error.message)
     res.status(500).json({ success: false, message: error.message })
   }
 }
@@ -809,6 +862,7 @@ module.exports = {
   updateInStaySettings,
   addIncidental,
   updateIncidentalStatus,
+  cancelIncidental,
   requestCheckout,
   submitFeedback,
   downloadInvoice,

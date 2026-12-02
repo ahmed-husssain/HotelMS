@@ -152,6 +152,12 @@ export async function updateServiceOrderStatus(reference, incidentalId, status =
   })
 }
 
+export async function cancelStayService(reference, incidentalId) {
+  return request(`/bookings/${encodeURIComponent(reference)}/incidentals/${encodeURIComponent(incidentalId)}`, {
+    method: 'DELETE',
+  })
+}
+
 export async function requestStayCheckout(reference) {
   return request(`/bookings/${encodeURIComponent(reference)}/request-checkout`, {
     method: 'POST',

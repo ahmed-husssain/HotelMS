@@ -24,7 +24,7 @@ const incidentalSchema = new mongoose.Schema(
     addedBy: { type: String, default: 'In-House Guest' },
     status: {
       type: String,
-      enum: ['PENDING', 'DELIVERED'],
+      enum: ['PENDING', 'DELIVERED', 'CANCELLED'],
       default: 'PENDING',
     },
     deliveredAt: { type: Date, default: null },
