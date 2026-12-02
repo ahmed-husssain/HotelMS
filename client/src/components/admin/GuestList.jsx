@@ -76,10 +76,17 @@ export const INITIAL_GUEST_PROFILES = [
   },
 ]
 
+function formatStayDate(val, fallback) {
+  if (!val) return fallback
+  const d = new Date(val)
+  if (Number.isNaN(d.getTime())) return String(val)
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
 export default function GuestList() {
   const { showToast } = useToast()
-  const [guests, setGuests] = useState(INITIAL_GUEST_PROFILES)
-  const [loading, setLoading] = useState(false)
+  const [guests, setGuests] = useState([])
+  const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [tierFilter, setTierFilter] = useState('ALL')
   const [isTierOpen, setIsTierOpen] = useState(false)
@@ -400,15 +407,15 @@ export default function GuestList() {
 
                 <div>
                   <span className="text-[10px] text-slate-400 block uppercase">Check-In</span>
-                  <span className="text-slate-700 block mt-0.5">
-                    {selectedGuest.checkInDate || '24 Nov 2026 (14:00)'}
+                  <span className="text-slate-800 font-semibold block mt-0.5">
+                    {formatStayDate(selectedGuest.checkInDate, '24 Nov 2026')}
                   </span>
                 </div>
 
                 <div>
                   <span className="text-[10px] text-slate-400 block uppercase">Check-Out</span>
-                  <span className="text-slate-700 block mt-0.5">
-                    {selectedGuest.checkOutDate || '28 Nov 2026 (12:00)'} ({selectedGuest.numberOfNights || 4} Nights)
+                  <span className="text-slate-800 font-semibold block mt-0.5">
+                    {formatStayDate(selectedGuest.checkOutDate, '28 Nov 2026')} ({selectedGuest.numberOfNights || 4} {(selectedGuest.numberOfNights || 4) === 1 ? 'Night' : 'Nights'})
                   </span>
                 </div>
               </div>
