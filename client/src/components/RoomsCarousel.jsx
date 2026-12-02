@@ -300,6 +300,7 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
             }`}
           >
             {String(selectedIndex + 1).padStart(2, '0')} / {String(gallery.length).padStart(2, '0')}
+            {gallery[selectedIndex]?.caption ? ` • ${gallery[selectedIndex].caption}` : ''}
           </span>
         </div>
 
@@ -333,7 +334,7 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
         </div>
 
         {/* Unified Lower-Third Editorial Interface — The Pure Whisper (Clean, Calm, Borderless) */}
-        <div className="absolute inset-x-0 bottom-0 z-20 pointer-events-none bg-gradient-to-t from-black/50 via-black/15 to-transparent pt-10 sm:pt-14 pb-4 sm:pb-5 px-3.5 sm:px-6">
+        <div className="absolute inset-x-0 bottom-0 z-20 pointer-events-none bg-gradient-to-t from-black/70 via-black/25 to-transparent pt-10 sm:pt-14 pb-3.5 sm:pb-5 px-3 sm:px-6">
           <div className="flex flex-col gap-2">
             
             {/* Left: Suite Name & Clean Whisper Specs */}
@@ -354,11 +355,11 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
             </div>
 
             {/* Bottom Row: Clean Price & Signature Kinetic Reserve Button */}
-            <div className="flex items-center justify-between gap-3 shrink-0 pt-1 border-t border-white/10">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/10 min-w-0">
               <div className="font-mono">
                 <div className="flex items-baseline gap-1 text-white">
                   <span className="text-[10px] text-slate-300 font-medium">PKR</span>
-                  <span className="text-xl sm:text-2xl font-bold text-[#FFF0CA] tracking-tight">
+                  <span className="text-lg sm:text-2xl font-bold text-[#FFF0CA] tracking-tight">
                     {residence.nightlyRate.toLocaleString()}
                   </span>
                   <span className="text-[10px] text-slate-300 font-normal">/ nt</span>

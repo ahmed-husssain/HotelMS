@@ -273,8 +273,8 @@ const BUTLER_SERVICES = [
   {
     id: 'concierge-1',
     category: 'Transport',
-    title: 'Private Chauffeur Airport Transfer',
-    description: 'Private luxury sedan with chilled refreshments and valet luggage handling directly to your suite.',
+    title: 'Airport Pick & Drop',
+    description: 'Private sedan with refreshments and luggage help straight to your suite.',
     price: 12000,
     timeEst: 'Scheduled Pickup',
     image: '/Images/concierge/private-chauffeur.webp',
@@ -282,8 +282,8 @@ const BUTLER_SERVICES = [
   {
     id: 'concierge-2',
     category: 'Transport',
-    title: 'Coastal Helipad VIP Transfer',
-    description: 'Direct helicopter connection between estate helipad and Karachi Jinnah International Airport.',
+    title: 'Helipad Transfer',
+    description: 'Direct helicopter ride between the hotel helipad and the airport.',
     price: 25000,
     timeEst: 'Scheduled Flight',
     image: '/Images/concierge/coastal-helipad.webp',
@@ -291,8 +291,8 @@ const BUTLER_SERVICES = [
   {
     id: 'concierge-3',
     category: 'Experience',
-    title: 'Private Sunset Coastal Boat Tour (2 Hours)',
-    description: 'Private coastal boat cruise along the cliffs with evening refreshments.',
+    title: 'Sunset Boat Tour (2 Hrs)',
+    description: 'Private evening boat ride along the coast with light refreshments.',
     price: 35000,
     timeEst: '17:00 – 19:00 PKT',
     image: '/Images/concierge/sunset-boat-tour.webp',
@@ -300,8 +300,8 @@ const BUTLER_SERVICES = [
   {
     id: 'concierge-4',
     category: 'Experience',
-    title: 'Beachside Stargazing Firepit Setup',
-    description: 'Private cliffside fire pit setup with warm cedar blankets and herbal tea infusions.',
+    title: 'Evening Bonfire Setup',
+    description: 'Private outdoor bonfire setup with warm blankets and herbal tea.',
     price: 8500,
     timeEst: 'Evening Setup',
     image: '/Images/concierge/stargazing-firepit.webp',
