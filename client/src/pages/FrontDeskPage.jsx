@@ -43,6 +43,7 @@ export default function FrontDeskPage() {
   const [activeTab, setActiveTab] = useState('QUEUE')
   const [roomFilter, setRoomFilter] = useState('ALL')
   const [orderStatusFilter, setOrderStatusFilter] = useState('ALL') // 'ALL' | 'PENDING' | 'DELIVERED'
+  const [orderTimeSort, setOrderTimeSort] = useState('OLDEST') // 'OLDEST' | 'NEWEST'
   const [searchQuery, setSearchQuery] = useState('')
 
   const locationFilteredRequests = useMemo(() => {
@@ -65,8 +66,15 @@ export default function FrontDeskPage() {
           String(r.request || r.title || '').toLowerCase().includes(q)
       )
     }
-    return list
-  }, [locationFilteredRequests, orderStatusFilter, searchQuery])
+    return [...list].sort((a, b) => {
+      const aPending = (a.status || 'PENDING').toUpperCase() === 'PENDING' ? 0 : 1
+      const bPending = (b.status || 'PENDING').toUpperCase() === 'PENDING' ? 0 : 1
+      if (aPending !== bPending) return aPending - bPending
+      const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0
+      const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0
+      return orderTimeSort === 'OLDEST' ? aTime - bTime : bTime - aTime
+    })
+  }, [locationFilteredRequests, orderStatusFilter, orderTimeSort, searchQuery])
 
   const pendingOrdersCount = useMemo(() => {
     return locationFilteredRequests.filter((r) => (r.status || 'PENDING').toUpperCase() === 'PENDING').length
@@ -428,6 +436,13 @@ export default function FrontDeskPage() {
                     </button>
                   )
                 })}
+                <button
+                  type="button"
+                  onClick={() => setOrderTimeSort((prev) => (prev === 'OLDEST' ? 'NEWEST' : 'OLDEST'))}
+                  className="px-3 py-1.5 rounded-lg text-[11px] font-mono uppercase font-bold tracking-wider cursor-pointer transition-colors border min-h-[34px] bg-slate-100 text-slate-800 border-slate-200 hover:border-slate-400"
+                >
+                  {orderTimeSort === 'OLDEST' ? 'Time: Oldest First' : 'Time: Newest First'}
+                </button>
               </div>
             </div>
 

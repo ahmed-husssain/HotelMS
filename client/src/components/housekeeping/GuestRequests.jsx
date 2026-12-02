@@ -59,9 +59,21 @@ function getCityDisplay(req) {
   }
 }
 
+function getElapsedLabel(req) {
+  const ts = req.createdAt ? new Date(req.createdAt).getTime() : 0
+  if (!ts || Number.isNaN(ts)) return req.time || req.requestedAt || 'Just now'
+  const diffMin = Math.max(0, Math.floor((Date.now() - ts) / 60000))
+  if (diffMin < 1) return 'Just now'
+  if (diffMin < 60) return `${diffMin}m ago`
+  const hrs = Math.floor(diffMin / 60)
+  const mins = diffMin % 60
+  return mins > 0 ? `${hrs}h ${mins}m ago` : `${hrs}h ago`
+}
+
 export default function GuestRequests({ requests = [], onMarkDelivered, defaultCity = 'all' }) {
   const [selectedCity, setSelectedCity] = useState(defaultCity === 'sindh-coast' ? 'sindh' : defaultCity)
   const [statusFilter, setStatusFilter] = useState('ALL') // 'ALL' | 'PENDING' | 'DELIVERED'
+  const [timeSort, setTimeSort] = useState('OLDEST') // 'OLDEST' (FIFO) | 'NEWEST'
 
   // Keep in sync if parent changes location filter
   useEffect(() => {
@@ -76,9 +88,19 @@ export default function GuestRequests({ requests = [], onMarkDelivered, defaultC
   }, [requests, selectedCity])
 
   const filteredRequests = useMemo(() => {
-    if (statusFilter === 'ALL') return cityRequests
-    return cityRequests.filter((r) => (r.status || 'PENDING').toUpperCase() === statusFilter)
-  }, [cityRequests, statusFilter])
+    const list = statusFilter === 'ALL'
+      ? [...cityRequests]
+      : cityRequests.filter((r) => (r.status || 'PENDING').toUpperCase() === statusFilter)
+
+    return list.sort((a, b) => {
+      const aPending = (a.status || 'PENDING').toUpperCase() === 'PENDING' ? 0 : 1
+      const bPending = (b.status || 'PENDING').toUpperCase() === 'PENDING' ? 0 : 1
+      if (aPending !== bPending) return aPending - bPending
+      const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0
+      const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0
+      return timeSort === 'OLDEST' ? aTime - bTime : bTime - aTime
+    })
+  }, [cityRequests, statusFilter, timeSort])
 
   const pendingCount = cityRequests.filter((r) => (r.status || 'PENDING').toUpperCase() === 'PENDING').length
   const deliveredCount = Math.max(0, cityRequests.length - pendingCount)
@@ -129,32 +151,57 @@ export default function GuestRequests({ requests = [], onMarkDelivered, defaultC
         </div>
       </div>
 
-      {/* Status Filter Bar */}
-      <div className="px-3.5 sm:px-5 py-2 bg-white border-b border-slate-100 flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
-        <span className="text-[10px] text-slate-400 uppercase tracking-widest font-bold mr-1">
-          Status:
-        </span>
-        {[
-          { id: 'ALL', label: `All (${cityRequests.length})` },
-          { id: 'PENDING', label: `Pending (${pendingCount})` },
-          { id: 'DELIVERED', label: `Delivered (${deliveredCount})` },
-        ].map((f) => {
-          const active = statusFilter === f.id
-          return (
+      {/* Status & Time Sort Bar */}
+      <div className="px-3.5 sm:px-5 py-2 bg-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[10px] text-slate-400 uppercase tracking-widest font-bold mr-1">
+            Status:
+          </span>
+          {[
+            { id: 'ALL', label: `All (${cityRequests.length})` },
+            { id: 'PENDING', label: `Pending (${pendingCount})` },
+            { id: 'DELIVERED', label: `Delivered (${deliveredCount})` },
+          ].map((f) => {
+            const active = statusFilter === f.id
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setStatusFilter(f.id)}
+                className={`px-3 py-1 rounded-[2px] uppercase font-bold tracking-wider transition-colors cursor-pointer border ${
+                  active
+                    ? 'bg-slate-900 text-[#FFF0CA] border-slate-900'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+                }`}
+              >
+                {f.label}
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <span className="text-[10px] text-slate-400 uppercase tracking-widest font-bold mr-1">
+            Time:
+          </span>
+          {[
+            { id: 'OLDEST', label: 'Oldest First' },
+            { id: 'NEWEST', label: 'Newest First' },
+          ].map((s) => (
             <button
-              key={f.id}
+              key={s.id}
               type="button"
-              onClick={() => setStatusFilter(f.id)}
-              className={`px-3 py-1 rounded-[2px] uppercase font-bold tracking-wider transition-colors cursor-pointer border ${
-                active
+              onClick={() => setTimeSort(s.id)}
+              className={`px-2.5 py-1 rounded-[2px] uppercase font-bold tracking-wider transition-colors cursor-pointer border ${
+                timeSort === s.id
                   ? 'bg-slate-900 text-[#FFF0CA] border-slate-900'
                   : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
               }`}
             >
-              {f.label}
+              {s.label}
             </button>
-          )
-        })}
+          ))}
+        </div>
       </div>
 
       {filteredRequests.length === 0 ? (
@@ -201,10 +248,10 @@ export default function GuestRequests({ requests = [], onMarkDelivered, defaultC
                     {req.request}
                   </div>
 
-                  {/* Line 3: City & Request ID + Slim Action Button */}
+                  {/* Line 3: City, Time & Request ID + Slim Action Button */}
                   <div className="flex items-center justify-between pt-0.5 text-[10px] font-mono">
-                    <span className="text-slate-400">
-                      {getCityDisplay(req)} &bull; #{req.id}
+                    <span className="text-slate-500">
+                      {getCityDisplay(req)} &bull; {req.time || 'Just now'} ({getElapsedLabel(req)})
                     </span>
                     {isPending ? (
                       <button
@@ -236,6 +283,7 @@ export default function GuestRequests({ requests = [], onMarkDelivered, defaultC
                   <th className="py-3 px-4 whitespace-nowrap">City</th>
                   <th className="py-3 px-4 whitespace-nowrap">Guest Name</th>
                   <th className="py-3 px-4">Service Requested</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Requested Time</th>
                   <th className="py-3 px-4 whitespace-nowrap">Current Status</th>
                   <th className="py-3 px-5 text-right whitespace-nowrap">Action</th>
                 </tr>
@@ -255,6 +303,10 @@ export default function GuestRequests({ requests = [], onMarkDelivered, defaultC
                       <div className="line-clamp-2 leading-relaxed">
                         {req.request}
                       </div>
+                    </td>
+                    <td className="py-3.5 px-4 font-mono whitespace-nowrap">
+                      <span className="text-slate-900 font-bold block">{req.time || 'Just now'}</span>
+                      <span className="text-[10px] text-amber-800 font-semibold">{getElapsedLabel(req)}</span>
                     </td>
                     <td className="py-3.5 px-4 font-mono whitespace-nowrap">
                       <span

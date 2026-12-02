@@ -123,69 +123,8 @@ const INITIAL_ARRIVALS = [
   },
 ]
 
-// Initial Guest In-Stay Service Requests (Doc FR-57)
-const INITIAL_GUEST_REQUESTS = [
-  {
-    id: 'REQ-501',
-    roomNumber: 'SC-301',
-    guestName: 'Dr. Tariq Khan',
-    request: 'Fresh Egyptian Cotton Linens & Extra Hypoallergenic Pillows',
-    category: 'Housekeeping',
-    locationId: 'sindh-coast',
-    city: 'Sindh',
-    price: 0,
-    requestedAt: '12:30 PM',
-    status: 'PENDING',
-  },
-  {
-    id: 'REQ-502',
-    roomNumber: 'SC-301',
-    guestName: 'Dr. Tariq Khan',
-    request: 'Cedar Hot Tub Salt Replenishment & Essential Oil',
-    category: 'Spa',
-    locationId: 'sindh-coast',
-    city: 'Sindh',
-    price: 6000,
-    requestedAt: '01:10 PM',
-    status: 'DELIVERED',
-  },
-  {
-    id: 'REQ-503',
-    roomNumber: 'MR-101',
-    guestName: 'Zainab & Bilal Farooq',
-    request: 'Pine Firewood Bundle & Heated Wool Throws',
-    category: 'Housekeeping',
-    locationId: 'murree',
-    city: 'Murree',
-    price: 0,
-    requestedAt: '12:45 PM',
-    status: 'PENDING',
-  },
-  {
-    id: 'REQ-504',
-    roomNumber: 'LH-201',
-    guestName: 'Shahid Mehmood',
-    request: 'Artisanal Cardamom Chai & Extra Bathrobes',
-    category: 'Housekeeping',
-    locationId: 'lahore',
-    city: 'Lahore',
-    price: 0,
-    requestedAt: '01:05 PM',
-    status: 'PENDING',
-  },
-  {
-    id: 'REQ-505',
-    roomNumber: 'HZ-101',
-    guestName: 'Elena Rostova',
-    request: 'Alpine Cedar Herbal Steam Refill & Wool Slippers',
-    category: 'Housekeeping',
-    locationId: 'hunza',
-    city: 'Hunza',
-    price: 0,
-    requestedAt: '01:20 PM',
-    status: 'PENDING',
-  },
-]
+// Initial Guest In-Stay Service Requests (Strictly DB-backed, zero hardcoded dummy rows)
+const INITIAL_GUEST_REQUESTS = []
 
 // Initial Maintenance Work Orders (Doc FR-49)
 const INITIAL_MAINTENANCE_TICKETS = [
@@ -265,14 +204,14 @@ export function HotelDataProvider({ children }) {
     }
   })
 
-  // 3. Guest Service Requests
+  // 3. Guest Service Requests (only real DB-backed requests with bookingReference)
   const [guestRequests, setGuestRequests] = useState(() => {
     try {
       const saved = localStorage.getItem('stayza_hotel_requests') || localStorage.getItem('habitas_hotel_requests')
       if (saved) {
         const parsed = JSON.parse(saved)
-        if (Array.isArray(parsed) && parsed.length >= 4) {
-          return parsed
+        if (Array.isArray(parsed)) {
+          return parsed.filter((r) => Boolean(r.bookingReference))
         }
       }
       return INITIAL_GUEST_REQUESTS
