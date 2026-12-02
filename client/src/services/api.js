@@ -145,6 +145,19 @@ export async function orderStayService(reference, service) {
   })
 }
 
+export async function updateServiceOrderStatus(reference, incidentalId, status = 'DELIVERED') {
+  return request(`/bookings/${encodeURIComponent(reference)}/incidentals/${encodeURIComponent(incidentalId)}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  })
+}
+
+export async function requestStayCheckout(reference) {
+  return request(`/bookings/${encodeURIComponent(reference)}/request-checkout`, {
+    method: 'POST',
+  })
+}
+
 export async function submitStayFeedback(reference, feedback) {
   return request(`/bookings/${reference}/feedback`, {
     method: 'POST',

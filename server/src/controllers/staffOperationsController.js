@@ -33,8 +33,8 @@ async function getDashboard(req, res) {
     // 1. Fetch all rooms
     const rooms = await Room.find({}).sort({ floor: 1, roomNumber: 1 })
 
-    // 2. Fetch in-house active bookings (CHECKED_IN)
-    const inHouseBookings = await Booking.find({ status: 'CHECKED_IN' })
+    // 2. Fetch in-house active bookings (CHECKED_IN or CHECKOUT_REQUESTED)
+    const inHouseBookings = await Booking.find({ status: { $in: ['CHECKED_IN', 'CHECKOUT_REQUESTED'] } })
       .populate('room')
       .populate('guest', 'name email phone')
 
@@ -70,6 +70,9 @@ async function getDashboard(req, res) {
         advancePaid: activeBooking ? activeBooking.pricingSnapshot?.advanceAmount : 0,
         balanceDue: activeBooking ? activeBooking.pricingSnapshot?.balanceDue : 0,
         bookingRef: activeBooking ? activeBooking.bookingReference : null,
+        bookingStatus: activeBooking ? activeBooking.status : null,
+        checkoutRequested: activeBooking ? activeBooking.status === 'CHECKOUT_REQUESTED' : false,
+        isDND: activeBooking ? Boolean(activeBooking.inStaySettings?.isDND) : false,
         incidentals: activeBooking ? activeBooking.incidentals : [],
         assignedCleaner: room.assignedCleaner || 'Bilal Farooq',
         cleaningTasks: room.cleaningTasks || { linen: true, bathSalts: true, minibar: false, inspection: false },
@@ -99,7 +102,31 @@ async function getDashboard(req, res) {
       checkOutDate: b.checkOutDate,
     }))
 
-    // 6. Calculate PMS Operational Metrics
+    // 6. Flatten live in-stay service orders across all active stays
+    const guestRequests = []
+    for (const b of inHouseBookings) {
+      if (!Array.isArray(b.incidentals)) continue
+      for (const inc of b.incidentals) {
+        guestRequests.push({
+          id: inc.id,
+          bookingReference: b.bookingReference,
+          roomNumber: b.roomNumber,
+          locationId: b.locationId || b.room?.locationId || 'sindh-coast',
+          locationName: b.locationName || '',
+          guestName: b.guestDetails?.name || 'In-House Guest',
+          request: inc.title,
+          category: inc.category || 'General',
+          price: inc.price || 0,
+          time: inc.time || 'Just now',
+          status: inc.status || 'PENDING',
+          deliveredBy: inc.deliveredBy || '',
+          createdAt: inc.createdAt || b.updatedAt,
+        })
+      }
+    }
+    guestRequests.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+
+    // 7. Calculate PMS Operational Metrics
     const totalRooms = rooms.length
     const occupiedCount = rooms.filter((r) => r.status === 'OCCUPIED').length
     const availableCount = rooms.filter((r) => r.status === 'AVAILABLE').length
@@ -113,6 +140,7 @@ async function getDashboard(req, res) {
         rooms: mappedRooms,
         arrivals: formattedArrivals,
         inHouse: inHouseBookings,
+        guestRequests,
         metrics: {
           totalRooms,
           occupiedCount,

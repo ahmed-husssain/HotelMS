@@ -1,4 +1,5 @@
 const Room = require('../models/Room')
+const Booking = require('../models/Booking')
 const HousekeepingTask = require('../models/HousekeepingTask')
 const MaintenanceRequest = require('../models/MaintenanceRequest')
 const InventoryItem = require('../models/InventoryItem')
@@ -37,7 +38,35 @@ async function getDashboard(req, res) {
       inventory = await seedDefaultInventory()
     }
 
-    // 4. Summaries
+    // 4. Fetch live in-house guest service requests & privacy (DND) flags
+    const inHouseBookings = await Booking.find({ status: { $in: ['CHECKED_IN', 'CHECKOUT_REQUESTED'] } })
+      .populate('room', 'locationId roomNumber')
+    const guestRequests = []
+    const roomDndMap = {}
+    for (const b of inHouseBookings) {
+      roomDndMap[b.roomNumber] = Boolean(b.inStaySettings?.isDND)
+      if (!Array.isArray(b.incidentals)) continue
+      for (const inc of b.incidentals) {
+        guestRequests.push({
+          id: inc.id,
+          bookingReference: b.bookingReference,
+          roomNumber: b.roomNumber,
+          locationId: b.locationId || b.room?.locationId || 'sindh-coast',
+          locationName: b.locationName || '',
+          guestName: b.guestDetails?.name || 'In-House Guest',
+          request: inc.title,
+          category: inc.category || 'General',
+          price: inc.price || 0,
+          time: inc.time || 'Just now',
+          status: inc.status || 'PENDING',
+          deliveredBy: inc.deliveredBy || '',
+          createdAt: inc.createdAt || b.updatedAt,
+        })
+      }
+    }
+    guestRequests.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+
+    // 5. Summaries
     const dirtyCount = await Room.countDocuments({ status: 'DIRTY' })
     const cleaningCount = await Room.countDocuments({ status: { $in: ['CLEANING', 'DIRTY'] } })
     const availableCount = await Room.countDocuments({ status: 'AVAILABLE' })
@@ -49,6 +78,8 @@ async function getDashboard(req, res) {
         tasks,
         tickets,
         inventory,
+        guestRequests,
+        roomDndMap,
         metrics: {
           dirtyCount,
           cleaningCount,

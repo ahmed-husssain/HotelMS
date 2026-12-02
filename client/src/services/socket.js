@@ -98,9 +98,31 @@ export function subscribeToBookingEvents(callback) {
 
   s.on('booking:checked_in', handleCheckIn)
   s.on('booking:checked_out', handleCheckOut)
+  s.on('booking:checkout_requested', (data) => callback({ type: 'CHECKOUT_REQUESTED', data }))
 
   return () => {
     s.off('booking:checked_in', handleCheckIn)
     s.off('booking:checked_out', handleCheckOut)
+    s.off('booking:checkout_requested')
+  }
+}
+
+/**
+ * Subscribe to live in-stay service orders, status updates, and DND privacy changes
+ */
+export function subscribeToServiceEvents(callback) {
+  const s = getSocket()
+  const handleOrdered = (data) => callback({ type: 'SERVICE_ORDERED', data })
+  const handleUpdated = (data) => callback({ type: 'SERVICE_UPDATED', data })
+  const handleDnd = (data) => callback({ type: 'DND_CHANGED', data })
+
+  s.on('service:ordered', handleOrdered)
+  s.on('service:updated', handleUpdated)
+  s.on('room:dnd_changed', handleDnd)
+
+  return () => {
+    s.off('service:ordered', handleOrdered)
+    s.off('service:updated', handleUpdated)
+    s.off('room:dnd_changed', handleDnd)
   }
 }

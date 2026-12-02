@@ -33,16 +33,18 @@ export default function ArrivalsList({
 
   // Occupied rooms scheduled for checkout or currently in residence
   const occupiedRooms = rooms.filter((r) => r.status === 'OCCUPIED')
-  const departingRooms = occupiedRooms.filter((r) => {
-    if (!q) return true
-    return (
-      (r.guest && r.guest.toLowerCase().includes(q)) ||
-      (r.guestEmail && r.guestEmail.toLowerCase().includes(q)) ||
-      (r.email && r.email.toLowerCase().includes(q)) ||
-      (r.roomNumber && r.roomNumber.toLowerCase().includes(q)) ||
-      (r.folioNumber && r.folioNumber.toLowerCase().includes(q))
-    )
-  })
+  const departingRooms = occupiedRooms
+    .filter((r) => {
+      if (!q) return true
+      return (
+        (r.guest && r.guest.toLowerCase().includes(q)) ||
+        (r.guestEmail && r.guestEmail.toLowerCase().includes(q)) ||
+        (r.email && r.email.toLowerCase().includes(q)) ||
+        (r.roomNumber && r.roomNumber.toLowerCase().includes(q)) ||
+        (r.folioNumber && r.folioNumber.toLowerCase().includes(q))
+      )
+    })
+    .sort((a, b) => (b.checkoutRequested ? 1 : 0) - (a.checkoutRequested ? 1 : 0))
 
   const [sendingEmailRef, setSendingEmailRef] = useState(null)
   const [emailStatus, setEmailStatus] = useState(null)
@@ -378,14 +380,29 @@ export default function ArrivalsList({
                       : 0
 
                     return (
-                      <tr key={room.roomNumber} className="hover:bg-[#FAF8F5]/50 transition-colors">
+                      <tr key={room.roomNumber} className={`hover:bg-[#FAF8F5]/50 transition-colors ${room.checkoutRequested ? 'bg-amber-50/40' : ''}`}>
                         <td className="py-4 px-5">
                           <span className="font-bold text-slate-900 text-sm block">
                             {room.roomNumber}
                           </span>
-                          <span className="text-[11px] text-slate-500">
+                          <span className="text-[11px] text-slate-500 block">
                             Bill #: {room.folioNumber || 'OPEN'}
                           </span>
+                          <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                            {room.checkoutRequested && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-amber-100 border border-amber-400 text-amber-950 text-[10px] font-bold uppercase tracking-wider">
+                                <span className="w-1.5 h-1.5 rounded-full bg-amber-700" />
+                                Checkout Requested
+                              </span>
+                            )}
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded-[2px] border text-[10px] font-bold uppercase tracking-wider ${
+                              room.isDND
+                                ? 'bg-rose-50 border-rose-300 text-rose-900'
+                                : 'bg-slate-100 border-slate-200 text-slate-600'
+                            }`}>
+                              {room.isDND ? 'Privacy ON (DND)' : 'Privacy OFF'}
+                            </span>
+                          </div>
                         </td>
                         <td className="py-4 px-4">
                           <strong className="font-serif-grand text-sm text-slate-900 block font-bold">
@@ -458,9 +475,9 @@ export default function ArrivalsList({
                 const checkOutFormatted = formatStayDate(room.checkOut, 'Today')
 
                 return (
-                  <div key={room.roomNumber} className="pt-4 first:pt-0 space-y-3">
+                  <div key={room.roomNumber} className={`pt-4 first:pt-0 space-y-3 ${room.checkoutRequested ? 'bg-amber-50/30 -mx-2 px-2 py-3 rounded-[2px]' : ''}`}>
                     {/* Suite & Bill Header */}
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-start justify-between gap-2">
                       <div>
                         <span className="font-bold text-slate-900 text-base font-mono">
                           Suite {room.roomNumber}
@@ -468,8 +485,22 @@ export default function ArrivalsList({
                         <span className="text-[11px] text-slate-500 font-mono block">
                           {room.name}
                         </span>
+                        <div className="flex flex-wrap items-center gap-1 mt-1">
+                          {room.checkoutRequested && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-amber-100 border border-amber-400 text-amber-950 text-[9px] font-mono font-bold uppercase tracking-wider">
+                              Checkout Requested
+                            </span>
+                          )}
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-[2px] border text-[9px] font-mono font-bold uppercase tracking-wider ${
+                            room.isDND
+                              ? 'bg-rose-50 border-rose-300 text-rose-900'
+                              : 'bg-slate-100 border-slate-200 text-slate-600'
+                          }`}>
+                            {room.isDND ? 'Privacy ON (DND)' : 'Privacy OFF'}
+                          </span>
+                        </div>
                       </div>
-                      <span className="text-[10px] font-mono px-2 py-0.5 bg-slate-100 border border-slate-200 text-slate-700 rounded-[2px] font-semibold uppercase">
+                      <span className="text-[10px] font-mono px-2 py-0.5 bg-slate-100 border border-slate-200 text-slate-700 rounded-[2px] font-semibold uppercase shrink-0">
                         Bill #: {room.folioNumber || 'OPEN'}
                       </span>
                     </div>

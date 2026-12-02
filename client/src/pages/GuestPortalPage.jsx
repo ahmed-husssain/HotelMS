@@ -12,6 +12,7 @@ import {
   toggleDigitalDoor,
   updateStaySettings,
   orderStayService,
+  requestStayCheckout,
   submitStayFeedback,
   updatePassword,
 } from '../services/api'
@@ -391,6 +392,7 @@ export default function GuestPortalPage() {
   const [showNewPass, setShowNewPass] = useState(false)
   const [showConfirmPass, setShowConfirmPass] = useState(false)
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false)
+  const [orderStatusFilter, setOrderStatusFilter] = useState('ALL') // 'ALL' | 'PENDING' | 'DELIVERED'
 
   // Close Profile Dropdown on Click Outside or Escape Key
   useEffect(() => {
@@ -822,20 +824,28 @@ export default function GuestPortalPage() {
       time: 'Just now',
     }
 
+    let savedList = null
     // Dispatches to backend MongoDB Atlas
     try {
-      await orderStayService(currentBooking.bookingRef, {
+      const res = await orderStayService(currentBooking.bookingRef, {
         title: service.title,
         price: service.price,
         category: service.category || 'General',
       })
+      if (res?.success && Array.isArray(res.data)) {
+        savedList = res.data
+      }
     } catch (err) {
       console.warn('[GuestPortal] Incidental save fallback:', err.message)
     } finally {
       setOrderingServiceId(null)
     }
 
-    setOrderedServices((prev) => [...prev, newItem])
+    if (savedList) {
+      setOrderedServices(savedList)
+    } else {
+      setOrderedServices((prev) => [...prev, { ...newItem, status: 'PENDING' }])
+    }
 
     // Dispatches live request to Housekeeping & PMS context
     requestGuestService(
@@ -932,22 +942,18 @@ export default function GuestPortalPage() {
   }
 
   // Express Checkout Request
-  const handleRequestCheckout = () => {
+  const handleRequestCheckout = async () => {
     if (isCheckingOut) return
     setIsCheckingOut(true)
-    requestGuestService(
-      currentBooking.roomNumber || 'Suite 301',
-      currentBooking.guestName,
-      'Express Check-Out Notification & Valet Dispatch',
-      0,
-      'Front Desk'
-    )
-    setExpressCheckoutNotice(true)
-    toast.info('Front desk notified for departure and valet assistance', 'Checkout Requested')
-    setTimeout(() => {
-      setExpressCheckoutNotice(false)
+    try {
+      await requestStayCheckout(currentBooking.bookingRef)
+      setExpressCheckoutNotice(true)
+      toast.success('Checkout request sent to Front Desk.', 'Checkout Requested')
+    } catch (err) {
+      toast.error(err.message || 'Could not send checkout request.', 'Checkout Request')
+    } finally {
       setIsCheckingOut(false)
-    }, 7000)
+    }
   }
 
   return (
@@ -1465,6 +1471,34 @@ export default function GuestPortalPage() {
                     </button>
                   </div>
 
+                  {orderedServices?.length > 0 && (
+                    <div className="flex items-center gap-1.5">
+                      {[
+                        { id: 'ALL', label: 'All' },
+                        { id: 'PENDING', label: 'Pending' },
+                        { id: 'DELIVERED', label: 'Delivered' },
+                      ].map((f) => {
+                        const active = orderStatusFilter === f.id
+                        return (
+                          <button
+                            key={f.id}
+                            type="button"
+                            onClick={() => setOrderStatusFilter(f.id)}
+                            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors border ${
+                              active
+                                ? 'bg-slate-900 text-[#FFF0CA] border-slate-900'
+                                : guestTheme === 'dark'
+                                ? 'bg-slate-900/60 text-slate-300 border-slate-800 hover:border-slate-700'
+                                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+                            }`}
+                          >
+                            {f.label}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+
                   {(!orderedServices || orderedServices.length === 0) ? (
                     <div className={`p-6 rounded-xl text-center space-y-2 border ${
                       guestTheme === 'dark' ? 'bg-slate-900/60 border-slate-800' : 'bg-slate-50 border-slate-200/80'
@@ -1476,8 +1510,15 @@ export default function GuestPortalPage() {
                     </div>
                   ) : (
                     <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                      {orderedServices.map((item, idx) => {
+                      {orderedServices
+                        .filter((item) => {
+                          if (orderStatusFilter === 'ALL') return true
+                          const st = (item.status || 'PENDING').toUpperCase()
+                          return st === orderStatusFilter
+                        })
+                        .map((item, idx) => {
                         const isDark = guestTheme === 'dark'
+                        const isDelivered = (item.status || 'PENDING').toUpperCase() === 'DELIVERED'
                         return (
                           <div
                             key={item.id || idx}
@@ -1506,9 +1547,11 @@ export default function GuestPortalPage() {
                               <span className={`font-mono text-xs font-extrabold block ${isDark ? 'text-white' : 'text-slate-950'}`}>
                                 {item.price === 0 ? 'Complimentary' : `PKR ${Number(item.price).toLocaleString()}`}
                               </span>
-                              <span className="text-[10px] text-emerald-700 font-bold uppercase tracking-wide flex items-center justify-end gap-1">
-                                <span>Dispatched</span>
-                                <span className="text-emerald-600">✓</span>
+                              <span className={`text-[10px] font-bold uppercase tracking-wide flex items-center justify-end gap-1 ${
+                                isDelivered ? 'text-emerald-700' : 'text-amber-600'
+                              }`}>
+                                <span>{isDelivered ? 'Delivered' : 'Pending'}</span>
+                                <span>{isDelivered ? '✓' : '•'}</span>
                               </span>
                             </div>
                           </div>

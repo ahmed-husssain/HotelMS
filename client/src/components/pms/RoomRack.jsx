@@ -236,7 +236,25 @@ export default function RoomRack({
 
                         {/* 5. Static Architectural Status (Zero Blinking) */}
                         <td className="py-3.5 px-3 whitespace-nowrap">
-                          {getStatusBadge(room.status)}
+                          <div className="space-y-1">
+                            {getStatusBadge(room.status)}
+                            {isOccupied && (
+                              <div className="flex flex-wrap gap-1">
+                                {room.checkoutRequested && (
+                                  <span className="inline-block px-1.5 py-0.5 rounded-[2px] bg-amber-100 border border-amber-400 text-amber-950 text-[9px] font-bold uppercase">
+                                    Checkout Req
+                                  </span>
+                                )}
+                                <span className={`inline-block px-1.5 py-0.5 rounded-[2px] border text-[9px] font-bold uppercase ${
+                                  room.isDND
+                                    ? 'bg-rose-50 border-rose-300 text-rose-900'
+                                    : 'bg-slate-100 border-slate-200 text-slate-600'
+                                }`}>
+                                  {room.isDND ? 'Privacy ON' : 'Privacy OFF'}
+                                </span>
+                              </div>
+                            )}
+                          </div>
                         </td>
 
                         {/* 6. Assigned Guest & Folio */}

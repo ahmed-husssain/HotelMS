@@ -405,7 +405,7 @@ async function lookupBooking(req, res) {
       query.bookingReference = ref.trim().toUpperCase()
     } else if (email) {
       query['guestDetails.email'] = email.toLowerCase().trim()
-      query.status = { $in: ['CHECKED_IN', 'CONFIRMED'] }
+      query.status = { $in: ['CHECKED_IN', 'CHECKOUT_REQUESTED', 'CONFIRMED'] }
     }
 
     // Sort by latest stay
@@ -480,6 +480,23 @@ async function updateInStaySettings(req, res) {
 
     await booking.save()
 
+    if (typeof isDND === 'boolean') {
+      try {
+        const io = req.app?.get('io')
+        if (io) {
+          io.emit('room:dnd_changed', {
+            bookingReference: booking.bookingReference,
+            roomNumber: booking.roomNumber,
+            locationId: booking.locationId || 'sindh-coast',
+            isDND: booking.inStaySettings.isDND,
+            updatedAt: new Date(),
+          })
+        }
+      } catch (wsErr) {
+        console.warn('[Socket.io DND Broadcast] Warning:', wsErr.message)
+      }
+    }
+
     res.status(200).json({
       success: true,
       message: 'In-stay settings updated',
@@ -508,25 +525,197 @@ async function addIncidental(req, res) {
       return res.status(404).json({ success: false, message: 'Reservation not found' })
     }
 
+    const cleanPrice = Math.max(0, Math.round(Number(price)))
     const newIncidental = {
       id: `srv-${Date.now()}`,
       title: title.trim(),
-      price: Math.max(0, Math.round(Number(price))),
+      price: cleanPrice,
       category,
       time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
       addedBy,
+      status: 'PENDING',
     }
 
     booking.incidentals.push(newIncidental)
+    if (booking.pricingSnapshot && cleanPrice > 0) {
+      booking.pricingSnapshot.totalAmount = (booking.pricingSnapshot.totalAmount || 0) + cleanPrice
+      booking.pricingSnapshot.balanceDue = (booking.pricingSnapshot.balanceDue || 0) + cleanPrice
+    }
     await booking.save()
+
+    const payload = {
+      id: newIncidental.id,
+      bookingReference: booking.bookingReference,
+      roomNumber: booking.roomNumber,
+      locationId: booking.locationId || 'sindh-coast',
+      locationName: booking.locationName || '',
+      guestName: booking.guestDetails?.name || 'In-House Guest',
+      request: newIncidental.title,
+      category: newIncidental.category,
+      price: newIncidental.price,
+      time: newIncidental.time,
+      status: 'PENDING',
+      createdAt: new Date().toISOString(),
+    }
+
+    try {
+      const io = req.app?.get('io')
+      if (io) {
+        io.emit('service:ordered', payload)
+      }
+    } catch (wsErr) {
+      console.warn('[Socket.io Service Order Broadcast] Warning:', wsErr.message)
+    }
 
     res.status(201).json({
       success: true,
-      message: 'Service charge added to stay folio',
+      message: 'Service order sent to Housekeeping & Front Desk',
       data: booking.incidentals,
     })
   } catch (error) {
     console.error('[BookingController.addIncidental] Error:', error.message)
+    res.status(500).json({ success: false, message: error.message })
+  }
+}
+
+// @desc    Update service order delivery status (Housekeeping / Staff)
+// @route   PATCH /api/bookings/:reference/incidentals/:incidentalId/status
+// @access  Private (Housekeeping, Receptionist, Admin)
+async function updateIncidentalStatus(req, res) {
+  try {
+    const { reference, incidentalId } = req.params
+    const nextStatus = String(req.body?.status || 'DELIVERED').toUpperCase()
+    if (!['PENDING', 'DELIVERED'].includes(nextStatus)) {
+      return res.status(400).json({ success: false, message: 'Invalid status value.' })
+    }
+
+    const booking = await Booking.findOne({ bookingReference: reference })
+    if (!booking) {
+      return res.status(404).json({ success: false, message: 'Reservation not found' })
+    }
+
+    const item = (booking.incidentals || []).find((i) => i.id === incidentalId)
+    if (!item) {
+      return res.status(404).json({ success: false, message: 'Service request not found' })
+    }
+
+    const actorName = req.user?.name || 'Housekeeping Staff'
+    item.status = nextStatus
+    item.deliveredAt = nextStatus === 'DELIVERED' ? new Date() : null
+    item.deliveredBy = nextStatus === 'DELIVERED' ? actorName : ''
+    booking.markModified('incidentals')
+    await booking.save()
+
+    try {
+      await ActivityLog.create({
+        userId: req.user?._id || null,
+        actorName,
+        action: 'SERVICE_DELIVERED',
+        category: 'HOUSEKEEPING',
+        targetModel: 'Booking',
+        targetId: booking._id.toString(),
+        details: `${item.title} marked ${nextStatus} for ${booking.roomNumber} (${booking.bookingReference}).`,
+      })
+    } catch (logErr) {
+      console.warn('[BookingController.updateIncidentalStatus] Audit log warning:', logErr.message)
+    }
+
+    try {
+      const io = req.app?.get('io')
+      if (io) {
+        io.emit('service:updated', {
+          id: item.id,
+          bookingReference: booking.bookingReference,
+          roomNumber: booking.roomNumber,
+          locationId: booking.locationId || 'sindh-coast',
+          status: item.status,
+          deliveredBy: item.deliveredBy,
+          deliveredAt: item.deliveredAt,
+        })
+      }
+    } catch (wsErr) {
+      console.warn('[Socket.io Service Update Broadcast] Warning:', wsErr.message)
+    }
+
+    res.status(200).json({
+      success: true,
+      message: `Service marked ${nextStatus.toLowerCase()}`,
+      data: item,
+    })
+  } catch (error) {
+    console.error('[BookingController.updateIncidentalStatus] Error:', error.message)
+    res.status(500).json({ success: false, message: error.message })
+  }
+}
+
+// @desc    Guest requests Express / Front Desk Checkout from /my-stay
+// @route   POST /api/bookings/:reference/request-checkout
+// @access  Private (Booking Owner or Staff)
+async function requestCheckout(req, res) {
+  try {
+    const { reference } = req.params
+    const booking = await Booking.findOne({ bookingReference: reference })
+    if (!booking) {
+      return res.status(404).json({ success: false, message: 'Reservation not found' })
+    }
+
+    if (booking.status === 'CHECKED_OUT') {
+      return res.status(400).json({ success: false, message: 'This stay has already been checked out.' })
+    }
+    if (booking.status === 'CHECKOUT_REQUESTED') {
+      return res.status(200).json({
+        success: true,
+        message: 'Checkout request has already been sent to Front Desk.',
+        data: { status: booking.status },
+      })
+    }
+    if (booking.status !== 'CHECKED_IN') {
+      return res.status(400).json({
+        success: false,
+        message: 'Checkout can only be requested after check-in.',
+      })
+    }
+
+    booking.status = 'CHECKOUT_REQUESTED'
+    await booking.save()
+
+    try {
+      await ActivityLog.create({
+        userId: req.user?._id || booking.guest || null,
+        actorName: booking.guestDetails?.name || 'In-House Guest',
+        action: 'CHECKOUT_REQUESTED',
+        category: 'PMS_FRONT_DESK',
+        targetModel: 'Booking',
+        targetId: booking._id.toString(),
+        details: `Guest requested checkout for ${booking.roomNumber} (${booking.bookingReference}).`,
+      })
+    } catch (logErr) {
+      console.warn('[BookingController.requestCheckout] Audit log warning:', logErr.message)
+    }
+
+    try {
+      const io = req.app?.get('io')
+      if (io) {
+        io.emit('booking:checkout_requested', {
+          bookingReference: booking.bookingReference,
+          roomNumber: booking.roomNumber,
+          locationId: booking.locationId || 'sindh-coast',
+          guestName: booking.guestDetails?.name || 'Guest',
+          balanceDue: booking.pricingSnapshot?.balanceDue || 0,
+          requestedAt: new Date().toISOString(),
+        })
+      }
+    } catch (wsErr) {
+      console.warn('[Socket.io Checkout Request Broadcast] Warning:', wsErr.message)
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Checkout request sent to Front Desk.',
+      data: { status: booking.status },
+    })
+  } catch (error) {
+    console.error('[BookingController.requestCheckout] Error:', error.message)
     res.status(500).json({ success: false, message: error.message })
   }
 }
@@ -619,6 +808,8 @@ module.exports = {
   toggleDigitalKey,
   updateInStaySettings,
   addIncidental,
+  updateIncidentalStatus,
+  requestCheckout,
   submitFeedback,
   downloadInvoice,
 }

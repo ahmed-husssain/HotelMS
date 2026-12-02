@@ -61,6 +61,7 @@ function getCityDisplay(req) {
 
 export default function GuestRequests({ requests = [], onMarkDelivered, defaultCity = 'all' }) {
   const [selectedCity, setSelectedCity] = useState(defaultCity === 'sindh-coast' ? 'sindh' : defaultCity)
+  const [statusFilter, setStatusFilter] = useState('ALL') // 'ALL' | 'PENDING' | 'DELIVERED'
 
   // Keep in sync if parent changes location filter
   useEffect(() => {
@@ -69,12 +70,18 @@ export default function GuestRequests({ requests = [], onMarkDelivered, defaultC
     }
   }, [defaultCity])
 
-  const filteredRequests = useMemo(() => {
+  const cityRequests = useMemo(() => {
     if (selectedCity === 'all') return requests
     return requests.filter((r) => getRequestCity(r) === selectedCity)
   }, [requests, selectedCity])
 
-  const pendingCount = filteredRequests.filter((r) => r.status === 'PENDING').length
+  const filteredRequests = useMemo(() => {
+    if (statusFilter === 'ALL') return cityRequests
+    return cityRequests.filter((r) => (r.status || 'PENDING').toUpperCase() === statusFilter)
+  }, [cityRequests, statusFilter])
+
+  const pendingCount = cityRequests.filter((r) => (r.status || 'PENDING').toUpperCase() === 'PENDING').length
+  const deliveredCount = Math.max(0, cityRequests.length - pendingCount)
 
   return (
     <div className="bg-white border border-slate-200/90 rounded-[2px] shadow-xs overflow-hidden">
@@ -120,6 +127,34 @@ export default function GuestRequests({ requests = [], onMarkDelivered, defaultC
             )
           })}
         </div>
+      </div>
+
+      {/* Status Filter Bar */}
+      <div className="px-3.5 sm:px-5 py-2 bg-white border-b border-slate-100 flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+        <span className="text-[10px] text-slate-400 uppercase tracking-widest font-bold mr-1">
+          Status:
+        </span>
+        {[
+          { id: 'ALL', label: `All (${cityRequests.length})` },
+          { id: 'PENDING', label: `Pending (${pendingCount})` },
+          { id: 'DELIVERED', label: `Delivered (${deliveredCount})` },
+        ].map((f) => {
+          const active = statusFilter === f.id
+          return (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setStatusFilter(f.id)}
+              className={`px-3 py-1 rounded-[2px] uppercase font-bold tracking-wider transition-colors cursor-pointer border ${
+                active
+                  ? 'bg-slate-900 text-[#FFF0CA] border-slate-900'
+                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+              }`}
+            >
+              {f.label}
+            </button>
+          )
+        })}
       </div>
 
       {filteredRequests.length === 0 ? (

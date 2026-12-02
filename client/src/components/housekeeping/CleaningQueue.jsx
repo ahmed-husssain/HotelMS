@@ -298,12 +298,23 @@ export default function CleaningQueue({
                             </span>
                           </div>
 
-                          {/* Urgent Arrival Notice */}
-                          {isUrgent && (
-                            <div className="text-[10px] font-mono font-bold text-amber-950 bg-amber-100/70 border border-amber-300 px-2 py-0.5 inline-block rounded-[2px]">
-                              URGENT: Next Guest Arriving Soon
-                            </div>
-                          )}
+                          {/* Urgent Arrival Notice & Guest Privacy (DND) */}
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {isUrgent && (
+                              <div className="text-[10px] font-mono font-bold text-amber-950 bg-amber-100/70 border border-amber-300 px-2 py-0.5 inline-block rounded-[2px]">
+                                URGENT: Next Guest Arriving Soon
+                              </div>
+                            )}
+                            {(room.guest || room.status === 'OCCUPIED') && (
+                              <span className={`text-[10px] font-mono font-bold px-2 py-0.5 border rounded-[2px] uppercase tracking-wider ${
+                                room.isDND
+                                  ? 'bg-rose-50 border-rose-300 text-rose-900'
+                                  : 'bg-slate-100 border-slate-200 text-slate-600'
+                              }`}>
+                                {room.isDND ? 'Privacy ON (Do Not Disturb)' : 'Privacy OFF'}
+                              </span>
+                            )}
+                          </div>
 
                           {/* Operational Context (Simple English) */}
                           <div className="pt-2 border-t border-slate-100 text-xs font-sans-clean space-y-1">

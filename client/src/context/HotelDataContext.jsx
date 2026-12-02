@@ -16,11 +16,13 @@ import {
   restockInventoryItem,
   toggleCleaningStep,
   certifyHousekeepingRoom,
+  updateServiceOrderStatus,
 } from '../services/api'
 import {
   subscribeToRoomUpdates,
   subscribeToFolioUpdates,
   subscribeToBookingEvents,
+  subscribeToServiceEvents,
 } from '../services/socket'
 import { useToast } from './ToastContext'
 import { useAuth } from './AuthContext'
@@ -478,6 +480,9 @@ export function HotelDataProvider({ children }) {
           if (res.data.arrivals && res.data.arrivals.length > 0) {
             setArrivals(res.data.arrivals)
           }
+          if (Array.isArray(res.data.guestRequests)) {
+            setGuestRequests(res.data.guestRequests)
+          }
         }
       } catch (err) {
         if (isInitial) {
@@ -490,6 +495,18 @@ export function HotelDataProvider({ children }) {
         if (isMounted && hkRes.success && hkRes.data) {
           if (hkRes.data.inventory && hkRes.data.inventory.length > 0) {
             setInventory(hkRes.data.inventory)
+          }
+          if (Array.isArray(hkRes.data.guestRequests)) {
+            setGuestRequests(hkRes.data.guestRequests)
+          }
+          if (hkRes.data.roomDndMap && typeof hkRes.data.roomDndMap === 'object') {
+            setRooms((prev) =>
+              prev.map((r) =>
+                Object.prototype.hasOwnProperty.call(hkRes.data.roomDndMap, r.roomNumber)
+                  ? { ...r, isDND: Boolean(hkRes.data.roomDndMap[r.roomNumber]) }
+                  : r
+              )
+            )
           }
           if (hkRes.data.tickets && hkRes.data.tickets.length > 0) {
             setMaintenanceTickets(
@@ -712,6 +729,47 @@ export function HotelDataProvider({ children }) {
           )
         }
         toast?.info?.(`Reservation ${data.bookingRef || ''} marked NO-SHOW`, 'NO-SHOW')
+      } else if (type === 'CHECKOUT_REQUESTED') {
+        if (data.roomNumber) {
+          setRooms((prev) =>
+            prev.map((r) => {
+              const isMatch =
+                r.roomNumber === data.roomNumber ||
+                r.roomNumber.replace(/\D/g, '') === String(data.roomNumber).replace(/\D/g, '')
+              return isMatch ? { ...r, checkoutRequested: true, bookingStatus: 'CHECKOUT_REQUESTED' } : r
+            })
+          )
+        }
+        toast?.info?.(`${data.roomNumber || 'Guest'} requested Express Checkout`, 'CHECKOUT REQUESTED')
+      }
+    })
+
+    // 4. Subscribe to In-Stay Service Orders, Delivery Updates & Privacy (DND)
+    const unsubscribeServices = subscribeToServiceEvents(({ type, data }) => {
+      if (!data) return
+      if (type === 'SERVICE_ORDERED') {
+        setGuestRequests((prev) => {
+          if (prev.some((item) => item.id === data.id)) return prev
+          return [data, ...prev]
+        })
+        toast?.info?.(`${data.roomNumber}: ${data.request}`, 'NEW GUEST REQUEST')
+      } else if (type === 'SERVICE_UPDATED') {
+        setGuestRequests((prev) =>
+          prev.map((item) =>
+            item.id === data.id
+              ? { ...item, status: data.status || 'DELIVERED', deliveredBy: data.deliveredBy || item.deliveredBy }
+              : item
+          )
+        )
+      } else if (type === 'DND_CHANGED') {
+        setRooms((prev) =>
+          prev.map((r) => {
+            const isMatch =
+              r.roomNumber === data.roomNumber ||
+              r.roomNumber.replace(/\D/g, '') === String(data.roomNumber).replace(/\D/g, '')
+            return isMatch ? { ...r, isDND: Boolean(data.isDND) } : r
+          })
+        )
       }
     })
 
@@ -719,6 +777,7 @@ export function HotelDataProvider({ children }) {
       unsubscribeRooms()
       unsubscribeFolio()
       unsubscribeBookings()
+      unsubscribeServices()
     }
   }, [toast])
 
@@ -1272,10 +1331,18 @@ export function HotelDataProvider({ children }) {
   /**
    * Action H: Mark In-Stay Request Delivered (Invoked on /housekeeping)
    */
-  const markServiceDelivered = (requestId, cleanerName = 'Housekeeping Staff') => {
+  const markServiceDelivered = async (requestId, cleanerName = 'Housekeeping Staff') => {
+    const targetReq = guestRequests.find((r) => r.id === requestId)
     setGuestRequests((prev) =>
-      prev.map((req) => (req.id === requestId ? { ...req, status: 'DELIVERED' } : req))
+      prev.map((req) => (req.id === requestId ? { ...req, status: 'DELIVERED', deliveredBy: cleanerName } : req))
     )
+    if (targetReq?.bookingReference) {
+      try {
+        await updateServiceOrderStatus(targetReq.bookingReference, requestId, 'DELIVERED')
+      } catch (err) {
+        console.warn('[HotelDataContext.markServiceDelivered] DB sync warning:', err.message)
+      }
+    }
     addAuditLog('SERVICE_REQUEST_DELIVERED', 'HOUSEKEEPING', `Request #${requestId} delivered to suite.`, cleanerName)
   }
 

@@ -39,14 +39,38 @@ export default function FrontDeskPage() {
     return allArrivals.filter((a) => (a.locationId || 'sindh-coast') === selectedLocation)
   }, [allArrivals, selectedLocation])
 
-  const pendingOrdersCount = useMemo(() => {
-    return (guestRequests || []).filter((r) => r.status === 'PENDING').length
-  }, [guestRequests])
-
-  // Terminal Navigation Tab: 'QUEUE' | 'RACK'
+  // Terminal Navigation Tab: 'QUEUE' | 'RACK' | 'ORDERS'
   const [activeTab, setActiveTab] = useState('QUEUE')
   const [roomFilter, setRoomFilter] = useState('ALL')
+  const [orderStatusFilter, setOrderStatusFilter] = useState('ALL') // 'ALL' | 'PENDING' | 'DELIVERED'
   const [searchQuery, setSearchQuery] = useState('')
+
+  const locationFilteredRequests = useMemo(() => {
+    const list = guestRequests || []
+    if (!selectedLocation || selectedLocation === 'all') return list
+    return list.filter((r) => (r.locationId || 'sindh-coast') === selectedLocation)
+  }, [guestRequests, selectedLocation])
+
+  const filteredOrders = useMemo(() => {
+    let list = locationFilteredRequests
+    if (orderStatusFilter !== 'ALL') {
+      list = list.filter((r) => (r.status || 'PENDING').toUpperCase() === orderStatusFilter)
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase()
+      list = list.filter(
+        (r) =>
+          String(r.roomNumber || '').toLowerCase().includes(q) ||
+          String(r.guestName || '').toLowerCase().includes(q) ||
+          String(r.request || r.title || '').toLowerCase().includes(q)
+      )
+    }
+    return list
+  }, [locationFilteredRequests, orderStatusFilter, searchQuery])
+
+  const pendingOrdersCount = useMemo(() => {
+    return locationFilteredRequests.filter((r) => (r.status || 'PENDING').toUpperCase() === 'PENDING').length
+  }, [locationFilteredRequests])
 
   // Modals State
   const [selectedRoom, setSelectedRoom] = useState(null)
@@ -331,7 +355,7 @@ export default function FrontDeskPage() {
                   {pendingOrdersCount}
                 </span>
               ) : (
-                <span className="text-[10px] text-slate-400 font-mono">({guestRequests.length})</span>
+                <span className="text-[10px] text-slate-400 font-mono">({locationFilteredRequests.length})</span>
               )}
             </button>
           </div>
@@ -372,7 +396,7 @@ export default function FrontDeskPage() {
         )}
         {activeTab === 'ORDERS' && (
           <div className="bg-white border border-slate-200/90 rounded-[2px] p-4 sm:p-6 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
                 <span className="text-[10px] font-mono uppercase tracking-[0.2em] font-bold text-slate-400 block">
                   IN-STAY DINING &amp; CONCIERGE DISPATCH
@@ -381,20 +405,41 @@ export default function FrontDeskPage() {
                   Guest Room Service &amp; Orders Queue
                 </h3>
               </div>
-              <span className="text-xs font-mono text-slate-500 self-start sm:self-auto">
-                {pendingOrdersCount} Pending &bull; {guestRequests.length} Total Today
-              </span>
+
+              <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                {[
+                  { id: 'ALL', label: `All (${locationFilteredRequests.length})` },
+                  { id: 'PENDING', label: `Pending (${pendingOrdersCount})` },
+                  { id: 'DELIVERED', label: `Delivered (${Math.max(0, locationFilteredRequests.length - pendingOrdersCount)})` },
+                ].map((f) => {
+                  const active = orderStatusFilter === f.id
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setOrderStatusFilter(f.id)}
+                      className={`px-3 py-1.5 rounded-lg text-[11px] font-mono uppercase font-bold tracking-wider cursor-pointer transition-colors border min-h-[34px] ${
+                        active
+                          ? 'bg-slate-900 text-[#FFF0CA] border-slate-900'
+                          : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
 
-            {guestRequests.length === 0 ? (
+            {filteredOrders.length === 0 ? (
               <div className="py-12 text-center text-slate-500 font-mono text-xs">
-                <p className="font-bold text-slate-700">No active room service orders</p>
+                <p className="font-bold text-slate-700">No room service orders matching selected filter</p>
               </div>
             ) : (
               <div className="space-y-3">
                 {/* Mobile View: Vertical Cards */}
                 <div className="sm:hidden space-y-3">
-                  {guestRequests.map((req) => (
+                  {filteredOrders.map((req) => (
                     <div
                       key={req.id}
                       className="p-4 bg-[#FAF8F5] border border-slate-200 rounded-[2px] space-y-2.5 text-xs font-mono"
@@ -455,7 +500,7 @@ export default function FrontDeskPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {guestRequests.map((req) => (
+                      {filteredOrders.map((req) => (
                         <tr key={req.id} className="hover:bg-slate-50/60 transition-colors">
                           <td className="py-3 px-4 font-bold text-slate-900">{req.roomNumber}</td>
                           <td className="py-3 px-4 text-slate-700">{req.guestName}</td>

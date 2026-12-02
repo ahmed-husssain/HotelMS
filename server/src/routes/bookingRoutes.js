@@ -9,10 +9,13 @@ const {
   toggleDigitalKey,
   updateInStaySettings,
   addIncidental,
+  updateIncidentalStatus,
+  requestCheckout,
   submitFeedback,
   downloadInvoice,
 } = require('../controllers/bookingController')
 const { protect, verifyBookingOwnerOrStaff, verifyInvoiceAccess } = require('../middleware/auth')
+const { authorize } = require('../middleware/rbac')
 
 /**
  * Booking Routes — Guest Reservation Lifecycle & /my-stay Hub
@@ -32,6 +35,8 @@ router.get('/lookup', lookupBooking)
 router.post('/:reference/unlock', protect, verifyBookingOwnerOrStaff, toggleDigitalKey)
 router.patch('/:reference/settings', protect, verifyBookingOwnerOrStaff, updateInStaySettings)
 router.post('/:reference/incidentals', protect, verifyBookingOwnerOrStaff, addIncidental)
+router.patch('/:reference/incidentals/:incidentalId/status', protect, authorize('housekeeping', 'receptionist', 'admin'), updateIncidentalStatus)
+router.post('/:reference/request-checkout', protect, verifyBookingOwnerOrStaff, requestCheckout)
 router.post('/:reference/feedback', protect, verifyBookingOwnerOrStaff, submitFeedback)
 
 module.exports = router
