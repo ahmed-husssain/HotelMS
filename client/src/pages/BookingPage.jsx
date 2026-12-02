@@ -284,6 +284,10 @@ export default function BookingPage() {
     })
 
     if (Object.keys(errors).length > 0) return
+    if (nights > 7) {
+      toast.error('Maximum stay is 7 nights per online reservation.', 'Date Limit')
+      return
+    }
     if (!isAvailable) return
 
     setIsProcessing(true)
