@@ -12,20 +12,13 @@ const CATEGORIES = [
   { id: 'SYSTEM', label: 'System & General', matches: ['SYSTEM'] },
 ]
 
-export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
-  const [logs, setLogs] = useState(() => {
-    try {
-      const saved = localStorage.getItem('stayza_hotel_audit')
-      return saved ? JSON.parse(saved) : fallbackLogs
-    } catch {
-      return fallbackLogs
-    }
-  })
+export default function ActivityLog() {
+  const [logs, setLogs] = useState([])
   const [filterCategory, setFilterCategory] = useState('ALL')
   const [isCategoryOpen, setIsCategoryOpen] = useState(false)
   const categoryRef = useRef(null)
   const [searchQuery, setSearchQuery] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
 
   // Click-outside listener for custom category dropdown
   useEffect(() => {
@@ -58,6 +51,16 @@ export default function ActivityLog({ auditLogs: fallbackLogs = [] }) {
 
   useEffect(() => {
     loadLogs()
+    const timer = setInterval(() => {
+      fetchAdminAuditLogs()
+        .then((res) => {
+          if (res.success && Array.isArray(res.data)) {
+            setLogs(res.data)
+          }
+        })
+        .catch(() => {})
+    }, 10000)
+    return () => clearInterval(timer)
   }, [])
 
   // Helper to ensure full date & time (e.g. 24 Nov 2026, 14:22 PKT)
