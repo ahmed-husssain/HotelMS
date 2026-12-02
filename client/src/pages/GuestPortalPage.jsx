@@ -135,51 +135,51 @@ const DINING_MENU = [
   {
     id: 'dining-1',
     category: 'Dining',
-    title: 'Club Sandwich & Herb Sea-Salt Fries',
-    description: 'Toasted brioche, smoked chicken breast, aged white cheddar, butter lettuce, and hand-cut sea salt fries.',
+    title: 'Club Sandwich & Fries',
+    description: 'Toasted sandwich with grilled chicken, cheddar cheese, lettuce, and crispy fries.',
     price: 2400,
     timeEst: '25 mins',
-    tag: 'Artisanal Brioche',
+    tag: 'Popular',
     image: '/Images/dining/club-sandwich.webp',
   },
   {
     id: 'dining-2',
     category: 'Dining',
-    title: 'Grilled Arabian Sea Snapper & Greens',
-    description: 'Pan-seared fresh red snapper filet served with charred asparagus, citrus vinaigrette, and wild herb butter.',
+    title: 'Grilled Fish & Greens',
+    description: 'Fresh pan-grilled fish fillet served with steamed vegetables and herb butter.',
     price: 4800,
     timeEst: '35 mins',
-    tag: 'Wild Catch',
+    tag: 'Chef Special',
     image: '/Images/estate/coastal-dining.webp',
   },
   {
     id: 'dining-3',
     category: 'Dining',
-    title: 'Continental Breakfast & Fresh Croissants',
-    description: 'Artisanal butter croissants, seasonal berry preserves, organic Greek yoghurt, and freshly squeezed orange juice.',
+    title: 'Continental Breakfast',
+    description: 'Fresh croissants, jam, yogurt, eggs, and fresh orange juice.',
     price: 3200,
     timeEst: '20 mins',
-    tag: 'Morning Bakery',
+    tag: 'Morning',
     image: '/Images/estate/clifftop-sanctuary.webp',
   },
   {
     id: 'dining-4',
     category: 'Dining',
-    title: 'Seasonal Fruit Platter & Wild Honey',
-    description: 'Fresh sliced rockmelon, dragon fruit, sweet figs, and strawberries served with coastal Sindh forest honey.',
+    title: 'Fresh Fruit Platter',
+    description: 'Sliced seasonal fruits served fresh with natural honey.',
     price: 1600,
     timeEst: '15 mins',
-    tag: 'Seasonal Organic',
+    tag: 'Fresh',
     image: '/Images/estate/private-beach.webp',
   },
   {
     id: 'dining-5',
     category: 'Dining',
-    title: 'Iced Coastal Espresso & Mint Tonic',
-    description: 'Double espresso poured over chilled artisanal mineral tonic with crushed fresh garden mint.',
+    title: 'Iced Coffee',
+    description: 'Chilled double espresso served over ice with fresh milk or mint.',
     price: 1200,
     timeEst: '10 mins',
-    tag: 'Single Origin',
+    tag: 'Beverage',
     image: '/Images/estate/wellness-spa.webp',
   },
 ]
@@ -812,8 +812,14 @@ export default function GuestPortalPage() {
     }
   }
 
+  const isCheckedIn = currentBooking?.status === 'CHECKED_IN' || currentBooking?.status === 'CHECKOUT_REQUESTED'
+
   // Dispatch In-Stay Guest Service
   const handleRequestService = async (service) => {
+    if (!isCheckedIn) {
+      toast.info('Check-in pending: Room service will unlock after you check in at Front Desk.', 'Check-In Required')
+      return
+    }
     const sId = service.id || service.title
     if (orderingServiceId) return
     const alreadyOrdered = orderedServices.some((s) => s.id === service.id || s.title === service.title)
@@ -1775,6 +1781,13 @@ export default function GuestPortalPage() {
               <span className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">
                 LIVE DISPATCH
               </span>
+            </div>
+          )}
+
+          {/* Check-In Pending Notice (for CONFIRMED pre-arrival stays) */}
+          {!isCheckedIn && (
+            <div className="p-3 bg-amber-50 border border-amber-300 text-amber-950 text-xs font-mono rounded-[2px] flex items-center justify-between gap-2">
+              <span>Check-in pending: Room controls, digital key, and room service will unlock after you check in at Front Desk.</span>
             </div>
           )}
 

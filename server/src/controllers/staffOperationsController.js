@@ -49,6 +49,11 @@ async function getDashboard(req, res) {
       const activeBooking = inHouseBookings.find(
         (b) => String(b.room?._id || b.room) === String(room._id) || b.roomNumber === room.roomNumber
       )
+      const confirmedBooking = !activeBooking
+        ? confirmedArrivals.find(
+            (b) => String(b.room?._id || b.room) === String(room._id) || b.roomNumber === room.roomNumber
+          )
+        : null
 
       return {
         _id: room._id,
@@ -72,7 +77,11 @@ async function getDashboard(req, res) {
         bookingRef: activeBooking ? activeBooking.bookingReference : null,
         bookingStatus: activeBooking ? activeBooking.status : null,
         checkoutRequested: activeBooking ? activeBooking.status === 'CHECKOUT_REQUESTED' : false,
-        isDND: activeBooking ? Boolean(activeBooking.inStaySettings?.isDND) : false,
+        isDND: activeBooking
+          ? Boolean(activeBooking.inStaySettings?.isDND)
+          : confirmedBooking
+          ? Boolean(confirmedBooking.inStaySettings?.isDND)
+          : false,
         incidentals: activeBooking ? activeBooking.incidentals : [],
         assignedCleaner: room.assignedCleaner || 'Bilal Farooq',
         cleaningTasks: room.cleaningTasks || { linen: true, bathSalts: true, minibar: false, inspection: false },
