@@ -38,8 +38,8 @@ async function getDashboard(req, res) {
       inventory = await seedDefaultInventory()
     }
 
-    // 4. Fetch live in-house guest service requests & privacy (DND) flags
-    const inHouseBookings = await Booking.find({ status: { $in: ['CHECKED_IN', 'CHECKOUT_REQUESTED'] } })
+    // 4. Fetch live in-house & confirmed guest service requests + privacy (DND) flags
+    const inHouseBookings = await Booking.find({ status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKOUT_REQUESTED'] } })
       .populate('room', 'locationId roomNumber')
     const guestRequests = []
     const roomDndMap = {}

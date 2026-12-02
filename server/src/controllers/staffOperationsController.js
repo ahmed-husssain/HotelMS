@@ -102,9 +102,9 @@ async function getDashboard(req, res) {
       checkOutDate: b.checkOutDate,
     }))
 
-    // 6. Flatten live in-stay service orders across all active stays
+    // 6. Flatten live in-stay service orders across all active & confirmed stays
     const guestRequests = []
-    for (const b of inHouseBookings) {
+    for (const b of [...inHouseBookings, ...confirmedArrivals]) {
       if (!Array.isArray(b.incidentals)) continue
       for (const inc of b.incidentals) {
         guestRequests.push({
