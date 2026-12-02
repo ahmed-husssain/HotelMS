@@ -2902,12 +2902,16 @@ export default function GuestPortalPage() {
                     </span>
                   </div>
 
-                  {orderedServices.map((service, idx) => (
-                    <div key={idx} className="flex justify-between py-2 border-b border-slate-100 text-slate-700 pl-3 border-l-2 border-emerald-700">
+                  {orderedServices
+                    .filter((service) => (service.status || 'PENDING').toUpperCase() === 'DELIVERED')
+                    .map((service, idx) => (
+                    <div key={service.id || idx} className="flex justify-between py-2 border-b border-slate-100 text-slate-700 pl-3 border-l-2 border-emerald-700">
                       <div>
                         <span className="font-medium text-slate-900 block text-xs sm:text-sm">{service.title}</span>
                         <span className="text-[10px] text-slate-400 font-mono uppercase">
-                          {service.category} &bull; {service.time || 'In-Stay'}
+                          {service.category} &bull; {service.createdAt
+                            ? new Date(service.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Karachi' })
+                            : (service.time || 'In-Stay')}
                         </span>
                       </div>
                       <span className="font-mono font-medium text-slate-900 text-xs sm:text-sm">

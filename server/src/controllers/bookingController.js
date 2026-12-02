@@ -531,7 +531,11 @@ async function addIncidental(req, res) {
       title: title.trim(),
       price: cleanPrice,
       category,
-      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+      time: new Date().toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Asia/Karachi',
+      }),
       addedBy,
       status: 'PENDING',
     }

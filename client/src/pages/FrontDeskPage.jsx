@@ -527,7 +527,9 @@ export default function FrontDeskPage() {
                             {(req.price || 0).toLocaleString()}
                           </td>
                           <td className="py-3 px-4 text-center text-slate-500 text-[11px]">
-                            {req.requestedAt || 'Just Now'}
+                            {req.createdAt
+                              ? new Date(req.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Karachi' })
+                              : (req.time || req.requestedAt || 'Just Now')}
                           </td>
                           <td className="py-3 px-4 text-center">
                             <span

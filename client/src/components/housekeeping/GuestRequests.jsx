@@ -59,6 +59,16 @@ function getCityDisplay(req) {
   }
 }
 
+function formatPktTime(req) {
+  if (req.createdAt) {
+    const d = new Date(req.createdAt)
+    if (!Number.isNaN(d.getTime())) {
+      return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Karachi' })
+    }
+  }
+  return req.time || req.requestedAt || 'Just now'
+}
+
 function getElapsedLabel(req) {
   const ts = req.createdAt ? new Date(req.createdAt).getTime() : 0
   if (!ts || Number.isNaN(ts)) return req.time || req.requestedAt || 'Just now'
@@ -251,7 +261,7 @@ export default function GuestRequests({ requests = [], onMarkDelivered, defaultC
                   {/* Line 3: City, Time & Request ID + Slim Action Button */}
                   <div className="flex items-center justify-between pt-0.5 text-[10px] font-mono">
                     <span className="text-slate-500">
-                      {getCityDisplay(req)} &bull; {req.time || 'Just now'} ({getElapsedLabel(req)})
+                      {getCityDisplay(req)} &bull; {formatPktTime(req)} ({getElapsedLabel(req)})
                     </span>
                     {isPending ? (
                       <button
@@ -305,7 +315,7 @@ export default function GuestRequests({ requests = [], onMarkDelivered, defaultC
                       </div>
                     </td>
                     <td className="py-3.5 px-4 font-mono whitespace-nowrap">
-                      <span className="text-slate-900 font-bold block">{req.time || 'Just now'}</span>
+                      <span className="text-slate-900 font-bold block">{formatPktTime(req)}</span>
                       <span className="text-[10px] text-amber-800 font-semibold">{getElapsedLabel(req)}</span>
                     </td>
                     <td className="py-3.5 px-4 font-mono whitespace-nowrap">
