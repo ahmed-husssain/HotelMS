@@ -44,7 +44,11 @@ export default function StayDatesForm({
 
         {/* Live Availability Badge */}
         <div>
-          {isCheckingAvailability ? (
+          {nights > 7 ? (
+            <span className="text-[11px] font-mono text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full font-medium">
+              Max 7 Nights Allowed
+            </span>
+          ) : isCheckingAvailability ? (
             <span className="text-[11px] font-mono text-slate-500 bg-slate-100 border border-slate-200/80 px-2.5 py-1 rounded-full font-medium flex items-center gap-1.5">
               <svg className="w-3 h-3 animate-spin text-slate-400" viewBox="0 0 24 24" fill="none">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
@@ -68,7 +72,8 @@ export default function StayDatesForm({
       </div>
 
       {/* Date Pickers Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 max-w-full">
+      <div className="space-y-1.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 max-w-full">
         <div className="min-w-0">
           <label className="text-[11px] font-mono text-slate-500 uppercase tracking-wider font-semibold block mb-1.5">
             Check-In Date
@@ -98,6 +103,10 @@ export default function StayDatesForm({
             className="w-full max-w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-medium text-slate-900 focus:bg-white focus:border-slate-900 focus:ring-1 focus:ring-slate-900 focus:outline-none transition-all touch-target cursor-pointer"
           />
         </div>
+        </div>
+        <span className="text-[11px] font-mono text-rose-600 block min-h-[16px] leading-4">
+          {nights > 7 ? 'Maximum stay is 7 nights per online reservation. Please choose a shorter stay.' : ''}
+        </span>
       </div>
 
       {/* Live Unavailable Alert Banner */}
