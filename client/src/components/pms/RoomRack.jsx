@@ -238,7 +238,7 @@ export default function RoomRack({
                         <td className="py-3.5 px-3 whitespace-nowrap">
                           <div className="space-y-1">
                             {getStatusBadge(room.status)}
-                            {isOccupied && (
+                            {(isOccupied || room.isDND) && (
                               <div className="flex flex-wrap gap-1">
                                 {room.checkoutRequested && (
                                   <span className="inline-block px-1.5 py-0.5 rounded-[2px] bg-amber-100 border border-amber-400 text-amber-950 text-[9px] font-bold uppercase">

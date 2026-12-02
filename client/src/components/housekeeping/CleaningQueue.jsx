@@ -305,7 +305,7 @@ export default function CleaningQueue({
                                 URGENT: Next Guest Arriving Soon
                               </div>
                             )}
-                            {(room.guest || room.status === 'OCCUPIED') && (
+                            {(room.isDND || room.guest || room.status === 'OCCUPIED') && (
                               <span className={`text-[10px] font-mono font-bold px-2 py-0.5 border rounded-[2px] uppercase tracking-wider ${
                                 room.isDND
                                   ? 'bg-rose-50 border-rose-300 text-rose-900'

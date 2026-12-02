@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react'
 import {
   fetchStaffDashboard,
   checkInStaffGuest,
@@ -378,6 +378,7 @@ export function HotelDataProvider({ children }) {
 
   const { toast } = useToast()
   const { currentUser } = useAuth()
+  const pendingDeliveryIdsRef = useRef(new Set())
 
   // Live MongoDB Atlas Sync on Mount + Smart Staff Heartbeat (only for authenticated staff)
   useEffect(() => {
@@ -420,7 +421,11 @@ export function HotelDataProvider({ children }) {
             setArrivals(res.data.arrivals)
           }
           if (Array.isArray(res.data.guestRequests)) {
-            setGuestRequests(res.data.guestRequests)
+            setGuestRequests(
+              res.data.guestRequests.map((r) =>
+                pendingDeliveryIdsRef.current.has(r.id) ? { ...r, status: 'DELIVERED' } : r
+              )
+            )
           }
         }
       } catch (err) {
@@ -436,7 +441,11 @@ export function HotelDataProvider({ children }) {
             setInventory(hkRes.data.inventory)
           }
           if (Array.isArray(hkRes.data.guestRequests)) {
-            setGuestRequests(hkRes.data.guestRequests)
+            setGuestRequests(
+              hkRes.data.guestRequests.map((r) =>
+                pendingDeliveryIdsRef.current.has(r.id) ? { ...r, status: 'DELIVERED' } : r
+              )
+            )
           }
           if (hkRes.data.roomDndMap && typeof hkRes.data.roomDndMap === 'object') {
             setRooms((prev) =>
@@ -1272,6 +1281,7 @@ export function HotelDataProvider({ children }) {
    */
   const markServiceDelivered = async (requestId, cleanerName = 'Housekeeping Staff') => {
     const targetReq = guestRequests.find((r) => r.id === requestId)
+    pendingDeliveryIdsRef.current.add(requestId)
     setGuestRequests((prev) =>
       prev.map((req) => (req.id === requestId ? { ...req, status: 'DELIVERED', deliveredBy: cleanerName } : req))
     )
@@ -1282,6 +1292,7 @@ export function HotelDataProvider({ children }) {
         console.warn('[HotelDataContext.markServiceDelivered] DB sync warning:', err.message)
       }
     }
+    pendingDeliveryIdsRef.current.delete(requestId)
     addAuditLog('SERVICE_REQUEST_DELIVERED', 'HOUSEKEEPING', `Request #${requestId} delivered to suite.`, cleanerName)
   }
 
