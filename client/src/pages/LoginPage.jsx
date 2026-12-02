@@ -203,32 +203,15 @@ export default function LoginPage() {
 
       const target = roleDestinations[user.role] || roleDestinations.guest
 
-      // Direct staff to their respective role terminals; guests to their destination or /my-stay
-      if (redirectUrl && user.role) {
-        if (redirectUrl.startsWith('/reception') && (user.role === 'receptionist' || user.role === 'admin')) {
-          navigate('/reception')
-          return
-        }
-        if (redirectUrl.startsWith('/housekeeping') && (user.role === 'housekeeping' || user.role === 'admin')) {
-          navigate('/housekeeping')
-          return
-        }
-        if (redirectUrl.startsWith('/admin') && user.role === 'admin') {
-          navigate('/admin')
-          return
-        }
-        if (!['/admin', '/reception', '/housekeeping', '/pms'].includes(redirectUrl)) {
-          navigate(redirectUrl)
-          return
-        }
-      }
-
+      // Always direct staff to their own primary role console; use redirectUrl only for guests
       if (user.role === 'admin') {
         navigate('/admin')
       } else if (user.role === 'receptionist') {
         navigate('/reception')
       } else if (user.role === 'housekeeping') {
         navigate('/housekeeping')
+      } else if (redirectUrl && !['/admin', '/reception', '/housekeeping', '/pms'].includes(redirectUrl)) {
+        navigate(redirectUrl)
       } else {
         navigate(target.path)
       }

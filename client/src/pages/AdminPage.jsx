@@ -116,14 +116,14 @@ export default function AdminPage() {
 
       {/* 2. MAIN EXECUTIVE WORKSPACE */}
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-8 lg:px-12 py-8 space-y-8 overflow-x-hidden">
-        {/* Navigation Tabs (Option B: Luxury Pill Tabs with Zero Scrollbar) */}
-        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none no-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] text-xs font-mono pb-2 border-b border-slate-200/80">
+        {/* Navigation Tabs (Option B: Compact Luxury Pill Tabs with Zero Cut-Off) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none no-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] text-[11px] font-mono pb-2 border-b border-slate-200/80">
           {[
             { id: 'ANALYTICS', label: 'Revenue & Performance' },
-            { id: 'STAFF', label: `Hotel Staff Team (${staffAccounts?.length || 0})` },
+            { id: 'STAFF', label: `Staff Team (${staffAccounts?.length || 0})` },
             { id: 'GUESTS', label: 'Guest Profiles & Stays' },
-            { id: 'RESIDENCES', label: 'Room Rates & Availability' },
-            { id: 'SETTINGS', label: 'Hotel Policies & Settings' },
+            { id: 'RESIDENCES', label: 'Room Rates & Suites' },
+            { id: 'SETTINGS', label: 'Policies & Settings' },
             { id: 'AUDIT', label: 'System History & Logs' },
           ].map((tab) => {
             const isActive = activeTab === tab.id
@@ -132,7 +132,7 @@ export default function AdminPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2.5 uppercase font-bold tracking-wider whitespace-nowrap cursor-pointer rounded-xl transition-all shadow-xs min-h-[40px] flex items-center active:scale-95 ${
+                className={`px-3 py-2 uppercase font-bold tracking-wide whitespace-nowrap cursor-pointer rounded-xl transition-all shadow-xs min-h-[38px] flex items-center active:scale-95 shrink-0 ${
                   isActive
                     ? 'bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-300/80 shadow-inner'
                     : 'bg-slate-900 hover:bg-slate-800 text-white'

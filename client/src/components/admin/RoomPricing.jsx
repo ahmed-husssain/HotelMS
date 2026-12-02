@@ -130,6 +130,7 @@ export default function RoomPricing({
   const [addChildren, setAddChildren] = useState('0')
   const [addDescription, setAddDescription] = useState('')
   const [addImageUrl, setAddImageUrl] = useState(CURATED_IMAGE_PRESETS[0].url)
+  const [addImages, setAddImages] = useState([CURATED_IMAGE_PRESETS[0].url])
   const [isCompressingImage, setIsCompressingImage] = useState(false)
 
   // Edit Suite Form State
@@ -143,6 +144,7 @@ export default function RoomPricing({
   const [editChildren, setEditChildren] = useState('0')
   const [editDescription, setEditDescription] = useState('')
   const [editImageUrl, setEditImageUrl] = useState('')
+  const [editImages, setEditImages] = useState([])
   const [editStatus, setEditStatus] = useState('AVAILABLE')
 
   // Keyboard escape listener for modals
@@ -299,7 +301,10 @@ export default function RoomPricing({
           children: Math.max(0, Number(addChildren) || 0),
         },
         description: addDescription.trim() || `Tailored luxury suite at ${activeLocationMeta.label}.`,
-        images: [addImageUrl],
+        images: (() => {
+          const list = addImages.map((u) => u.trim()).filter(Boolean).slice(0, 5)
+          return list.length > 0 ? list : [addImageUrl || CURATED_IMAGE_PRESETS[0].url]
+        })(),
       }
 
       if (onCreateSuite) {
@@ -336,7 +341,11 @@ export default function RoomPricing({
     setEditAdults(String(room.capacity?.adults || 2))
     setEditChildren(String(room.capacity?.children || 0))
     setEditDescription(room.description || '')
-    setEditImageUrl(room.images?.[0] || room.gallery?.[0]?.url || CURATED_IMAGE_PRESETS[0].url)
+    const initialGallery = Array.isArray(room.images) && room.images.length > 0
+      ? room.images.slice(0, 5)
+      : [room.images?.[0] || room.gallery?.[0]?.url || CURATED_IMAGE_PRESETS[0].url]
+    setEditImages(initialGallery)
+    setEditImageUrl(initialGallery[0] || '')
     setEditStatus(room.status || 'AVAILABLE')
     setIsEditModalOpen(true)
   }
@@ -366,7 +375,10 @@ export default function RoomPricing({
           children: Math.max(0, Number(editChildren) || 0),
         },
         description: editDescription.trim(),
-        images: [editImageUrl],
+        images: (() => {
+          const list = editImages.map((u) => u.trim()).filter(Boolean).slice(0, 5)
+          return list.length > 0 ? list : [editImageUrl || CURATED_IMAGE_PRESETS[0].url]
+        })(),
         status: editStatus,
       }
 
@@ -1017,6 +1029,87 @@ export default function RoomPricing({
                       onChange={(e) => setAddImageUrl(e.target.value)}
                       className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
                     />
+                  </div>
+                  {/* 5-Slide Sequence Manager (Max 5 Ordered Slides) */}
+                  <div className="pt-2 border-t border-slate-200/80 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-mono uppercase font-bold text-slate-500">
+                        Gallery Slides ({addImages.length}/5) — Sequence Order
+                      </span>
+                      {addImages.length < 5 && (
+                        <button
+                          type="button"
+                          onClick={() => setAddImages((prev) => [...prev, ''].slice(0, 5))}
+                          className="px-2.5 py-1 bg-slate-900 text-[#FFF0CA] text-[10px] font-mono font-bold uppercase rounded-[2px] cursor-pointer"
+                        >
+                          + Add Slide
+                        </button>
+                      )}
+                    </div>
+                    <div className="space-y-1.5">
+                      {addImages.map((imgUrl, idx) => (
+                        <div key={idx} className="flex items-center gap-2 bg-slate-50 border border-slate-200 p-1.5 rounded-[2px]">
+                          <span className="text-[10px] font-mono font-bold text-slate-500 w-6 text-center shrink-0">#{idx + 1}</span>
+                          {imgUrl ? (
+                            <img src={imgUrl} alt={`Slide ${idx + 1}`} className="w-9 h-7 object-cover rounded-[2px] border border-slate-200 shrink-0" />
+                          ) : (
+                            <div className="w-9 h-7 bg-slate-200 rounded-[2px] shrink-0" />
+                          )}
+                          <input
+                            type="text"
+                            placeholder={`Slide ${idx + 1} Image URL...`}
+                            value={imgUrl}
+                            onChange={(e) => {
+                              const val = e.target.value
+                              setAddImages((prev) => prev.map((u, i) => (i === idx ? val : u)))
+                              if (idx === 0) setAddImageUrl(val)
+                            }}
+                            className="flex-1 min-w-0 px-2 py-1 bg-white border border-slate-300 rounded-[2px] text-[11px] font-mono text-slate-900"
+                          />
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => setAddImages((prev) => {
+                              const next = [...prev]
+                              ;[next[idx - 1], next[idx]] = [next[idx], next[idx - 1]]
+                              setAddImageUrl(next[0] || '')
+                              return next
+                            })}
+                            className="px-1.5 py-1 text-[10px] font-mono border border-slate-300 bg-white rounded-[2px] disabled:opacity-40 cursor-pointer"
+                            title="Move Up"
+                          >
+                            &uarr;
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === addImages.length - 1}
+                            onClick={() => setAddImages((prev) => {
+                              const next = [...prev]
+                              ;[next[idx + 1], next[idx]] = [next[idx], next[idx + 1]]
+                              setAddImageUrl(next[0] || '')
+                              return next
+                            })}
+                            className="px-1.5 py-1 text-[10px] font-mono border border-slate-300 bg-white rounded-[2px] disabled:opacity-40 cursor-pointer"
+                            title="Move Down"
+                          >
+                            &darr;
+                          </button>
+                          {addImages.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => setAddImages((prev) => {
+                                const next = prev.filter((_, i) => i !== idx)
+                                setAddImageUrl(next[0] || '')
+                                return next
+                              })}
+                              className="px-1.5 py-1 text-[10px] font-mono text-rose-700 border border-rose-200 bg-rose-50 rounded-[2px] cursor-pointer"
+                            >
+                              ✕
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
