@@ -439,11 +439,13 @@ export default function StaffList({
               </button>
             </div>
 
-            {errorMsg && (
-              <div className="p-3 bg-red-50 border border-red-200 text-red-900 text-xs rounded-[2px]">
-                {errorMsg}
-              </div>
-            )}
+            <div className="min-h-[44px] flex items-center">
+              {errorMsg && (
+                <div className="w-full p-3 bg-red-50 border border-red-200 text-red-900 text-xs rounded-[2px]">
+                  {errorMsg}
+                </div>
+              )}
+            </div>
 
             <form onSubmit={handleCreate} className="space-y-4 text-xs font-mono">
               <div>
@@ -592,11 +594,13 @@ export default function StaffList({
               </button>
             </div>
 
-            {errorMsg && (
-              <div className="p-3 bg-red-50 border border-red-200 text-red-900 text-xs rounded-[2px]">
-                {errorMsg}
-              </div>
-            )}
+            <div className="min-h-[44px] flex items-center">
+              {errorMsg && (
+                <div className="w-full p-3 bg-red-50 border border-red-200 text-red-900 text-xs rounded-[2px]">
+                  {errorMsg}
+                </div>
+              )}
+            </div>
 
             <form onSubmit={handleUpdate} className="space-y-4 text-xs font-mono">
               <div>

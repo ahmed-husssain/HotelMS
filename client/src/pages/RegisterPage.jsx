@@ -226,12 +226,14 @@ export default function RegisterPage() {
             </h1>
           </div>
 
-          {/* Backend API Error Banner */}
-          {apiError && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-900 text-xs font-mono rounded-xl md:rounded-[2px]">
-              {apiError}
-            </div>
-          )}
+          {/* Backend API Error Banner — reserved slot prevents layout jump */}
+          <div className="min-h-[44px] flex items-center">
+            {apiError && (
+              <div className="w-full p-3 bg-red-50 border border-red-200 text-red-900 text-xs font-mono rounded-xl md:rounded-[2px]">
+                {apiError}
+              </div>
+            )}
+          </div>
 
           {/* The Registration Form (noValidate disables generic browser bubbles) */}
           <form onSubmit={handleSubmit} noValidate className="space-y-1.5">

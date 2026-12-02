@@ -293,22 +293,24 @@ export default function LoginPage() {
             </h1>
           </div>
 
-          {/* Feedback Banners */}
-          {noticeMsg && (
-            <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs font-mono rounded-xl md:rounded-[2px]">
-              {noticeMsg}
-            </div>
-          )}
-          {errorMsg && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-900 text-xs font-mono rounded-xl md:rounded-[2px]">
-              {errorMsg}
-            </div>
-          )}
-          {successMsg && (
-            <div className="p-3 bg-slate-100 border border-slate-300 text-slate-900 text-xs font-mono rounded-xl md:rounded-[2px]">
-              {successMsg}
-            </div>
-          )}
+          {/* Feedback Banners — reserved slot prevents layout jump on error */}
+          <div className="min-h-[44px] flex flex-col justify-center">
+            {noticeMsg && (
+              <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs font-mono rounded-xl md:rounded-[2px]">
+                {noticeMsg}
+              </div>
+            )}
+            {errorMsg && (
+              <div className="p-3 bg-red-50 border border-red-200 text-red-900 text-xs font-mono rounded-xl md:rounded-[2px]">
+                {errorMsg}
+              </div>
+            )}
+            {successMsg && (
+              <div className="p-3 bg-slate-100 border border-slate-300 text-slate-900 text-xs font-mono rounded-xl md:rounded-[2px]">
+                {successMsg}
+              </div>
+            )}
+          </div>
 
           {/* Clean Form */}
           <form onSubmit={handleSubmit} noValidate className="space-y-2.5">
