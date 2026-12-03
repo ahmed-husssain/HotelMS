@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react'
 import { useToast } from '../../context/ToastContext'
+import SuiteBuilder from './SuiteBuilder'
 
 /**
  * Stayza HMS — Suite Governance & Inventory Matrix (/admin)
@@ -128,6 +129,7 @@ export default function RoomPricing({
   const [addDimensions, setAddDimensions] = useState('150 m²')
   const [addAdults, setAddAdults] = useState('2')
   const [addChildren, setAddChildren] = useState('0')
+  const [addAmenities, setAddAmenities] = useState(['High-Speed Wi-Fi', 'King Bed'])
   const [addDescription, setAddDescription] = useState('')
   const [addImageUrl, setAddImageUrl] = useState(CURATED_IMAGE_PRESETS[0].url)
   const [addImages, setAddImages] = useState([CURATED_IMAGE_PRESETS[0].url])
@@ -300,6 +302,7 @@ export default function RoomPricing({
           adults: Math.max(1, Number(addAdults) || 2),
           children: Math.max(0, Number(addChildren) || 0),
         },
+        amenities: addAmenities,
         description: addDescription.trim() || `Tailored luxury suite at ${activeLocationMeta.label}.`,
         images: (() => {
           const list = addImages.map((u) => u.trim()).filter(Boolean).slice(0, 5)
@@ -696,460 +699,47 @@ export default function RoomPricing({
       </div>
 
       {/* ========================================================================= */}
-      {/* 3. SLIDE-OVER DRAWER: ADD NEW SUITE (RESPONSIVE FULL-SCREEN ON MOBILE)    */}
+      {/* 3. FULL-PAGE SUITE BUILDER: ADD NEW SUITE + LIVE USER PREVIEW           */}
       {/* ========================================================================= */}
-      {isAddModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 overflow-hidden"
-        >
-          {/* Backdrop */}
-          <div
-            onClick={() => setIsAddModalOpen(false)}
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity duration-300 cursor-pointer"
-          />
-
-          {/* Drawer Panel */}
-          <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 md:pl-10">
-            <div className="w-screen max-w-full md:max-w-xl bg-[#FAF8F5] shadow-2xl flex flex-col h-full border-l border-slate-200">
-              {/* Sticky Top Header */}
-              <div className="px-5 py-4 sm:px-6 bg-[#FAF8F5] border-b border-slate-200 flex items-center justify-between shrink-0">
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setIsAddModalOpen(false)}
-                    className="md:hidden p-2 -ml-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-200/60 transition-colors"
-                    aria-label="Back"
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
-                    </svg>
-                  </button>
-                  <div>
-                    <span className="text-[10px] font-mono tracking-widest text-emerald-900 font-extrabold uppercase block">
-                      HOTEL INVENTORY GOVERNANCE
-                    </span>
-                    <h3 className="font-serif-grand text-xl sm:text-2xl text-slate-900 font-bold mt-0.5">
-                      Add New Residence
-                    </h3>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="w-9 h-9 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-900 text-xl cursor-pointer font-bold transition-colors shrink-0"
-                  aria-label="Close"
-                >
-                  &times;
-                </button>
-              </div>
-
-              {/* Scrollable Form Body */}
-              <form
-                id="add-suite-form"
-                onSubmit={handleSubmitAddSuite}
-                className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 text-xs font-mono"
-              >
-                {/* Row 1: Location & Room Number */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* 1. Location Selection */}
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Property Location *
-                    </label>
-                    <select
-                      value={addLocationId}
-                      onChange={(e) => setAddLocationId(e.target.value)}
-                      className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
-                    >
-                      {LOCATIONS_CONFIG.map((loc) => (
-                        <option key={loc.id} value={loc.id}>
-                          {loc.label} (Code: {loc.prefix})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* 2. Room Number with Dynamic Locked Prefix Badge */}
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Suite Number *
-                    </label>
-                    <div className="flex items-center rounded-[2px] border border-slate-300 bg-white overflow-hidden shadow-2xs focus-within:border-slate-900">
-                      <span className="px-3 py-2.5 bg-slate-100 border-r border-slate-300 font-mono font-extrabold text-slate-800 text-xs shrink-0 select-none">
-                        {activeLocationMeta.prefix}-
-                      </span>
-                      <input
-                        type="text"
-                        required
-                        placeholder={`e.g. ${suggestedNextSuffix}`}
-                        value={addRoomSuffix}
-                        onChange={(e) => setAddRoomSuffix(e.target.value)}
-                        className="w-full px-3 py-2 bg-transparent text-slate-900 font-mono text-xs font-bold focus:outline-none"
-                      />
-                    </div>
-
-                    {/* Guidance Helper & Series Tracker */}
-                    <div className="text-[10px] font-mono text-slate-500 mt-1.5 space-y-0.5">
-                      <div className="truncate">
-                        Existing in {activeLocationMeta.shortName}:{' '}
-                        <span className="font-bold text-slate-700">
-                          {existingInLocation.join(', ') || 'None'}
-                        </span>
-                      </div>
-                      <div>
-                        Suggested Next:{' '}
-                        <button
-                          type="button"
-                          onClick={() => setAddRoomSuffix(suggestedNextSuffix)}
-                          className="text-emerald-700 hover:underline font-bold cursor-pointer"
-                        >
-                          {activeLocationMeta.prefix}-{suggestedNextSuffix} (Auto-Fill)
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Duplicate Alert */}
-                    {isDuplicateRoomNumber && (
-                      <div className="text-[10px] font-mono text-red-600 font-bold mt-1 bg-red-50 border border-red-200 px-2 py-1 rounded">
-                        ⚠️ Suite {fullAddRoomNumber} already exists in {activeLocationMeta.shortName}! Please enter a unique number.
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Row 2: Name & Tier */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Suite Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. The Royal Courtyard"
-                      value={addName}
-                      onChange={(e) => setAddName(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Architectural Tier *
-                    </label>
-                    <select
-                      value={addTier}
-                      onChange={(e) => setAddTier(e.target.value)}
-                      className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
-                    >
-                      {TIER_PRESETS.map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* Row 3: Base Rate, Room Type, Floor, Dimensions */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Nightly Rate (PKR) *
-                    </label>
-                    <input
-                      type="number"
-                      required
-                      min="1"
-                      step="1000"
-                      placeholder="95000"
-                      value={addRate}
-                      onChange={(e) => setAddRate(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Category Type
-                    </label>
-                    <select
-                      value={addRoomType}
-                      onChange={(e) => setAddRoomType(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                    >
-                      <option value="suite">Suite</option>
-                      <option value="penthouse">Penthouse</option>
-                      <option value="villa">Villa</option>
-                      <option value="deluxe">Deluxe</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Floor Level
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="50"
-                      value={addFloor}
-                      onChange={(e) => setAddFloor(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Dimensions
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="150 m²"
-                      value={addDimensions}
-                      onChange={(e) => setAddDimensions(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                    />
-                  </div>
-                </div>
-
-                {/* Row 4: Capacity */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Adults Capacity
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="10"
-                      value={addAdults}
-                      onChange={(e) => setAddAdults(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Children Capacity
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      max="6"
-                      value={addChildren}
-                      onChange={(e) => setAddChildren(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                    />
-                  </div>
-                </div>
-
-                {/* Row 5: Single Photo Showcase with Client-side WebP Compression */}
-                <div className="space-y-3 border-t border-slate-200 pt-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <label className="text-[10px] uppercase font-bold text-slate-700 tracking-wider block">
-                        Suite Architectural Photograph *
-                      </label>
-                      <span className="text-[10px] font-mono text-slate-400">
-                        Hero visual representing the residence
-                      </span>
-                    </div>
-                    <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-bold shrink-0">
-                      Auto WebP (~150KB)
-                    </span>
-                  </div>
-
-                  {/* Image Preview or Upload Dropzone */}
-                  {addImageUrl ? (
-                    <div className="relative rounded-lg overflow-hidden border border-slate-200 bg-slate-100 group shadow-2xs">
-                      <img
-                        src={addImageUrl}
-                        alt="Suite Preview"
-                        className="w-full h-44 object-cover transition-transform duration-300 group-hover:scale-[1.01]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex items-end justify-between p-3.5">
-                        <div className="text-white text-[11px] font-mono truncate pr-2">
-                          <span className="px-1.5 py-0.5 bg-emerald-600/90 text-white rounded text-[9px] font-bold uppercase tracking-wider mr-1.5">
-                            Optimized
-                          </span>
-                          <span className="opacity-90">{addName || 'Suite Hero Photo'}</span>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <label className="px-3 py-1.5 bg-white/95 hover:bg-white text-slate-900 rounded-[2px] text-[10px] font-bold uppercase tracking-wider cursor-pointer shadow-sm transition-colors">
-                            {isCompressingImage ? '...' : 'Change'}
-                            <input
-                              type="file"
-                              accept="image/*"
-                              onChange={(e) => handleImageFileChange(e, 'add')}
-                              className="hidden"
-                              disabled={isCompressingImage}
-                            />
-                          </label>
-                          <button
-                            type="button"
-                            onClick={() => setAddImageUrl('')}
-                            className="px-2.5 py-1.5 bg-rose-600/90 hover:bg-rose-700 text-white rounded-[2px] text-[10px] font-bold uppercase tracking-wider cursor-pointer shadow-sm transition-colors"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-300 hover:border-slate-800 rounded-lg cursor-pointer bg-slate-50/70 hover:bg-slate-100/70 transition-all text-center group">
-                      <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 group-hover:text-slate-900 group-hover:border-slate-400 mb-2 shadow-2xs transition-colors">
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                      </div>
-                      <span className="text-xs font-bold text-slate-800 group-hover:text-slate-950 font-mono">
-                        {isCompressingImage ? 'Optimizing Image to WebP...' : 'Click to Upload Suite Photo'}
-                      </span>
-                      <span className="text-[10px] text-slate-400 font-mono mt-1">
-                        PNG, JPG, or WebP (Auto-compressed to ~150KB)
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => handleImageFileChange(e, 'add')}
-                        className="hidden"
-                        disabled={isCompressingImage}
-                      />
-                    </label>
-                  )}
-
-                  {/* Optional Direct URL Fallback */}
-                  <div className="pt-0.5">
-                    <input
-                      type="text"
-                      placeholder="Or paste direct image URL (Cloudinary, Unsplash, etc.)..."
-                      value={addImageUrl}
-                      onChange={(e) => setAddImageUrl(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                    />
-                  </div>
-                  {/* 5-Slide Sequence Manager (Max 5 Ordered Slides) */}
-                  <div className="pt-2 border-t border-slate-200/80 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono uppercase font-bold text-slate-500">
-                        Gallery Slides ({addImages.length}/5) — Sequence Order
-                      </span>
-                      {addImages.length < 5 && (
-                        <button
-                          type="button"
-                          onClick={() => setAddImages((prev) => [...prev, ''].slice(0, 5))}
-                          className="px-2.5 py-1 bg-slate-900 text-[#FFF0CA] text-[10px] font-mono font-bold uppercase rounded-[2px] cursor-pointer"
-                        >
-                          + Add Slide
-                        </button>
-                      )}
-                    </div>
-                    <div className="space-y-1.5">
-                      {addImages.map((imgUrl, idx) => (
-                        <div key={idx} className="flex items-center gap-2 bg-slate-50 border border-slate-200 p-1.5 rounded-[2px]">
-                          <span className="text-[10px] font-mono font-bold text-slate-500 w-6 text-center shrink-0">#{idx + 1}</span>
-                          {imgUrl ? (
-                            <img src={imgUrl} alt={`Slide ${idx + 1}`} className="w-9 h-7 object-cover rounded-[2px] border border-slate-200 shrink-0" />
-                          ) : (
-                            <div className="w-9 h-7 bg-slate-200 rounded-[2px] shrink-0" />
-                          )}
-                          <input
-                            type="text"
-                            placeholder={`Slide ${idx + 1} Image URL...`}
-                            value={imgUrl}
-                            onChange={(e) => {
-                              const val = e.target.value
-                              setAddImages((prev) => prev.map((u, i) => (i === idx ? val : u)))
-                              if (idx === 0) setAddImageUrl(val)
-                            }}
-                            className="flex-1 min-w-0 px-2 py-1 bg-white border border-slate-300 rounded-[2px] text-[11px] font-mono text-slate-900"
-                          />
-                          <button
-                            type="button"
-                            disabled={idx === 0}
-                            onClick={() => setAddImages((prev) => {
-                              const next = [...prev]
-                              ;[next[idx - 1], next[idx]] = [next[idx], next[idx - 1]]
-                              setAddImageUrl(next[0] || '')
-                              return next
-                            })}
-                            className="px-1.5 py-1 text-[10px] font-mono border border-slate-300 bg-white rounded-[2px] disabled:opacity-40 cursor-pointer"
-                            title="Move Up"
-                          >
-                            &uarr;
-                          </button>
-                          <button
-                            type="button"
-                            disabled={idx === addImages.length - 1}
-                            onClick={() => setAddImages((prev) => {
-                              const next = [...prev]
-                              ;[next[idx + 1], next[idx]] = [next[idx], next[idx + 1]]
-                              setAddImageUrl(next[0] || '')
-                              return next
-                            })}
-                            className="px-1.5 py-1 text-[10px] font-mono border border-slate-300 bg-white rounded-[2px] disabled:opacity-40 cursor-pointer"
-                            title="Move Down"
-                          >
-                            &darr;
-                          </button>
-                          {addImages.length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() => setAddImages((prev) => {
-                                const next = prev.filter((_, i) => i !== idx)
-                                setAddImageUrl(next[0] || '')
-                                return next
-                              })}
-                              className="px-1.5 py-1 text-[10px] font-mono text-rose-700 border border-rose-200 bg-rose-50 rounded-[2px] cursor-pointer"
-                            >
-                              ✕
-                            </button>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Row 6: Description */}
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1">
-                    Editorial Architecture Description
-                  </label>
-                  <textarea
-                    rows={2}
-                    placeholder="Atmospheric notes on materiality, light exposure, and privacy..."
-                    value={addDescription}
-                    onChange={(e) => setAddDescription(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs leading-relaxed"
-                  />
-                </div>
-              </form>
-
-              {/* Sticky Bottom Action Bar */}
-              <div className="p-4 sm:px-6 bg-white border-t border-slate-200 flex items-center justify-between gap-3 shrink-0 shadow-xs">
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2.5 text-xs uppercase font-bold text-slate-600 hover:text-slate-900 cursor-pointer min-h-[44px]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  form="add-suite-form"
-                  disabled={isSubmitting || isDuplicateRoomNumber || !fullAddRoomNumber}
-                  className="flex-1 sm:flex-none px-6 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-bold uppercase tracking-wider rounded-[2px] transition-all cursor-pointer shadow-md disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] text-center"
-                >
-                  {isSubmitting ? 'Creating Suite...' : `Create ${fullAddRoomNumber || 'Suite'} →`}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <SuiteBuilder
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSubmit={handleCreateSuite}
+        isSubmitting={isSubmitting}
+        locations={LOCATIONS_CONFIG}
+        activeLocationMeta={activeLocationMeta}
+        addLocationId={addLocationId}
+        setAddLocationId={setAddLocationId}
+        addRoomSuffix={addRoomSuffix}
+        setAddRoomSuffix={setAddRoomSuffix}
+        addName={addName}
+        setAddName={setAddName}
+        addTier={addTier}
+        setAddTier={setAddTier}
+        addRoomType={addRoomType}
+        setAddRoomType={setAddRoomType}
+        addRate={addRate}
+        setAddRate={setAddRate}
+        addFloor={addFloor}
+        setAddFloor={setAddFloor}
+        addDimensions={addDimensions}
+        setAddDimensions={setAddDimensions}
+        addAdults={addAdults}
+        setAddAdults={setAddAdults}
+        addChildren={addChildren}
+        setAddChildren={setAddChildren}
+        addAmenities={addAmenities}
+        setAddAmenities={setAddAmenities}
+        addDescription={addDescription}
+        setAddDescription={setAddDescription}
+        addImageUrl={addImageUrl}
+        setAddImageUrl={setAddImageUrl}
+        addImages={addImages}
+        setAddImages={setAddImages}
+        isCompressingImage={isCompressingImage}
+        handleImageFileChange={handleImageFileChange}
+        curatedPresets={CURATED_IMAGE_PRESETS}
+      />
 
       {/* ========================================================================= */}
       {/* 4. SLIDE-OVER DRAWER: EDIT SUITE SPECIFICATIONS (RESPONSIVE ON MOBILE)   */}
