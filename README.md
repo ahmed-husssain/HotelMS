@@ -1,7 +1,7 @@
 # Stayza — Luxury Hotel Management System (HMS)
 
-> **A modern hotel booking and operations platform built with the MERN stack.**  
-> Features real-time room availability with 5-minute temporary holds, 30% online advance deposits via Safepay, front desk check-in, live housekeeping updates, and a self-service guest portal with digital room keys.
+> **A full-stack hotel booking, guest stay portal, and property operations platform built with the MERN stack.**  
+> Supports 4 luxury properties (18 suites across Sindh Coast, Hunza, Lahore, and Murree) with real-time availability, 5-minute checkout holds, 30% Safepay online advance deposits, automated PDF receipts & transactional emails, front desk PMS, housekeeping workflows, and executive analytics.
 
 [![MERN Stack](https://img.shields.io/badge/Stack-MERN-064E3B?style=for-the-badge)](https://mongodb.com)
 [![React 19](https://img.shields.io/badge/React-19-0F172A?style=for-the-badge&logo=react)](https://react.dev)
@@ -12,7 +12,7 @@
 
 ---
 
-## 🌐 Live Deployments
+## Live Deployments
 
 * **Frontend Web Application:** [https://stayza.web.app](https://stayza.web.app) *(Mirror: [https://habittas.web.app](https://habittas.web.app))*
 * **Backend REST API:** [https://hotel-ms-mu.vercel.app](https://hotel-ms-mu.vercel.app)
@@ -20,106 +20,112 @@
 
 ---
 
-## 📖 What is Stayza?
+## Properties & Suites
 
-**Stayza** is a full-stack hotel management web application designed to connect guests and hotel staff seamlessly:
+Stayza manages **18 suites across 4 locations** configured in [`server/src/config/locations.js`](server/src/config/locations.js) and [`client/src/data/locations.js`](client/src/data/locations.js):
 
-* **For Guests:** Browse luxury suites, check real-time availability, hold a room for 5 minutes during checkout, pay a 30% advance deposit online via Safepay, and manage their stay with a digital room key, room service orders, and live billing.
-* **For Front Desk:** View arriving guests, check guests in/out, collect the remaining 70% balance at the desk, post extra room charges, view a visual room rack, and close daily cashier shifts.
-* **For Housekeeping:** Track dirty and cleaning rooms, complete step-by-step cleaning checklists, report maintenance issues, deliver guest requests, and track linen inventory.
-* **For General Managers:** Monitor live occupancy rates, average daily room rates, revenue metrics, manage staff accounts, adjust room prices, and view activity logs.
+| Branch Code | Property | City / Region | Suites |
+| :--- | :--- | :--- | :---: |
+| `SC` (`sindh-coast`) | Stayza Coastal Sanctuary | Karachi, Sindh | 5 |
+| `HZ` (`hunza`) | Stayza Mountain Pavilion | Karimabad, Hunza | 5 |
+| `LH` (`lahore`) | Stayza Lahore | Walled City, Lahore | 4 |
+| `MR` (`murree`) | Stayza Murree | Bhurban, Murree Hills | 4 |
 
 ---
 
-## ✨ Key Features
+## Key Features
 
-### 1. Guest Booking Journey
-* **Suite Showcase:** Browse luxury suites (Oceanfront Villa, Beach Suite, Horizon Penthouse) with high-resolution photos and room specs.
-* **5-Minute Temporary Room Hold:** When a guest begins checkout, the room is temporarily held in MongoDB for 5 minutes to prevent double-booking. If checkout is canceled or times out, the room is automatically released.
-* **Server-Side Pricing & Tax:** Room rates, nights, 13% Sindh Sales Tax, 30% online advance deposit, and 70% balance due at front desk are calculated securely on the server to prevent tampering.
-* **Online Payment (Safepay):** Pay the 30% advance deposit online with automated transaction verification.
-* **Guest Portal (`/my-stay`):** Self-service hub with an animated digital room key, room service ordering, live room bill, and review submission.
+### 1. Guest Booking & In-Stay Portal
+* **Suites & Estate Discovery (`/suites`, `/estate`):** Filter suites by property, review capacity/amenities, and launch reservations directly.
+* **5-Minute Temporary Hold (`/reserve`):** Creating a hold places the booking in `AWAITING_PAYMENT` with `holdExpiresAt` (+5 minutes) in MongoDB (`availabilityService.js`) to prevent double-booking.
+* **Server-Side Zero-Trust Pricing (`pricingService.js`):** Nightly rates, date math, 0% all-inclusive tariff (`taxPercent: 0`), 30% online advance deposit, and 70% remaining balance are calculated exclusively on the backend.
+* **Safepay Checkout & Verification (`/payment/verify`, `/confirmation`):** Hosted 30% advance payment with session verification and webhook support (`paymentController.js`).
+* **Guest Portal (`/my-stay`):** Self-service hub with digital room key toggle, climate/DND settings, dining/spa/concierge service orders, live folio summary, checkout request, and guest feedback.
 
-### 2. Front Desk Operations (`/front-desk`)
-* **Arrivals & In-House Desk:** View today's arriving guests, in-house guests, and departures in real time.
-* **Check-In & Check-Out:** Assign clean rooms, check guests in, and collect the remaining 70% balance at check-out.
-* **Visual Room Rack:** Color-coded grid showing real-time room statuses (*Available*, *Occupied*, *Needs Cleaning*, *In Cleaning*, *Maintenance*).
-* **Extra Room Charges:** Add dining or extra service charges directly to any guest's room bill.
-* **Daily Shift Closing:** Cashier shift summary tracking collected cash and online deposits.
+### 2. Front Desk Operations (`/reception`, alias `/front-desk`, `/pms`)
+* **Arrivals & Departures Queue (`ArrivalsList.jsx`):** View arriving guests (including guest email address on every row), filter by branch or search query, check guests in/out, and mark no-shows.
+* **One-Click Email Receipt Re-Dispatch:** Receptionists can send or resend official PDF advance receipts and final tax invoices to the guest's email from the Arrivals row (`[ ✉ Receipt ]`) or the Settlement Modal (`[ ✉ Email to Guest ]`).
+* **Visual Room Rack (`RoomRack.jsx`):** Live grid across room statuses (`AVAILABLE`, `OCCUPIED`, `DIRTY`, `CLEANING`, `MAINTENANCE`).
+* **Folio Charges & Shift Summary:** Post extra service charges (`AddChargeModal.jsx`), settle remaining balance at check-out (`CheckoutInvoiceModal.jsx`), and view daily cashier shift reconciliation (`ShiftClosingModal.jsx`).
 
 ### 3. Housekeeping Operations (`/housekeeping`)
-* **Daily Cleaning Queue:** View rooms that need cleaning after checkout and complete step-by-step cleaning checklists.
-* **Guest Service Requests:** Receive incoming requests (extra towels, water bottles, snacks) directly from guests in real time.
-* **Maintenance Reporting:** Report broken items, lock rooms from booking until fixed, and log repairs.
-* **Supplies & Linen Inventory:** Track stock counts for everyday room supplies with quick restock buttons.
+* **Turnover Cleaning Queue (`CleaningQueue.jsx`):** Step-by-step 4-point room checklist that auto-deducts supplies and certifies rooms back to `AVAILABLE`.
+* **Guest Service Requests (`GuestRequests.jsx`):** Real-time queue of in-stay dining, spa, and housekeeping orders.
+* **Maintenance Tickets (`MaintenanceList.jsx`):** Report room defects (automatically locking the room to `MAINTENANCE`) and resolve repairs.
+* **Supplies Inventory (`SuppliesInventory.jsx`):** Track and restock hotel linens and amenities.
 
-### 4. Manager & Admin Dashboard (`/admin`)
-* **Hotel Statistics:** Live occupancy rate %, Average Daily Rate (ADR), RevPAR, and total revenue.
-* **Staff Management:** Create and manage staff accounts with specific roles (*Front Desk*, *Housekeeping*, *Admin*).
-* **Room Price Editor:** Update nightly room rates directly in MongoDB Atlas.
-* **Activity Log:** Searchable history of staff operations, rate adjustments, and check-ins with one-click CSV export.
+### 4. Manager & Admin Console (`/admin`)
+* **Executive Analytics (`AnalyticsReport.jsx`):** Occupancy rate, ADR, RevPAR, and revenue metrics across properties.
+* **Staff Management (`StaffList.jsx`):** Full CRUD and status toggles for `receptionist`, `housekeeping`, and `admin` accounts.
+* **Suite & Pricing Governance (`SuiteBuilder.jsx`, `RoomPricing.jsx`):** Create, edit, delete suites, and update nightly rates directly in MongoDB.
+* **Guest Directory & Audit Logs (`GuestList.jsx`, `ActivityLog.jsx`):** Inspect guest history and filter/export immutable system activity logs.
 
-### 5. Automated PDF Invoices
-* Downloadable official PDF invoices and payment receipts generated on the fly via `GET /api/bookings/:reference/invoice`.
+### 5. Automated PDF Invoices & Transactional Emails
+* **In-Memory PDF Generation (`invoiceService.js`):** Generates branded Stayza advance deposit receipts and final tax invoices via PDFKit (`GET /api/bookings/:reference/invoice`) alongside a printable web modal (`InvoicePreviewModal.jsx`).
+* **Transactional SMTP Emails (`emailService.js`):** Sends booking confirmation PDFs, check-out invoices, and 6-digit password reset OTP codes via Nodemailer (with Ethereal fallback if SMTP credentials are absent in local dev).
 
 ---
 
-## 👥 User Roles & Access
+## User Roles & Access
 
-Access is secured on the backend using JWT tokens:
-
-| Role | Access Route | What They Can Do |
+| Role | Route | Permissions |
 | :--- | :--- | :--- |
-| **Guest** | `/my-stay` | Search suites, book rooms, pay 30% deposit, unlock digital key, order room service. |
-| **Front Desk** | `/front-desk` | View arrivals, check-in/out guests, add room charges, monitor room rack, close shifts. |
-| **Housekeeping** | `/housekeeping` | Complete cleaning checklists, report maintenance, deliver guest requests, restock linen. |
-| **Admin** | `/admin` | View revenue analytics, update room rates, manage staff accounts, inspect activity logs. |
+| **Guest** | `/my-stay` | Browse suites, book rooms, pay 30% deposit, unlock digital key, order in-stay services, submit feedback. |
+| **Receptionist** | `/reception` | Manage arrivals/departures, check-in/out guests, post folio charges, send PDF receipt emails, close shifts. |
+| **Housekeeping** | `/housekeeping` | Update cleaning checklists, certify clean rooms, fulfill guest orders, log maintenance, restock supplies. |
+| **Admin** | `/admin` | Full executive dashboard access: analytics, staff CRUD, suite/rate management, guest directory, audit logs. |
 
 ---
 
-## 🛠 Technology Stack
+## Technology Stack
 
 | Layer | Tools |
 | :--- | :--- |
-| **Frontend** | React 19, Vite 8, Tailwind CSS v4, React Router v7, Lucide Icons |
-| **Backend** | Node.js, Express.js, JWT Authentication, bcryptjs, PDFKit |
-| **Database** | MongoDB Atlas with Mongoose ODM |
-| **Payments** | Safepay Sandbox (Online 30% Advance Deposit) |
-| **Real-Time** | Socket.IO (instant sync between Housekeeping and Front Desk) |
-| **Hosting** | Firebase Hosting (Frontend) &middot; Vercel (Backend API) |
+| **Frontend** | React 19, Vite 8, Tailwind CSS v4, React Router v7, Lenis, GSAP, Embla Carousel, Socket.IO Client |
+| **Backend** | Node.js, Express 4.21, JWT (`jsonwebtoken`), `bcryptjs`, PDFKit, Nodemailer, Socket.IO |
+| **Database** | MongoDB Atlas with Mongoose 8.9 |
+| **Payments** | Safepay Sandbox (30% Online Advance Deposit + Webhook Verification) |
+| **Media & Hosting** | Cloudinary CDN · Firebase Hosting (Frontend) · Vercel Serverless (Backend API) |
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 Hotel-Management/
-├── client/                     # Frontend React application
-│   ├── src/
-│   │   ├── components/         # UI, Admin, Front Desk, and Housekeeping components
-│   │   ├── context/            # AuthContext (login) & HotelDataContext (rooms & tasks)
-│   │   ├── pages/              # LandingPage, BookingPage, FrontDeskPage, etc.
-│   │   └── services/           # api.js (backend API connection)
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-├── server/                     # Backend Express API
-│   ├── src/
-│   │   ├── config/             # MongoDB Atlas connection (db.js)
-│   │   ├── controllers/        # Booking, auth, room, staff, and payment logic
-│   │   ├── middleware/         # auth.js (JWT verify) & rbac.js (role guards)
-│   │   ├── models/             # Mongoose schemas (User, Room, Booking, Payment, etc.)
-│   │   ├── routes/             # API routes (/api/auth, /api/rooms, /api/bookings, etc.)
-│   │   ├── services/           # availabilityService, pricingService, invoiceService
-│   │   └── utils/              # Database seed script (seedData.js)
-│   ├── server.js               # Express entry point & Socket.IO server
-│   └── package.json
-└── docs/                       # Project documentation & guides
+├── api/
+│   └── index.js                  # Vercel root serverless entrypoint
+├── client/                       # Frontend React + Vite application
+│   ├── public/                   # Static assets, videos, robots.txt, sitemap.xml
+│   └── src/
+│       ├── components/           # admin, booking, housekeeping, invoice, navigation, pms, stay, suites
+│       ├── context/              # AuthContext, HotelDataContext, ToastContext
+│       ├── data/                 # locations.js, residences.js
+│       ├── hooks/                # useSmoothScroll.js
+│       ├── pages/                # Route pages (Landing, Rooms, Estate, Booking, GuestPortal, FrontDesk, Housekeeping, Admin)
+│       ├── services/             # api.js, socket.js
+│       └── utils/                # cloudinary.js
+├── server/                       # Backend Express API & Socket.IO server
+│   ├── api/index.js              # Vercel backend entrypoint
+│   ├── server.js                 # Express app + HTTP/Socket.IO bootstrap
+│   └── src/
+│       ├── config/               # db.js, locations.js
+│       ├── controllers/          # admin, auth, booking, housekeeping, payment, room, staffOperations
+│       ├── middleware/           # auth.js, rateLimiter.js, rbac.js
+│       ├── models/               # ActivityLog, Booking, HousekeepingTask, InventoryItem, MaintenanceRequest, Payment, Room, User
+│       ├── routes/               # adminRoutes, authRoutes, bookingRoutes, housekeepingRoutes, paymentRoutes, roomRoutes, staffRoutes
+│       ├── services/             # availabilityService, emailService, invoiceService, pricingService
+│       ├── tests/                # test_password_otp.js, test_priority2.js
+│       └── utils/                # seedData.js
+├── docs/                         # PRD, TRD, architecture, agent & security guides
+├── postman/                      # Postman collection & local/prod environments
+├── firebase.json                 # Firebase Hosting config (stayza & habittas)
+└── vercel.json                   # Vercel serverless rewrite config
 ```
 
 ---
 
-## 💻 Local Setup & Installation
+## Local Setup & Installation
 
 ### 1. Clone Repository
 ```bash
@@ -131,28 +137,37 @@ cd HotelMS
 ```bash
 cd server
 npm install
-
-# Create environment file
 copy .env.example .env
 ```
 
-Ensure `server/.env` contains your settings:
+Configure `server/.env`:
 ```env
 PORT=5000
 NODE_ENV=development
-MONGO_URI=your_mongodb_atlas_connection_string
-JWT_SECRET=your_secret_jwt_key
 CLIENT_URL=http://localhost:5173
-SAFEPAY_API_KEY=your_safepay_key
-SAFEPAY_SECRET_KEY=your_safepay_secret
+MONGODB_URI=your_mongodb_atlas_connection_string
+JWT_SECRET=your_secret_jwt_key
+JWT_EXPIRES_IN=7d
+HOLD_DURATION_MINUTES=5
+
+SAFEPAY_API_KEY=your_safepay_api_key
+SAFEPAY_SECRET_KEY=your_safepay_secret_key
+SAFEPAY_ENVIRONMENT=sandbox
+SAFEPAY_WEBHOOK_SECRET=your_safepay_webhook_secret
+
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your_smtp_email
+SMTP_PASS=your_smtp_app_password
+SMTP_FROM="Stayza Hotel & Resort" <your_smtp_email>
 ```
 
-Seed initial rooms, staff accounts, and test data:
+Seed initial database (18 suites, staff/guest accounts, sample stay, inventory):
 ```bash
 npm run seed
 ```
 
-Start backend:
+Start backend server:
 ```bash
 npm run dev
 # Server runs on http://localhost:5000
@@ -163,21 +178,31 @@ In another terminal:
 ```bash
 cd client
 npm install
+```
+
+Create `client/.env`:
+```env
+VITE_API_URL=http://localhost:5000/api
+VITE_SOCKET_URL=http://localhost:5000
+```
+
+Start Vite dev server:
+```bash
 npm run dev
 # App opens on http://localhost:5173
 ```
 
 ---
 
-## 🔑 Pre-Configured Test Accounts
+## Pre-Configured Test Accounts
 
-Run `npm run seed` in `server/` to load these accounts:
+After running `npm run seed` in `server/`, the following accounts are available:
 
-| Role | Email (Primary) | Legacy / Alias Email | Password | Access Page |
+| Role | Primary Email | Legacy Alias | Password | Route |
 | :--- | :--- | :--- | :--- | :--- |
-| **Admin (General Manager)** | `admin@gmail.com` | `admin@stayza.com` | `admin123` | `/admin` |
-| **Front Desk (Receptionist)** | `reception@gmail.com` | `reception@stayza.com` | `reception123` | `/reception` |
-| **Housekeeping Lead** | `housekeeping@gmail.com` | `cleaning@stayza.com` | `housekeeping123` | `/housekeeping` |
-| **Verified Guest** | `guest@gmail.com` | `guest@stayza.com` | `guest123` | `/my-stay` |
+| **Admin (GM)** | `admin@gmail.com` | `admin@stayza.com` | `admin123` | `/admin` |
+| **Front Desk** | `reception@gmail.com` | `reception@stayza.com` | `reception123` | `/reception` |
+| **Housekeeping** | `housekeeping@gmail.com` | `cleaning@stayza.com` | `housekeeping123` | `/housekeeping` |
+| **Guest** | `guest@gmail.com` | `guest@stayza.com` | `guest123` | `/my-stay` |
 
-*(Note: Fields on `/login` are blank by default for public security compliance. You can also register a fresh guest account anytime at `/register`)*
+*(Active seeded guest reservation reference: `TH-301-9041` on Suite `SC-301`)*

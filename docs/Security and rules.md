@@ -83,7 +83,7 @@ Every portal must adhere strictly to these typography hierarchy tokens:
 
 ### 1. Zero-Trust Pricing & Calculations
 * **The Golden Rule:** The browser is NEVER trusted to calculate prices, nights, taxes, or deposit amounts.
-* All calculations (nightly rates, 13% tax, 30% advance deposit, 70% front-desk balance) must be computed exclusively by the backend in `src/services/pricingService.js`.
+* All calculations (nightly rates, all-inclusive tariff (`taxPercent: 0`), 30% advance deposit, 70% front-desk balance) must be computed exclusively by the backend in `src/services/pricingService.js`.
 * **Immutable Snapshot:** Once a booking is created, its pricing snapshot is frozen inside the booking record. Future price updates by hotel management will never mutate historical reservations.
 
 ### 2. Authentication & Passwords
@@ -193,7 +193,7 @@ The developer and agents must proactively utilize and recommend specialized skil
 This protocol governs the handling of all credentials, API keys, webhook secrets, database connection strings, and tokens across the repository.
 
 ### 1. The Zero-Frontend-Secrets Standard
-* **Absolute Ban:** Private API keys, payment gateway secrets (Safepay Secret Key), database connection strings (`MONGO_URI`), and JWT signing keys (`JWT_SECRET`) must **NEVER** exist in the `client/` codebase under any circumstances.
+* **Absolute Ban:** Private API keys, payment gateway secrets (Safepay Secret Key), SMTP credentials (`SMTP_PASS`), database connection strings (`MONGODB_URI`), and JWT signing keys (`JWT_SECRET`) must **NEVER** exist in the `client/` codebase under any circumstances.
 * **No Hardcoding:** Hardcoding tokens or secrets into `.jsx`, `.js`, or `.html` files is strictly prohibited.
 * **Vite `VITE_` Namespace Protection:**
   * In Vite, any variable prefixed with `VITE_*` is statically baked into client JavaScript bundles at build time.

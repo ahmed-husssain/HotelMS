@@ -46,15 +46,15 @@ LuxuryStay is designed to elevate the guest journey while streamlining backend h
 ### Module 1: Guest Discovery & Booking Engine
 * **FR-1.1 Date-Range Search:** Users can filter available rooms by check-in date, check-out date, and guest count (adults/children).
 * **FR-1.2 Room Showcase:** High-resolution photo galleries, floor indicators, detailed amenities lists, and capacity indicators.
-* **FR-1.3 Dynamic Price Breakdown:** Transparent calculation of nightly rates, total nights, 13% hospitality tax, 30% advance deposit required, and remaining 70% balance due on arrival.
+* **FR-1.3 Dynamic Price Breakdown:** Transparent calculation of nightly rates, total nights, all-inclusive tariff (`taxPercent: 0`), 30% advance deposit required, and remaining 70% balance due on arrival.
 * **FR-1.4 5-Minute Checkout Hold:** When checkout begins, the room is placed in `AWAITING_PAYMENT` with an atomic pessimistic lock for 5 minutes.
 * **FR-1.5 Live Countdown Timer:** UI displays an active countdown (`05:00... 00:00`). If user navigates away or cancels, the lock is freed immediately.
 
-### Module 2: Online Payments & Advance Receipts
+### Module 2: Online Payments, Advance Receipts & Transactional Emails
 * **FR-2.1 Safepay Sandbox Integration:** Secure hosted checkout initiation for the exact 30% advance amount in PKR.
-* **FR-2.2 Server-to-Server Webhook:** Background webhook listener verifying HMAC SHA-256 signatures to confirm payment completion without relying on browser redirects.
-* **FR-2.3 Idempotency Enforcement:** Rejects duplicate webhook deliveries using unique transaction references.
-* **FR-2.4 Advance Payment Receipt:** Automatically generates a downloadable PDF receipt with booking reference, guest details, amount paid, and remaining balance due.
+* **FR-2.2 Server-to-Server Webhook & Session Verification:** Supports both browser return verification (`POST /api/payments/verify-session`) and background webhook verification (`POST /api/payments/webhook` with HMAC SHA-256 signature verification in production).
+* **FR-2.3 Idempotency Enforcement:** Rejects duplicate payment/webhook deliveries using unique transaction references.
+* **FR-2.4 Advance Payment Receipt & Email Dispatch:** Automatically generates an in-memory PDF receipt (`GET /api/bookings/:reference/invoice`) and dispatches confirmation emails via `emailService.js` (with Front Desk re-dispatch via `POST /api/staff/bookings/:bookingRef/send-email`).
 
 ### Module 3: Front Desk Operations & Check-in / Check-out
 * **FR-3.1 Daily Operations Dashboard:** Filterable view of today's expected arrivals, current in-house guests, and scheduled departures.

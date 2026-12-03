@@ -10,34 +10,35 @@ This document serves as the **definitive engineering specification** for develop
 d:\Hotel-Management\server\
 ├── package.json
 ├── .env.example
-├── .gitignore
-├── server.js                  # Express bootstrap, HTTP server & Socket.IO initialization
+├── vercel.json
+├── api/
+│   └── index.js                   # Vercel serverless Express entrypoint
+├── server.js                      # Express bootstrap, HTTP server & Socket.IO initialization
 └── src\
     ├── config\
-    │   ├── db.js              # Mongoose MongoDB connection handler
-    │   ├── safepay.js         # Safepay SDK / config (Sandbox keys, webhook secrets)
-    │   └── socket.js          # Socket.IO instance and connection manager
+    │   ├── db.js                  # Mongoose MongoDB connection handler (MONGODB_URI)
+    │   └── locations.js           # 4-branch registry (Sindh Coast, Hunza, Lahore, Murree)
     ├── models\
-    │   ├── User.js            # Guest, Admin, Receptionist, Housekeeping profiles
-    │   ├── Room.js            # Room inventory, types, amenities, operational status
-    │   ├── Booking.js         # Reservations, dates, guests, price snapshot, status
-    │   ├── Payment.js         # Financial ledger (30% advance, 70% balance, refunds)
-    │   ├── Invoice.js         # Generated invoices and advance receipts
-    │   ├── HousekeepingTask.js# Housekeeping cleaning & inspection queues
-    │   └── Notification.js    # In-app persistent alerts for staff & guests
+    │   ├── User.js                # Guest, Admin, Receptionist, Housekeeping profiles
+    │   ├── Room.js                # Room inventory, types, amenities, checklist, operational status
+    │   ├── Booking.js             # Reservations, dates, price snapshot, embedded incidentals[], status
+    │   ├── Payment.js             # Financial ledger (30% advance, 70% balance, refunds)
+    │   ├── HousekeepingTask.js    # Housekeeping cleaning & inspection queues
+    │   ├── MaintenanceRequest.js  # Engineering defect tickets & room lock tracking
+    │   ├── InventoryItem.js       # Linens & room amenity stock inventory
+    │   └── ActivityLog.js         # Immutable system audit trail
     ├── middleware\
-    │   ├── auth.js            # JWT verification & `req.user` attachment
-    │   ├── rbac.js            # Role-based authorization (`authorize('admin', 'receptionist')`)
-    │   ├── validate.js        # Request body & query parameter schema validator
-    │   └── errorHandler.js    # Global centralized error handler with HTTP status codes
+    │   ├── auth.js                # JWT verification, booking owner/invoice access guards
+    │   ├── rateLimiter.js         # Sliding-window rate limiters for auth endpoints
+    │   └── rbac.js                # Role-based authorization (`authorize('admin', 'receptionist')`)
     ├── controllers\
-    │   ├── authController.js         # Register, login, current profile, password update
-    │   ├── roomController.js         # Room CRUD & date-based availability search
-    │   ├── bookingController.js      # Booking creation, temporary hold, cancel, list
-    │   ├── paymentController.js      # Safepay checkout session, webhook handler, balance collection
-    │   ├── staffOperationsController.js # Check-in, check-out, room status override
-    │   ├── housekeepingController.js # Cleaning tasks, status update, maintenance flags
-    │   └── reportController.js       # Occupancy calculations, collected revenue, analytics
+    │   ├── authController.js           # Register, login, profile, password update & OTP reset
+    │   ├── roomController.js           # Room catalog, date availability & status/checklist updates
+    │   ├── bookingController.js        # Quote, 5-min hold, confirm, lookup, /my-stay actions, PDF invoice
+    │   ├── paymentController.js        # Safepay checkout session, verify-session, cancel, webhook
+    │   ├── staffOperationsController.js# Front desk dashboard, check-in/out, folio, no-show, email dispatch, shifts
+    │   ├── housekeepingController.js   # Cleaning checklist steps, certify, maintenance tickets, inventory
+    │   └── adminController.js          # Analytics, staff CRUD, suite CRUD/rates, guests CRM, audit logs
     ├── routes\
     │   ├── authRoutes.js
     │   ├── roomRoutes.js
@@ -45,15 +46,17 @@ d:\Hotel-Management\server\
     │   ├── paymentRoutes.js
     │   ├── staffRoutes.js
     │   ├── housekeepingRoutes.js
-    │   └── reportRoutes.js
+    │   └── adminRoutes.js
     ├── services\
-    │   ├── availabilityService.js    # Overlap query logic & atomic hold release
-    │   ├── pricingService.js         # Server-side pricing: nights, taxes, 30%/70% splits
-    │   ├── pdfService.js             # PDFKit generator for receipts and final invoices
-    │   └── socketService.js          # Typed helper to emit real-time staff alerts
+    │   ├── availabilityService.js      # Overlap query logic & 5-minute hold availability check
+    │   ├── pricingService.js           # Server-side pricing: nights, 0% all-inclusive tariff, 30%/70% splits
+    │   ├── invoiceService.js           # PDFKit generator (stream & buffer) for receipts and final invoices
+    │   └── emailService.js             # Nodemailer SMTP confirmation, check-out invoice & OTP emails
+    ├── tests\
+    │   ├── test_password_otp.js        # Password update & OTP unit/integration checks
+    │   └── test_priority2.js           # Housekeeping & inventory integration suite
     └── utils\
-        ├── seedData.js               # Comprehensive test database seeder
-        └── logger.js                 # Structured console logging
+        └── seedData.js                 # 18 suites, 4 locations, accounts & inventory seeder
 ```
 
 ---
@@ -96,34 +99,37 @@ d:\Hotel-Management\server\
 
 ### 2.3 `Booking.js`
 * **Booking Statuses:**
-  * `'AWAITING_PAYMENT'` — Temporary hold (15-min TTL) while paying advance.
-  * `'CONFIRMED'` — 30% advance verified by Safepay webhook.
+  * `'AWAITING_PAYMENT'` — Temporary hold (5-min TTL) while paying advance.
+  * `'CONFIRMED'` — 30% advance verified by Safepay session or webhook.
   * `'CHECKED_IN'` — Guest arrived; verified by receptionist.
   * `'CHECKED_OUT'` — Remaining 70% paid, final invoice generated, guest left.
   * `'CANCELLED'` — Cancelled by guest or staff.
+  * `'NO_SHOW'` — Marked no-show by front desk; suite released to `AVAILABLE`.
   * `'EXPIRED'` — Payment window elapsed without completion.
 * **Fields:**
-  * `bookingReference`: `{ type: String, required: true, unique: true, uppercase: true }` (e.g., `LS-202611-8842`)
-  * `guest`: `{ type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }`
+  * `bookingReference`: `{ type: String, required: true, unique: true, uppercase: true }` (e.g., `TH-301-9041`)
+  * `guest`: `{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }`
   * `room`: `{ type: mongoose.Schema.Types.ObjectId, ref: 'Room', required: true }`
+  * `locationId`: `{ type: String, enum: ['sindh-coast', 'hunza', 'lahore', 'murree'], default: 'sindh-coast' }`
   * `checkInDate`: `{ type: Date, required: true }`
   * `checkOutDate`: `{ type: Date, required: true }`
   * `numberOfNights`: `{ type: Number, required: true }`
-  * `guestDetails`: `{ name: String, email: String, phone: String, specialRequests: String }`
+  * `guestDetails`: `{ name: String, email: String, phone: String, identificationNumber: String, specialRequests: String }`
   * `pricingSnapshot`: `{
       nightlyRate: Number,
       subtotal: Number,
-      taxPercent: { type: Number, default: 13 },
+      taxPercent: { type: Number, default: 0 },
       taxAmount: Number,
       totalAmount: Number,
-      advancePercentage: { type: Number, default: 30 },
-      advanceAmountRequired: Number,
-      advanceAmountPaid: { type: Number, default: 0 },
-      remainingBalance: Number,
+      advancePercent: { type: Number, default: 30 },
+      advanceAmount: Number,
+      advancePaid: { type: Number, default: 0 },
+      balanceDue: Number,
       currency: { type: String, default: 'PKR' }
     }`
-  * `status`: `{ type: String, enum: ['AWAITING_PAYMENT', 'CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'CANCELLED', 'EXPIRED'], default: 'AWAITING_PAYMENT' }`
-  * `holdExpiresAt`: `{ type: Date }` (Created as `now + 15 minutes`)
+  * `incidentals`: Embedded array of in-stay orders (`id`, `title`, `price`, `category`, `status`, `addedBy`)
+  * `status`: `{ type: String, enum: ['AWAITING_PAYMENT', 'CONFIRMED', 'CHECKED_IN', 'CHECKED_OUT', 'CANCELLED', 'NO_SHOW', 'EXPIRED'], default: 'AWAITING_PAYMENT' }`
+  * `holdExpiresAt`: `{ type: Date }` (Created as `now + 5 minutes`)
   * `checkedInAt`: `{ type: Date }`
   * `checkedOutAt`: `{ type: Date }`
   * `timestamps`: `true`
@@ -144,32 +150,12 @@ d:\Hotel-Management\server\
   * `paidAt`: `{ type: Date }`
   * `timestamps`: `true`
 
-### 2.5 `Invoice.js`
-* **Fields:**
-  * `invoiceNumber`: `{ type: String, required: true, unique: true }` (e.g., `INV-2026-1049`)
-  * `booking`: `{ type: mongoose.Schema.Types.ObjectId, ref: 'Booking', required: true }`
-  * `guest`: `{ type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }`
-  * `type`: `{ type: String, enum: ['ADVANCE_RECEIPT', 'FINAL_INVOICE'], required: true }`
-  * `lineItems`: `[{ description: String, quantity: Number, unitPrice: Number, totalPrice: Number }]`
-  * `subtotal`: `{ type: Number, required: true }`
-  * `taxAmount`: `{ type: Number, required: true }`
-  * `totalAmount`: `{ type: Number, required: true }`
-  * `amountPaid`: `{ type: Number, required: true }`
-  * `balanceDue`: `{ type: Number, required: true }`
-  * `pdfPath`: `{ type: String }`
-  * `issueDate`: `{ type: Date, default: Date.now }`
-  * `timestamps`: `true`
-
-### 2.6 `HousekeepingTask.js`
-* **Fields:**
-  * `room`: `{ type: mongoose.Schema.Types.ObjectId, ref: 'Room', required: true }`
-  * `assignedTo`: `{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }`
-  * `taskType`: `{ type: String, enum: ['CLEAN_TURNOVER', 'DAILY_TIDY', 'DEEP_CLEAN', 'INSPECTION'], default: 'CLEAN_TURNOVER' }`
-  * `priority`: `{ type: String, enum: ['LOW', 'NORMAL', 'HIGH', 'URGENT'], default: 'NORMAL' }`
-  * `status`: `{ type: String, enum: ['PENDING', 'IN_PROGRESS', 'COMPLETED', 'INSPECTED'], default: 'PENDING' }`
-  * `notes`: `{ type: String }`
-  * `completedAt`: `{ type: Date }`
-  * `timestamps`: `true`
+### 2.5 `HousekeepingTask.js`, `MaintenanceRequest.js`, `InventoryItem.js`, & `ActivityLog.js`
+* **`HousekeepingTask`:** `room`, `roomNumber`, `assignedTo`, `taskType` (`CLEAN_TURNOVER`, `DAILY_TIDY`, `DEEP_CLEAN`, `INSPECTION`), `priority`, `status` (`PENDING`, `IN_PROGRESS`, `COMPLETED`, `INSPECTED`), `checklist`, `completedAt`.
+* **`MaintenanceRequest`:** `room`, `roomNumber`, `reportedBy`, `assignedTechnician`, `issueCategory`, `issueDescription`, `priority`, `status` (`REPORTED`, `IN_PROGRESS`, `RESOLVED`), `resolutionNotes`, `resolvedAt`.
+* **`InventoryItem`:** `name`, `category`, `stockCount`, `minThreshold`, `unit`, `lastRestockedAt`.
+* **`ActivityLog`:** `userId`, `actorName`, `action`, `category`, `details`, `targetModel` (`Booking`, `Room`, `Payment`, `User`, `System`), `targetId`, `ipAddress`.
+* *(Note: Invoices are generated dynamically in memory by `invoiceService.js` using PDFKit rather than persisted in a separate `invoices` collection; extra stay services live in `Booking.incidentals[]`; shift cash/card totals are aggregated dynamically from `Payment` records via `GET /api/staff/shifts/current`.)*
 
 ---
 
@@ -196,31 +182,33 @@ $$\text{Overlaps} \iff B_{in} < S_{out} \quad \text{AND} \quad B_{out} > S_{in}$
   ```
 
 ### 3.2 Server-Side Pricing & 30% / 70% Calculation
-**Rule:** The client-side browser is NEVER trusted with calculations.
+**Rule:** The client-side browser is NEVER trusted with calculations. Implemented in `server/src/services/pricingService.js`:
 ```javascript
-function calculateBookingPrice(baseNightlyRate, checkInDate, checkOutDate) {
-  const nights = Math.ceil((new Date(checkOutDate) - new Date(checkInDate)) / (1000 * 60 * 60 * 24));
-  if (nights < 1) throw new Error('Check-out date must be at least 1 night after check-in.');
+function calculatePricing(baseNightlyRate, checkInDate, checkOutDate) {
+  const nights = Math.round((new Date(checkOutDate) - new Date(checkInDate)) / (1000 * 60 * 60 * 24));
+  if (nights < 1) throw new Error('Check-out date must be at least 1 night after check-in date');
 
-  const subtotal = nights * baseNightlyRate;
-  const taxPercent = 13; // Luxury Hospitality Tax
-  const taxAmount = Math.round(subtotal * (taxPercent / 100));
-  const totalAmount = subtotal + taxAmount;
-  
-  const advancePercentage = 30;
-  const advanceAmountRequired = Math.round(totalAmount * (advancePercentage / 100));
-  const remainingBalance = totalAmount - advanceAmountRequired;
+  const nightlyRate = Math.max(0, Math.round(baseNightlyRate));
+  const subtotal = nightlyRate * nights;
+  const taxPercent = 0; // Direct All-Inclusive Tariff
+  const taxAmount = 0;
+  const totalAmount = subtotal;
+
+  const advancePercent = 30;
+  const advanceAmount = Math.round((totalAmount * advancePercent) / 100);
+  const balanceDue = totalAmount - advanceAmount;
 
   return {
-    nightlyRate: baseNightlyRate,
+    nightlyRate,
     numberOfNights: nights,
     subtotal,
     taxPercent,
     taxAmount,
     totalAmount,
-    advancePercentage,
-    advanceAmountRequired,
-    remainingBalance,
+    advancePercent,
+    advanceAmount,
+    advancePaid: 0,
+    balanceDue,
     currency: 'PKR'
   };
 }
@@ -239,83 +227,39 @@ function calculateBookingPrice(baseNightlyRate, checkInDate, checkOutDate) {
 
 ---
 
-## 4. API Endpoints Contract
+## 4. API Endpoints Contract (Implemented Routes)
 
-### 4.1 Authentication (`/api/auth`)
-* `POST /api/auth/register` — Register a guest account. Returns JWT + user object.
-* `POST /api/auth/login` — Login with email/password. Returns JWT + role + user object.
-* `GET /api/auth/me` — (Protected) Get current logged-in profile.
-* `POST /api/auth/logout` — Clear token / session.
-
-### 4.2 Rooms (`/api/rooms`)
-* `GET /api/rooms` — Public listing of rooms with filter queries (`type`, `capacity`, `minPrice`, `maxPrice`).
-* `GET /api/rooms/availability?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD&adults=N` — Date-range availability query.
-* `GET /api/rooms/:id` — Details of a specific room, amenities, and photos.
-* `POST /api/rooms` — (Admin only) Create new room.
-* `PUT /api/rooms/:id` — (Admin only) Update room details or base rate.
-* `DELETE /api/rooms/:id` — (Admin only) Deactivate / delete room.
-
-### 4.3 Bookings (`/api/bookings`)
-* `POST /api/bookings` — (Guest/Auth) Create temporary reservation (`AWAITING_PAYMENT`, 15-min hold).
-* `GET /api/bookings/my` — (Guest) List current user's bookings.
-* `GET /api/bookings/:id` — (Guest/Staff) Get detailed booking snapshot.
-* `GET /api/bookings` — (Staff/Admin) List all bookings with status filter.
-* `PATCH /api/bookings/:id/cancel` — Cancel reservation.
-
-### 4.4 Payments (`/api/payments`)
-* `POST /api/payments/create-checkout` — Generate Safepay checkout session for 30% advance.
-* `POST /api/payments/webhook` — Safepay server-to-server webhook callback (signature verified).
-* `POST /api/payments/collect-balance` — (Receptionist/Admin) Record remaining 70% paid at hotel desk.
-* `GET /api/payments/booking/:bookingId` — Fetch audit ledger of all payments for a booking.
-
-### 4.5 Front-Desk Staff Operations (`/api/staff`)
-* `PATCH /api/staff/bookings/:id/check-in` — Record guest arrival (updates room to `OCCUPIED`).
-* `PATCH /api/staff/bookings/:id/check-out` — Record guest departure (verifies balance = 0, updates room to `DIRTY`, triggers housekeeping).
-* `PATCH /api/staff/rooms/:id/status` — Receptionist/Manager manual status override.
-
-### 4.6 Housekeeping (`/api/housekeeping`)
-* `GET /api/housekeeping/tasks` — List pending/in-progress cleaning tasks.
-* `PATCH /api/housekeeping/tasks/:id/status` — Update task (`IN_PROGRESS`, `COMPLETED`).
-* `PATCH /api/housekeeping/rooms/:id/cleaned` — Mark room as `CLEAN` $\rightarrow$ automatically transitions room to `AVAILABLE` and notifies Receptionist.
-
-### 4.7 Reports & Analytics (`/api/reports`)
-* `GET /api/reports/dashboard-stats` — Key counters: Today's check-ins, check-outs, occupied rooms, pending cleanings.
-* `GET /api/reports/occupancy?startDate=...&endDate=...` — Percentage occupancy over date range.
-* `GET /api/reports/revenue?startDate=...&endDate=...` — Verified collected money (advance + balance).
+See [`server/README.md`](../server/README.md) and [`docs/TRD.md`](TRD.md) for the complete verified endpoint contract across:
+* `/api/auth` (`authRoutes.js`)
+* `/api/rooms` (`roomRoutes.js`)
+* `/api/bookings` (`bookingRoutes.js`)
+* `/api/payments` (`paymentRoutes.js`)
+* `/api/staff` (`staffRoutes.js`)
+* `/api/housekeeping` (`housekeepingRoutes.js`)
+* `/api/admin` (`adminRoutes.js`)
 
 ---
 
-## 5. Socket.IO Real-Time Event Architecture
+## 5. Socket.IO Real-Time Event Architecture (`server/server.js`)
 
-| Event Name | Emitter | Intended Room / Listeners | Payload |
+| Event Name | Emitter | Target | Purpose |
 | :--- | :--- | :--- | :--- |
-| `booking:new` | Backend Payment Webhook | `receptionists`, `admins` | `{ bookingReference, guestName, roomNumber, totalAmount, advancePaid }` |
-| `booking:checked_in` | Receptionist Check-in | `receptionists`, `admins` | `{ bookingReference, roomNumber, checkedInAt }` |
-| `room:status_changed` | Housekeeping / Staff | `receptionists`, `housekeeping` | `{ roomId, roomNumber, previousStatus, newStatus }` |
-| `housekeeping:task_created` | Check-out trigger | `housekeeping` | `{ taskId, roomNumber, priority: 'HIGH' }` |
-| `housekeeping:task_completed`| Housekeeper mark clean | `receptionists` | `{ roomId, roomNumber, status: 'AVAILABLE' }` |
+| `booking:confirmed` | Payment verification / webhook | `receptionists` room | Alerts Front Desk of newly confirmed reservation |
+| `booking:checked_in` | Front Desk check-in | Connected clients | Syncs occupied status & guest check-in |
+| `booking:checked_out` | Front Desk check-out | Connected clients | Syncs `DIRTY` room turnover |
+| `booking:no_show` | Front Desk no-show | Connected clients | Alerts reservation cancellation & room release |
+| `room:status_changed` | Room / Housekeeping / Staff | Connected clients | Live status update across Room Rack & Housekeeping |
+| `room:checklist_updated` | Housekeeping checklist toggle | Connected clients | Real-time 4-step turnover progress |
+| `folio:charge_added` | Front Desk / Guest Portal | Connected clients | Live folio & service order updates |
 
 ---
 
-## 6. Implementation Phasing for Development Agents
+## 6. Implemented Modules Overview
 
-1. **Step 1: Scaffolding & Configuration**
-   * Initialize `server/package.json` with dependencies (`express`, `mongoose`, `cors`, `dotenv`, `jsonwebtoken`, `bcryptjs`, `socket.io`, `pdfkit`, `morgan`).
-   * Setup `src/config/db.js` and `server.js` with CORS and basic healthcheck route (`GET /health`).
-2. **Step 2: Models & Seed Engine**
-   * Write all 7 Mongoose schemas in `src/models/`.
-   * Create `src/utils/seedData.js` to seed 8 rooms (Deluxe, Suites, etc.) and demo users for all 4 roles.
-3. **Step 3: Auth & RBAC Middleware**
-   * Implement JWT signing and verify middleware in `src/middleware/auth.js` and `src/middleware/rbac.js`.
-   * Implement `authRoutes.js` and `authController.js`.
-4. **Step 4: Rooms & Availability Engine**
-   * Implement `roomController.js` and `availabilityService.js` with the overlap algorithm.
-5. **Step 5: Bookings & 15-Minute Hold Logic**
-   * Implement `bookingController.js` with atomic booking creation and hold expiry check.
-6. **Step 6: Safepay Integration & Payments Ledger**
-   * Implement `paymentController.js` and `safepay.js` service for checkout and webhook.
-7. **Step 7: Staff & Housekeeping Operations**
-   * Implement check-in/out endpoints and housekeeping task updates.
-8. **Step 8: Socket.IO & PDF Invoice Generation**
-   * Connect Socket.IO events and generate printable PDF receipts.
+1. **Core Server & DB:** Express (`server.js`), MongoDB Atlas (`db.js` via `MONGODB_URI`), 4-branch registry (`locations.js`).
+2. **Models & Seeding:** 8 Mongoose models + `seedData.js` (18 suites, 4 locations, staff/guest accounts, inventory).
+3. **Auth & RBAC:** `auth.js`, `rbac.js`, `rateLimiter.js`, OTP password recovery.
+4. **Pricing & 5-Minute Hold:** `pricingService.js`, `availabilityService.js`, `bookingController.js`.
+5. **Safepay & Email/PDF Pipeline:** `paymentController.js`, `invoiceService.js`, `emailService.js`.
+6. **Front Desk, Housekeeping & Admin:** `staffOperationsController.js`, `housekeepingController.js`, `adminController.js`.
 

@@ -68,25 +68,27 @@ sequenceDiagram
     participant SP as Safepay Gateway
     actor Desk as Front Desk Staff
 
-    Guest->>API: POST /api/bookings (Selects dates & room)
+    Guest->>API: POST /api/bookings/hold (Selects dates & room)
     activate API
     API->>DB: Atomic Pessimistic Lock (5-Minute Hold, AWAITING_PAYMENT)
-    DB-->>API: Lock acquired (Booking Ref: LS-2026-901)
+    DB-->>API: Lock acquired (Booking Ref: TH-301-9041)
+    API-->>Guest: 201 Created (Hold reference + pricingSnapshot)
+    Guest->>API: POST /api/payments/checkout-session
     API->>SP: Initialize Checkout Session (30% Advance amount)
     SP-->>API: Return Checkout URL & Tracker Token
-    API-->>Guest: 201 Created (Checkout URL + Timer: 300 seconds)
+    API-->>Guest: 200 OK (Checkout URL + Timer: 300 seconds)
     deactivate API
 
     Guest->>SP: Completes 30% payment on hosted gateway
-    SP->>API: POST /api/payments/webhook (HMAC Signature Header)
+    SP->>API: POST /api/payments/webhook or /api/payments/verify-session
     activate API
-    API->>API: Verify HMAC Signature with Secret
+    API->>API: Verify HMAC Signature (webhook) / Booking Ref
     API->>DB: Idempotency Check (Has reference been processed?)
     API->>DB: Insert Payment Record (SUCCEEDED)
     API->>DB: Update Booking (Status: CONFIRMED, remove hold timer)
-    API->>API: Generate PDF Advance Receipt
+    API->>API: Generate PDF Advance Receipt & Send Confirmation Email
     API-->>Desk: Socket.IO: 'booking:confirmed' (Alert front desk)
-    API-->>SP: 200 OK (Acknowledge webhook)
+    API-->>SP: 200 OK (Acknowledge settlement)
     deactivate API
 ```
 
@@ -104,25 +106,22 @@ sequenceDiagram
     actor HK as Housekeeping Team
 
     Guest->>Desk: Arrives at hotel for check-in
-    Desk->>API: POST /api/staff/check-in/:bookingId
+    Desk->>API: POST /api/staff/check-in/:bookingRef
     API->>DB: Update Booking -> CHECKED_IN, Room -> OCCUPIED
-    API->>Desk: Check-in verified. Issue Keycard.
+    API->>Desk: Check-in verified. Suite assigned.
 
-    Note over Guest,Desk: During 3-day stay, Guest orders Room Service & Laundry
-    Desk->>API: POST /api/folio/:bookingId/add (Room Service: PKR 3,500)
-    API->>DB: Insert FolioItem linked to Booking
+    Note over Guest,Desk: During stay, Guest or Desk orders Dining / Concierge Services
+    Desk->>API: POST /api/staff/folio/:bookingRef/add (or /api/bookings/:reference/incidentals)
+    API->>DB: Push Incidental Item into Booking.incidentals[]
 
     Note over Guest,Desk: On Departure Day (Check-out)
     Guest->>Desk: Requests Check-out
-    Desk->>API: GET /api/staff/folio-summary/:bookingId
-    API-->>Desk: Balance: 70% Room Rate (PKR 24,500) + Extras (PKR 3,500) = PKR 28,000
-    Guest->>Desk: Pays PKR 28,000 (Cash / POS Card)
-    Desk->>API: POST /api/staff/check-out/:bookingId (Record payment & settle folio)
-    API->>DB: Insert Payment Record (BALANCE_70 + EXTRAS)
-    API->>DB: Update Booking -> CHECKED_OUT, Room -> DIRTY
-    API->>API: Generate Final Tax Invoice PDF
-    API-->>HK: Socket.IO: 'room:dirty' (Room 301 needs cleaning)
-    API-->>Desk: Check-out Complete. Printable PDF Invoice ready.
+    Desk->>API: POST /api/staff/check-out/:bookingRef (Record payment & settle folio)
+    API->>DB: Insert Payment Record (BALANCE_70)
+    API->>DB: Update Booking -> CHECKED_OUT, Room -> DIRTY, Create HousekeepingTask
+    API->>API: Generate Final Tax Invoice PDF & Email Guest
+    API-->>HK: Socket.IO: 'booking:checked_out' (Room needs turnover cleaning)
+    API-->>Desk: Check-out Complete. Printable/Emailable PDF Invoice ready.
 ```
 
 ---

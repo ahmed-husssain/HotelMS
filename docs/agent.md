@@ -51,19 +51,17 @@ flowchart TD
 ## 3. Implementation Specifics by Phase
 
 ### Phase 1: Database Models (`server/src/models/`)
-Implement the 9 Mongoose schemas strictly conforming to [`docs/TRD.md`](TRD.md):
+The 8 implemented Mongoose schemas conforming to [`docs/TRD.md`](TRD.md):
 1. `User.js` — With pre-save bcrypt hashing (cost 10) and `comparePassword` method.
-2. `Room.js` — Single unified model (roomNumber, roomType, baseNightlyRate, status).
-3. `Booking.js` — Including `pricingSnapshot` object and 5-min `holdExpiresAt`.
+2. `Room.js` — Single unified model (`roomNumber`, `locationId`, `roomType`, `baseNightlyRate`, `status`).
+3. `Booking.js` — Including `pricingSnapshot` object, embedded `incidentals[]`, and 5-min `holdExpiresAt`.
 4. `Payment.js` — Audit ledger linked to `bookingId` AND `guestId`.
-5. `FolioItem.js` — Incidental stay charges (food, laundry, minibar).
-6. `Invoice.js` — Storing advance receipts and final stay invoices.
-7. `HousekeepingTask.js` — Cleaning queue management.
-8. `MaintenanceRequest.js` — Facility repairs with urgency tiers.
-9. `CashierShift.js` — Front-desk cash/card reconciliation sessions.
-10. `ActivityLog.js` — System audit trail.
+5. `HousekeepingTask.js` — Cleaning queue management.
+6. `MaintenanceRequest.js` — Facility repairs with urgency tiers.
+7. `InventoryItem.js` — Everyday room supplies & linen stock tracking.
+8. `ActivityLog.js` — System audit trail.
 
-*Deliverable:* Create `server/src/utils/seedData.js` that populates realistic luxury suites, demo users for all 4 roles, and sample bookings. Running `npm run seed` must work cleanly.
+*Deliverable:* `server/src/utils/seedData.js` populates 18 suites across 4 locations, demo users for all 4 roles, inventory items, and a sample active stay (`npm run seed`).
 
 ---
 
@@ -78,22 +76,19 @@ Implement the 9 Mongoose schemas strictly conforming to [`docs/TRD.md`](TRD.md):
 * Implement `availabilityService.js`:
   * Evaluates date overlap: `checkIn < targetOut AND checkOut > targetIn`.
   * Excludes rooms occupied or under active hold.
-* Implement atomic booking endpoint `POST /api/bookings`:
+* Implement booking endpoints (`POST /api/bookings/quote` and `POST /api/bookings/hold`):
   * Validates dates.
   * Calculates prices server-side via `pricingService.js`.
   * Locks room with `holdExpiresAt = now + 5 minutes`.
-* Implement `POST /api/bookings/:id/release-hold` to free the room if user cancels checkout.
+* Implement `POST /api/bookings/:reference/release-hold` to free the room if user cancels checkout.
 
 ---
 
 ### Phase 4: Safepay Integration & Payments
-* `src/services/safepayService.js` — Interacts with Safepay Sandbox API.
+* `src/controllers/paymentController.js` — Initializes Safepay Sandbox checkout sessions and handles verification (`verify-session`, `cancel-session`, `webhook`).
+* `src/services/emailService.js` — Sends confirmation emails with in-memory PDF attachments from `invoiceService.js`.
 * Endpoint `POST /api/payments/checkout-session` — Initializes checkout for 30% advance deposit.
-* Endpoint `POST /api/payments/webhook`:
-  * Validates HMAC SHA-256 signature against `SAFEPAY_WEBHOOK_SECRET`.
-  * Checks idempotency on `safepayReference`.
-  * Updates `Payment` to `SUCCEEDED` and `Booking` to `CONFIRMED`.
-  * Emits `booking:confirmed` via Socket.IO to Front Desk.
+* Endpoint `POST /api/payments/webhook` — Validates HMAC SHA-256 signature against `SAFEPAY_WEBHOOK_SECRET`, enforces idempotency, updates `Payment` to `SUCCEEDED` and `Booking` to `CONFIRMED`, emits `booking:confirmed`, and dispatches confirmation email.
 
 ---
 

@@ -74,16 +74,16 @@ interface IBooking {
   pricingSnapshot: {
     nightlyRate: number;
     subtotal: number;
-    taxPercent: number; // 13%
+    taxPercent: number; // 0% All-Inclusive Tariff
     taxAmount: number;
     totalAmount: number;
-    advancePercentage: number; // 30%
-    advanceAmountRequired: number;
-    advanceAmountPaid: number;
-    remainingBalance: number;
+    advancePercent: number; // 30%
+    advanceAmount: number;
+    advancePaid: number;
+    balanceDue: number;
     currency: 'PKR';
   };
-  status: 'AWAITING_PAYMENT' | 'CONFIRMED' | 'CHECKED_IN' | 'CHECKED_OUT' | 'CANCELLED' | 'EXPIRED';
+  status: 'AWAITING_PAYMENT' | 'CONFIRMED' | 'CHECKED_IN' | 'CHECKED_OUT' | 'CANCELLED' | 'EXPIRED' | 'NO_SHOW';
   holdExpiresAt?: Date; // 5 minutes TTL lock
   checkedInAt?: Date;
   checkedOutAt?: Date;
@@ -115,70 +115,35 @@ interface IPayment {
 }
 ```
 
-### 2.5 Collection: `folio_items`
-```typescript
-interface IFolioItem {
-  _id: ObjectId;
-  bookingId: ObjectId; // ref: 'Booking'
-  category: 'FOOD_BEVERAGE' | 'LAUNDRY' | 'MINIBAR' | 'SPA' | 'AIRPORT_TRANSFER' | 'LATE_CHECKOUT';
-  description: string;
-  quantity: number;
-  unitPrice: number;
-  totalPrice: number;
-  addedBy: ObjectId; // ref: 'User' (Staff who added charge)
-  createdAt: Date;
-}
-```
+### 2.5 Embedded `Booking.incidentals[]` & On-Demand PDF Invoices
+Extra folio items (dining, spa, housekeeping, concierge) are embedded directly in `Booking.incidentals[]` (`id`, `title`, `price`, `category`, `time`, `addedBy`, `status`, `deliveredAt`, `deliveredBy`). Official Advance Deposit Receipts and Final Tax Invoices are generated on demand in memory by `invoiceService.js` (`PDFKit`) with zero disk footprint.
 
-### 2.6 Collection: `invoices`
-```typescript
-interface IInvoice {
-  _id: ObjectId;
-  invoiceNumber: string; // unique, e.g. "INV-2026-8812"
-  bookingId: ObjectId; // ref: 'Booking'
-  guestId: ObjectId; // ref: 'User'
-  type: 'ADVANCE_RECEIPT' | 'FINAL_TAX_INVOICE';
-  lineItems: Array<{
-    description: string;
-    quantity: number;
-    unitPrice: number;
-    totalPrice: number;
-  }>;
-  subtotal: number;
-  taxAmount: number;
-  totalAmount: number;
-  amountPaid: number;
-  balanceDue: number;
-  pdfPath?: string;
-  issuedAt: Date;
-}
-```
-
-### 2.7 Collection: `housekeeping_tasks`
+### 2.6 Collection: `housekeepingtasks`
 ```typescript
 interface IHousekeepingTask {
   _id: ObjectId;
-  roomId: ObjectId; // ref: 'Room'
+  room: ObjectId; // ref: 'Room'
+  roomNumber: string;
   assignedTo?: ObjectId; // ref: 'User'
-  taskType: 'TURNOVER_CLEAN' | 'DAILY_TIDY' | 'DEEP_CLEAN';
-  priority: 'NORMAL' | 'HIGH' | 'URGENT';
+  taskType: 'CLEAN_TURNOVER' | 'DAILY_TIDY' | 'DEEP_CLEAN' | 'INSPECTION';
+  priority: 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
   status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'INSPECTED';
-  notes?: string;
   completedAt?: Date;
   createdAt: Date;
 }
 ```
 
-### 2.8 Collection: `maintenance_requests`
+### 2.7 Collection: `maintenancerequests`
 ```typescript
 interface IMaintenanceRequest {
   _id: ObjectId;
-  roomId: ObjectId; // ref: 'Room'
-  reportedBy: ObjectId; // ref: 'User'
+  room: ObjectId; // ref: 'Room'
+  roomNumber: string;
+  reportedBy?: ObjectId; // ref: 'User'
   assignedTechnician?: string;
-  issueCategory: 'PLUMBING' | 'ELECTRICAL' | 'HVAC_AIR_CONDITIONING' | 'CARPENTRY' | 'ELECTRONICS';
+  issueCategory: string;
   issueDescription: string;
-  priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+  priority: 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
   status: 'REPORTED' | 'IN_PROGRESS' | 'RESOLVED';
   resolutionNotes?: string;
   resolvedAt?: Date;
@@ -186,35 +151,32 @@ interface IMaintenanceRequest {
 }
 ```
 
-### 2.9 Collection: `cashier_shifts`
+### 2.8 Collection: `inventoryitems`
 ```typescript
-interface ICashierShift {
+interface IInventoryItem {
   _id: ObjectId;
-  cashier: ObjectId; // ref: 'User'
-  openedAt: Date;
-  closedAt?: Date;
-  openingFloat: number; // Initial cash in drawer
-  totalCashCollected: number;
-  totalCardCollected: number;
-  expectedCashTotal: number;
-  actualCashReported?: number;
-  discrepancy?: number;
-  handoverNotes?: string;
-  status: 'OPEN' | 'CLOSED';
+  name: string;
+  category: string;
+  stockCount: number;
+  minThreshold: number;
+  unit: string;
+  lastRestockedAt?: Date;
 }
 ```
 
-### 2.10 Collection: `activity_logs`
+### 2.9 Collection: `activitylogs`
 ```typescript
 interface IActivityLog {
   _id: ObjectId;
   userId?: ObjectId; // ref: 'User'
-  action: string; // e.g. "CHECK_IN_GUEST", "OVERRIDE_ROOM_STATUS", "RECORD_PAYMENT"
+  actorName: string;
+  action: string;
+  category: 'RESERVATION' | 'PMS_FRONT_DESK' | 'HOUSEKEEPING' | 'BILLING' | 'MAINTENANCE' | 'SECURITY' | 'EMAIL' | 'SETTINGS' | 'INVENTORY' | 'SYSTEM';
   details: string;
-  targetModel: 'Booking' | 'Room' | 'Payment' | 'User' | 'FolioItem';
-  targetId: ObjectId;
+  targetModel: 'Booking' | 'Room' | 'Payment' | 'User' | 'System';
+  targetId: string;
   ipAddress?: string;
-  timestamp: Date;
+  createdAt: Date;
 }
 ```
 
@@ -322,28 +284,52 @@ exports.handleSafepayWebhook = async (req, res) => {
 
 ---
 
-## 4. API Endpoints Map
+## 4. Implemented API Endpoints Map (Verified)
 
 | Method | Route | Description | Auth / Role |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | Register new guest | Public |
-| `POST` | `/api/auth/login` | Login user, return JWT | Public |
+| `POST` | `/api/auth/register` | Register new guest | Public (Rate-limited) |
+| `POST` | `/api/auth/login` | Login user, return JWT | Public (Rate-limited) |
+| `POST` | `/api/auth/forgot-password` | Request password reset OTP email | Public (Rate-limited) |
+| `POST` | `/api/auth/reset-forgot-password` | Reset password with OTP | Public (Rate-limited) |
 | `GET` | `/api/auth/me` | Fetch authenticated profile | Any Auth |
-| `GET` | `/api/rooms` | Search & filter room catalog | Public |
-| `GET` | `/api/rooms/availability` | Query available rooms for dates | Public |
-| `POST` | `/api/rooms` | Add new physical room | Admin |
-| `POST` | `/api/bookings` | Create 5-min locked booking | Guest / Auth |
-| `POST` | `/api/bookings/:id/release-hold` | Free locked room immediately | Guest / Auth |
-| `GET` | `/api/bookings/my` | View guest's booking history | Guest |
-| `POST` | `/api/payments/checkout-session` | Initialize Safepay advance | Guest |
-| `POST` | `/api/payments/webhook` | Safepay server notification | Safepay HMAC |
-| `POST` | `/api/staff/check-in/:id` | Check in guest & occupy room | Receptionist / Admin |
-| `POST` | `/api/staff/check-out/:id` | Settle folio & check out guest | Receptionist / Admin |
-| `POST` | `/api/folio/:bookingId/add` | Post extra service charge | Receptionist / Admin |
-| `GET` | `/api/housekeeping/queue` | View dirty / cleaning rooms | Housekeeping / Admin |
-| `PATCH`| `/api/housekeeping/:id/status` | Mark room clean / available | Housekeeping / Admin |
-| `POST` | `/api/shifts/open` | Open cashier shift session | Receptionist |
-| `POST` | `/api/shifts/close` | Close cashier shift (Z-Report) | Receptionist |
-| `GET` | `/api/reports/analytics` | Occupancy & revenue analytics | Admin |
-| `GET` | `/api/reports/audit-logs` | Review activity audit trail | Admin |
+| `POST` | `/api/auth/update-password` | Update password with current password | Any Auth |
+| `GET` | `/api/rooms` | Search & filter room catalog (with dates/location) | Public |
+| `GET` | `/api/rooms/:id` | Fetch suite specifications | Public |
+| `POST` | `/api/bookings/quote` | Server-validated pricing & availability quote | Public |
+| `POST` | `/api/bookings/hold` | Create/renew 5-min locked booking hold | Public |
+| `POST` | `/api/bookings/:reference/release-hold` | Free locked room immediately | Public |
+| `POST` | `/api/bookings/:reference/confirm` | Confirm booking & dispatch confirmation email | Public |
+| `GET` | `/api/bookings/lookup` | Look up reservation by booking reference | Public |
+| `GET` | `/api/bookings/:reference/invoice` | Download PDF receipt/invoice | Owner / Staff (`verifyInvoiceAccess`) |
+| `POST` | `/api/bookings/:reference/incidentals` | Order in-stay dining/spa/concierge service | Owner / Staff |
+| `POST` | `/api/payments/checkout-session` | Initialize Safepay 30% advance checkout | Public |
+| `POST` | `/api/payments/verify-session` | Verify payment, confirm booking & email PDF | Public |
+| `POST` | `/api/payments/cancel-session` | Cancel payment session & release hold | Public |
+| `POST` | `/api/payments/webhook` | Safepay server-to-server webhook listener | Safepay HMAC (Prod) |
+| `GET` | `/api/staff/dashboard` | Arrivals (with `guestEmail`), rooms & in-house guests | Receptionist / Admin |
+| `POST` | `/api/staff/check-in/:bookingRef` | Check in guest & occupy room | Receptionist / Admin |
+| `POST` | `/api/staff/no-show/:bookingRef` | Mark no-show & release suite | Receptionist / Admin |
+| `POST` | `/api/staff/folio/:bookingRef/add` | Post extra service charge to folio | Receptionist / Admin |
+| `POST` | `/api/staff/check-out/:bookingRef` | Settle folio, check out guest & email invoice | Receptionist / Admin |
+| `POST` | `/api/staff/bookings/:bookingRef/send-email` | Re-dispatch PDF receipt/invoice email to guest | Receptionist / Admin |
+| `GET` | `/api/staff/shifts/current` | Today's cashier shift summary | Receptionist / Admin |
+| `GET` | `/api/housekeeping/dashboard` | Cleaning queue, maintenance tickets & inventory | Housekeeping / Staff / Admin |
+| `PATCH` | `/api/housekeeping/tasks/:id/step` | Toggle checklist step (auto-deducts supplies) | Housekeeping / Admin |
+| `POST` | `/api/housekeeping/tasks/:id/certify` | Certify room clean & mark `AVAILABLE` | Housekeeping / Admin |
+| `POST` | `/api/housekeeping/maintenance` | Log defect & lock room to `MAINTENANCE` | Housekeeping / Staff / Admin |
+| `PATCH` | `/api/housekeeping/maintenance/:id/resolve` | Resolve ticket & return room to `AVAILABLE` | Housekeeping / Admin |
+| `PATCH` | `/api/housekeeping/inventory/:id/restock` | Restock hotel supplies | Housekeeping / Admin |
+| `GET` | `/api/admin/analytics` | Occupancy, ADR, RevPAR & revenue analytics | Admin |
+| `GET` | `/api/admin/staff` | List staff accounts | Admin |
+| `POST` | `/api/admin/staff` | Create staff account | Admin |
+| `PUT` | `/api/admin/staff/:id` | Update staff account | Admin |
+| `PATCH` | `/api/admin/staff/:id/status` | Activate/deactivate staff account | Admin |
+| `DELETE` | `/api/admin/staff/:id` | Delete staff account | Admin |
+| `GET` | `/api/admin/guests` | Guest CRM directory | Admin |
+| `POST` | `/api/admin/rooms` | Create new suite | Admin |
+| `PUT` | `/api/admin/rooms/:id` | Update suite details | Admin |
+| `DELETE` | `/api/admin/rooms/:id` | Delete suite | Admin |
+| `PATCH` | `/api/admin/rooms/:id/rate` | Update suite nightly rate | Admin |
+| `GET` | `/api/admin/audit-logs` | Review system activity audit trail | Admin |
 
