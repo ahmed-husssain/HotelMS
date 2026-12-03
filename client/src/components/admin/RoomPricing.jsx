@@ -229,33 +229,46 @@ export default function RoomPricing({
 
   // Handle Local Image Upload with Client-side Canvas WebP Compression
   const handleImageFileChange = async (e, mode = 'add') => {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const files = Array.from(e.target.files || [])
+    if (files.length === 0) return
 
-    if (file.size > 8 * 1024 * 1024) {
-      showToast({
-        type: 'error',
-        title: 'Image Too Large',
-        message: 'Raw photo must be under 8MB.',
-      })
+    const currentList = (mode === 'add' ? addImages : editImages).filter(Boolean)
+    const remainingSlots = Math.max(0, 5 - currentList.length)
+    if (remainingSlots === 0) {
+      showToast({ type: 'error', title: 'Limit Reached', message: 'Maximum 5 photos allowed per suite.' })
       return
     }
 
+    const selected = files.slice(0, remainingSlots)
+    const oversized = selected.filter((f) => f.size > 8 * 1024 * 1024)
+    const validFiles = selected.filter((f) => f.size <= 8 * 1024 * 1024)
+    if (oversized.length > 0) {
+      showToast({ type: 'error', title: 'Image Too Large', message: 'Each raw photo must be under 8MB.' })
+    }
+    if (validFiles.length === 0) return
+
     try {
       setIsCompressingImage(true)
-      const compressedWebP = await compressImageToWebP(file)
-      if (compressedWebP) {
+      const compressedList = []
+      for (const file of validFiles) {
+        const webp = await compressImageToWebP(file)
+        if (webp) compressedList.push(webp)
+      }
+      if (compressedList.length > 0) {
         if (mode === 'add') {
-          setAddImageUrl(compressedWebP)
-          setAddImages((prev) => [...prev.filter(Boolean), compressedWebP].slice(0, 5))
+          setAddImageUrl((prev) => prev || compressedList[0])
+          setAddImages((prev) => [...prev.filter(Boolean), ...compressedList].slice(0, 5))
         } else {
-          setEditImageUrl(compressedWebP)
-          setEditImages((prev) => [...prev.filter(Boolean), compressedWebP].slice(0, 5))
+          setEditImageUrl((prev) => prev || compressedList[0])
+          setEditImages((prev) => [...prev.filter(Boolean), ...compressedList].slice(0, 5))
         }
         showToast({
           type: 'success',
-          title: 'Photo Optimized',
-          message: 'Compressed to high-performance WebP (~150KB).',
+          title: compressedList.length > 1 ? `${compressedList.length} Photos Added` : 'Photo Optimized',
+          message:
+            files.length > remainingSlots
+              ? `Added ${compressedList.length} photo(s). Maximum 5 photos allowed.`
+              : 'Compressed to high-performance WebP.',
         })
       }
     } catch {

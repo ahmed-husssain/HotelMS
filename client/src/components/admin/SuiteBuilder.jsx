@@ -464,23 +464,50 @@ export default function SuiteBuilder({
               <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-slate-900">
                 4. Suite Photos (Slide Sequence)
               </h3>
-              <span className="text-[10px] font-mono text-slate-500 font-semibold">
-                {addImages.length} / 5 slides
-              </span>
+              <div className="flex items-center gap-3">
+                {addImages.filter(Boolean).length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddImages([])
+                      setAddImageUrl('')
+                      setDetailSlideIdx(0)
+                    }}
+                    className="text-[10px] font-mono uppercase tracking-wider text-rose-600 hover:text-rose-800 cursor-pointer"
+                  >
+                    Clear All
+                  </button>
+                )}
+                <span className="text-[10px] font-mono text-slate-500 font-semibold">
+                  {addImages.filter(Boolean).length} / 5 slides
+                </span>
+              </div>
             </div>
 
-            {addImages.length < 5 && (
-              <label className="flex flex-col items-center justify-center p-5 border-2 border-dashed border-slate-300 hover:border-slate-900 rounded-[3px] cursor-pointer bg-slate-50/70 hover:bg-slate-100/70 transition-all text-center">
+            {addImages.filter(Boolean).length < 5 && (
+              <label
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  if (isCompressingImage) return
+                  const dtFiles = e.dataTransfer?.files
+                  if (dtFiles?.length) {
+                    handleImageFileChange({ target: { files: dtFiles } }, isEdit ? 'edit' : 'add')
+                  }
+                }}
+                className="flex flex-col items-center justify-center p-5 border-2 border-dashed border-slate-300 hover:border-slate-900 rounded-[3px] cursor-pointer bg-slate-50/70 hover:bg-slate-100/70 transition-all text-center"
+              >
                 <span className="text-xs font-bold text-slate-800 font-mono">
-                  {isCompressingImage ? 'Optimizing Image...' : 'Click to Upload Suite Photo'}
+                  {isCompressingImage ? 'Optimizing Photos...' : 'Click or Drag & Drop Suite Photos'}
                 </span>
                 <span className="text-[10px] text-slate-400 font-mono mt-1">
-                  PNG, JPG, or WebP from your computer (adds directly to slide row)
+                  Select up to {5 - addImages.filter(Boolean).length} photo(s) at once (PNG, JPG, WebP)
                 </span>
                 <input
                   type="file"
                   accept="image/*"
-                  onChange={(e) => handleImageFileChange(e, 'add')}
+                  multiple
+                  onChange={(e) => handleImageFileChange(e, isEdit ? 'edit' : 'add')}
                   className="hidden"
                   disabled={isCompressingImage}
                 />
