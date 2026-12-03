@@ -358,7 +358,7 @@ export default function GuestList() {
               {(() => {
                 const total = Number(selectedGuest.totalStayAmount ?? 248600)
                 const paid = Number(selectedGuest.advancePaid ?? Math.round(total * 0.3))
-                const due = selectedGuest.balanceDue !== undefined && selectedGuest.balanceDue !== null
+                const due = selectedGuest.balanceDue && Number(selectedGuest.balanceDue) > 0
                   ? Number(selectedGuest.balanceDue)
                   : Math.max(0, total - paid)
                 return (
