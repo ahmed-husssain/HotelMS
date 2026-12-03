@@ -245,8 +245,13 @@ export default function RoomPricing({
       setIsCompressingImage(true)
       const compressedWebP = await compressImageToWebP(file)
       if (compressedWebP) {
-        if (mode === 'add') setAddImageUrl(compressedWebP)
-        else setEditImageUrl(compressedWebP)
+        if (mode === 'add') {
+          setAddImageUrl(compressedWebP)
+          setAddImages((prev) => [...prev.filter(Boolean), compressedWebP].slice(0, 5))
+        } else {
+          setEditImageUrl(compressedWebP)
+          setEditImages((prev) => [...prev.filter(Boolean), compressedWebP].slice(0, 5))
+        }
         showToast({
           type: 'success',
           title: 'Photo Optimized',
@@ -346,9 +351,7 @@ export default function RoomPricing({
     setEditChildren(String(room.capacity?.children || 0))
     setEditAmenities(Array.isArray(room.amenities) ? room.amenities : [])
     setEditDescription(room.description || '')
-    const initialGallery = Array.isArray(room.images) && room.images.length > 0
-      ? room.images.slice(0, 5)
-      : []
+    const initialGallery = Array.isArray(room.images) && room.images.length > 0 ? room.images.filter(Boolean).slice(0, 5) : (Array.isArray(room.gallery) && room.gallery.length > 0 ? room.gallery.map((g) => (typeof g === 'string' ? g : g?.url)).filter(Boolean).slice(0, 5) : [])
     setEditImages(initialGallery)
     setEditImageUrl(initialGallery[0] || '')
     setEditStatus(room.status || 'AVAILABLE')
