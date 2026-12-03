@@ -128,6 +128,7 @@ function CasaMomoParallaxImage({
         loading="lazy"
         decoding="async"
         onLoad={() => setIsLoaded(true)}
+        onError={() => setIsLoaded(true)}
         className={`absolute left-0 right-0 w-full object-cover will-change-transform select-none transition-opacity duration-700 ease-out ${
           isLoaded ? 'opacity-100' : 'opacity-0'
         } ${className}`}
@@ -327,6 +328,7 @@ export default function EstatePage() {
               loading="eager"
               decoding="async"
               onLoad={() => setHeroLoaded(true)}
+              onError={() => setHeroLoaded(true)}
               className={`absolute left-0 right-0 w-full object-cover will-change-transform select-none transition-opacity duration-700 ease-out ${
                 heroLoaded ? 'opacity-100' : 'opacity-0'
               }`}

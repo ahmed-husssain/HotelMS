@@ -48,7 +48,7 @@ export default function HousekeepingPage() {
   const [prefilledRoomNumber, setPrefilledRoomNumber] = useState('')
 
   // Operational Counts
-  const dirtyCount = rooms.filter((r) => r.status === 'DIRTY').length
+  const dirtyCount = rooms.filter((r) => r.status === 'DIRTY' || r.status === 'CLEANING').length
   const cleaningCount = rooms.filter((r) => r.status === 'CLEANING').length
   const readyCount = rooms.filter((r) => r.status === 'AVAILABLE' || r.status === 'INSPECTED').length
   const pendingRequestsCount = guestRequests.filter((r) => r.status === 'PENDING').length
