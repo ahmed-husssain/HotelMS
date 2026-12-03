@@ -302,21 +302,21 @@ export default function GuestList() {
             </div>
 
             {/* Section 1: Active Stay & Room Details */}
-            <div className="p-4 bg-white border border-slate-200 rounded-[2px] space-y-3 font-mono text-xs">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                <span className="text-[10px] uppercase font-bold text-slate-400">
+            <div className="p-5 bg-white border border-slate-200/90 rounded-lg space-y-4 font-mono text-xs shadow-2xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
                   Active Stay &amp; Room Assignment
                 </span>
                 {selectedGuest.activeReservationCode && (
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-slate-500">Code:</span>
-                    <strong className="text-slate-900 bg-slate-100 px-2 py-0.5 rounded">
+                    <span className="text-[10px] text-slate-400 uppercase">Code:</span>
+                    <strong className="text-slate-900 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded text-[11px]">
                       {selectedGuest.activeReservationCode.split('?')[0].split('&')[0]}
                     </strong>
                     <button
                       type="button"
                       onClick={() => handleCopyCode(selectedGuest.activeReservationCode)}
-                      className="text-[10px] text-emerald-800 hover:underline uppercase font-bold cursor-pointer"
+                      className="text-[10px] text-emerald-800 hover:text-emerald-950 hover:underline uppercase font-bold cursor-pointer px-1.5 py-0.5"
                     >
                       Copy
                     </button>
@@ -324,100 +324,111 @@ export default function GuestList() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div className="grid grid-cols-2 gap-x-6 gap-y-4">
                 <div>
-                  <span className="text-[10px] text-slate-400 block uppercase">Assigned Suite</span>
-                  <strong className="text-slate-900 text-sm font-sans-clean block mt-0.5">
+                  <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Assigned Suite</span>
+                  <strong className="text-slate-900 text-sm font-sans-clean block mt-1">
                     {selectedGuest.suiteNumber || 'Suite 301 • The Horizon Penthouse'}
                   </strong>
                 </div>
 
                 <div>
-                  <span className="text-[10px] text-slate-400 block uppercase">Government ID / CNIC</span>
-                  <strong className="text-slate-900 block mt-0.5">
+                  <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Government ID / CNIC</span>
+                  <strong className="text-slate-900 text-sm block mt-1">
                     {selectedGuest.cnic || '42101-*******-1'}
                   </strong>
                 </div>
 
                 <div>
-                  <span className="text-[10px] text-slate-400 block uppercase">Check-In</span>
-                  <span className="text-slate-800 font-semibold block mt-0.5">
+                  <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Check-In</span>
+                  <span className="text-slate-800 font-semibold block mt-1">
                     {formatStayDate(selectedGuest.checkInDate, '24 Nov 2026')}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-[10px] text-slate-400 block uppercase">Check-Out</span>
-                  <span className="text-slate-800 font-semibold block mt-0.5">
+                  <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Check-Out</span>
+                  <span className="text-slate-800 font-semibold block mt-1">
                     {formatStayDate(selectedGuest.checkOutDate, '28 Nov 2026')} ({selectedGuest.numberOfNights || 4} {(selectedGuest.numberOfNights || 4) === 1 ? 'Night' : 'Nights'})
                   </span>
                 </div>
               </div>
 
               {/* Financial Split */}
-              <div className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center bg-slate-50 p-2.5 rounded-[2px]">
-                <div>
-                  <span className="text-[9px] uppercase text-slate-500 block">Total Stay</span>
-                  <strong className="text-slate-900 text-xs">
-                    PKR {(selectedGuest.totalStayAmount || 248600).toLocaleString()}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-[9px] uppercase text-emerald-800 block">30% Paid Online</span>
-                  <strong className="text-emerald-900 text-xs">
-                    PKR {(selectedGuest.advancePaid || 74580).toLocaleString()}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-[9px] uppercase text-amber-800 block">70% Due At Desk</span>
-                  <strong className="text-amber-950 text-xs">
-                    PKR {(selectedGuest.balanceDue || 174020).toLocaleString()}
-                  </strong>
-                </div>
-              </div>
+              {(() => {
+                const total = Number(selectedGuest.totalStayAmount ?? 248600)
+                const paid = Number(selectedGuest.advancePaid ?? Math.round(total * 0.3))
+                const due = selectedGuest.balanceDue !== undefined && selectedGuest.balanceDue !== null
+                  ? Number(selectedGuest.balanceDue)
+                  : Math.max(0, total - paid)
+                return (
+                  <div className="mt-2 pt-3 border-t border-slate-100 grid grid-cols-3 gap-3 text-center bg-slate-50/80 border border-slate-200/60 p-3 rounded-md">
+                    <div>
+                      <span className="text-[9px] uppercase tracking-wider text-slate-500 block">Total Stay</span>
+                      <strong className="text-slate-900 text-xs sm:text-sm block mt-0.5">
+                        PKR {total.toLocaleString()}
+                      </strong>
+                    </div>
+                    <div className="border-x border-slate-200/80 px-1">
+                      <span className="text-[9px] uppercase tracking-wider text-emerald-800 block">30% Paid Online</span>
+                      <strong className="text-emerald-900 text-xs sm:text-sm block mt-0.5">
+                        PKR {paid.toLocaleString()}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[9px] uppercase tracking-wider text-amber-800 block">70% Due At Desk</span>
+                      <strong className="text-amber-950 text-xs sm:text-sm block mt-0.5">
+                        PKR {due.toLocaleString()}
+                      </strong>
+                    </div>
+                  </div>
+                )
+              })()}
             </div>
 
             {/* Section 2: Lifetime History & Preferences */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
-              <div className="p-4 bg-white border border-slate-200 rounded-[2px] space-y-2">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block border-b border-slate-100 pb-1.5">
+              <div className="p-5 bg-white border border-slate-200/90 rounded-lg space-y-3 shadow-2xs">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block border-b border-slate-100 pb-2">
                   Past Stays &amp; Visits
                 </span>
-                <div className="flex justify-between py-1 border-b border-slate-50">
-                  <span className="text-slate-600">Total Stays Completed:</span>
-                  <strong className="text-slate-900">{selectedGuest.totalStays || 1} Stays</strong>
+                <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                  <span className="text-slate-500">Total Stays:</span>
+                  <strong className="text-slate-900">
+                    {selectedGuest.totalStays || 1} {(selectedGuest.totalStays || 1) === 1 ? 'Stay' : 'Stays'}
+                  </strong>
                 </div>
-                <div className="flex justify-between py-1 border-b border-slate-50">
-                  <span className="text-slate-600">Lifetime Revenue:</span>
+                <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                  <span className="text-slate-500">Lifetime Revenue:</span>
                   <strong className="text-emerald-900 font-bold">
                     PKR {(selectedGuest.lifetimeSpend || 0).toLocaleString()}
                   </strong>
                 </div>
-                <div className="flex justify-between py-1">
-                  <span className="text-slate-600">Guest Tier:</span>
-                  <strong className="text-amber-900 font-bold">{selectedGuest.tier || 'STANDARD'}</strong>
+                <div className="flex justify-between items-center py-1">
+                  <span className="text-slate-500">Guest Tier:</span>
+                  <strong className="text-amber-900 font-bold uppercase">{selectedGuest.tier || 'STANDARD'}</strong>
                 </div>
               </div>
 
-              <div className="p-4 bg-white border border-slate-200 rounded-[2px] space-y-2">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block border-b border-slate-100 pb-1.5">
+              <div className="p-5 bg-white border border-slate-200/90 rounded-lg space-y-3 shadow-2xs">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block border-b border-slate-100 pb-2">
                   Guest Preferences
                 </span>
-                <div className="py-1">
-                  <span className="text-slate-400 text-[10px] block uppercase">Climate Setting</span>
-                  <strong className="text-slate-800">
+                <div>
+                  <span className="text-slate-400 text-[10px] block uppercase tracking-wider">Climate Setting</span>
+                  <strong className="text-slate-800 block mt-0.5">
                     {selectedGuest.climatePreference || '20°C Ocean Breeze'}
                   </strong>
                 </div>
-                <div className="py-1">
-                  <span className="text-slate-400 text-[10px] block uppercase">Pillow &amp; Linen</span>
-                  <strong className="text-slate-800">
+                <div>
+                  <span className="text-slate-400 text-[10px] block uppercase tracking-wider">Pillow &amp; Linen</span>
+                  <strong className="text-slate-800 block mt-0.5">
                     {selectedGuest.pillowType || 'Hypoallergenic Egyptian Cotton'}
                   </strong>
                 </div>
-                <div className="py-1">
-                  <span className="text-slate-400 text-[10px] block uppercase">Special Requests</span>
-                  <span className="text-slate-600 text-[11px] block">
+                <div>
+                  <span className="text-slate-400 text-[10px] block uppercase tracking-wider">Special Requests</span>
+                  <span className="text-slate-600 text-[11px] block mt-0.5 leading-relaxed">
                     {selectedGuest.preferences || 'High-thread-count Egyptian linen, Silent check-in'}
                   </span>
                 </div>
