@@ -345,7 +345,7 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
 
               {/* Single-line Whisper Specs directly on the picture */}
               <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-2.5 gap-y-0.5 text-[11px] sm:text-xs font-mono text-slate-200 drop-shadow-sm">
-                {residence.specs.slice(0, 3).map((item, idx) => (
+                {(residence.specs || residence.amenities || []).slice(0, 3).map((item, idx) => (
                   <React.Fragment key={idx}>
                     {idx > 0 && <span className="text-white/40 select-none">&bull;</span>}
                     <span>{item.value}</span>

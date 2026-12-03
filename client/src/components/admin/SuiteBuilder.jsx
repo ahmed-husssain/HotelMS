@@ -157,7 +157,9 @@ export default function SuiteBuilder({
       children: Math.max(0, Number(addChildren) || 0),
     },
     amenities: addAmenities,
-    images: addImages,
+    specs: addAmenities,
+    images: addImages.filter(Boolean),
+    gallery: addImages.filter(Boolean).map((url, idx) => ({ url, label: `Slide ${idx + 1}` })),
     description:
       addDescription.trim() ||
       `Tailored luxury suite at ${activeLocationMeta?.label || 'Stayza'}.`,
