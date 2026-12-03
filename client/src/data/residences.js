@@ -48,7 +48,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Penthouse',
     maxGuests: 4,
     features: ['pool', 'butler', 'helipad', 'spa_bath'],
-    nightlyRate: 110000,
+    nightlyRate: 42000,
     gallery: [
       {
         title: 'King Master Bedroom Suite',
@@ -104,7 +104,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Duplex Penthouse',
     maxGuests: 2,
     features: ['pool', 'butler', 'spa_bath'],
-    nightlyRate: 125000,
+    nightlyRate: 52000,
     gallery: [
       {
         title: 'Presidential Master Bedchamber',
@@ -146,11 +146,11 @@ const RAW_RESIDENCES = [
     locationId: 'sindh-coast',
     locationName: 'Stayza Coastal Sanctuary',
     city: 'Sindh',
-    category: 'villa',
+    category: 'suite',
     categoryLabel: 'Garden Villa',
     maxGuests: 2,
     features: ['cedar_tub', 'zen_garden', 'chef', 'tea_master'],
-    nightlyRate: 75000,
+    nightlyRate: 25000,
     gallery: [
       {
         title: 'Grand Master Bedroom Suite',
@@ -211,7 +211,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Overwater Villa',
     maxGuests: 3,
     features: ['lagoon_access', 'rain_shower', 'snorkeling', 'sundeck'],
-    nightlyRate: 95000,
+    nightlyRate: 34000,
     gallery: [
       {
         title: 'Oceanfront Master Suite',
@@ -263,11 +263,11 @@ const RAW_RESIDENCES = [
     locationId: 'sindh-coast',
     locationName: 'Stayza Coastal Sanctuary',
     city: 'Sindh',
-    category: 'villa',
+    category: 'suite',
     categoryLabel: 'Palm Villa',
     maxGuests: 3,
     features: ['rain_shower', 'zen_garden', 'sundeck'],
-    nightlyRate: 85000,
+    nightlyRate: 30000,
     gallery: [
       {
         title: 'Palm Canopy Living Salon',
@@ -327,7 +327,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Alpine Suite',
     maxGuests: 4,
     features: ['spa_bath', 'cedar_tub', 'butler'],
-    nightlyRate: 105000,
+    nightlyRate: 38000,
     gallery: [
       {
         title: 'Glacier Horizon Master Bedroom',
@@ -383,7 +383,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Mountain Chalet',
     maxGuests: 2,
     features: ['cedar_tub', 'rain_shower'],
-    nightlyRate: 88000,
+    nightlyRate: 35000,
     gallery: [
       {
         title: 'Ultar Sar Mountain Chamber',
@@ -439,7 +439,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Executive Suite',
     maxGuests: 3,
     features: ['spa_bath', 'tea_master'],
-    nightlyRate: 92000,
+    nightlyRate: 37000,
     gallery: [
       {
         title: 'Navy Tufted Master Bedroom',
@@ -495,7 +495,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Family Villa',
     maxGuests: 5,
     features: ['spa_bath', 'zen_garden', 'chef'],
-    nightlyRate: 125000,
+    nightlyRate: 52000,
     gallery: [
       {
         title: 'Natural Oak Parents’ Master Suite',
@@ -551,7 +551,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Mountain Lodge',
     maxGuests: 4,
     features: ['pool', 'butler', 'helipad', 'spa_bath'],
-    nightlyRate: 130000,
+    nightlyRate: 55000,
     gallery: [
       {
         title: 'Presidential Master Suite',
@@ -611,7 +611,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Heritage Suite',
     maxGuests: 2,
     features: ['spa_bath', 'tea_master'],
-    nightlyRate: 98000,
+    nightlyRate: 39000,
     gallery: [
       {
         title: 'Classic French-Paneled Bedchamber',
@@ -667,7 +667,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Grand Penthouse',
     maxGuests: 4,
     features: ['butler', 'chef', 'spa_bath'],
-    nightlyRate: 130000,
+    nightlyRate: 55000,
     gallery: [
       {
         title: 'Emerald & Velvet Master Bedchamber',
@@ -723,7 +723,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Presidential Suite',
     maxGuests: 4,
     features: ['butler', 'chef', 'spa_bath', 'helipad'],
-    nightlyRate: 150000,
+    nightlyRate: 65000,
     gallery: [
       {
         title: 'Royal Marble & Navy Master Bedroom',
@@ -779,7 +779,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Family Suite',
     maxGuests: 5,
     features: ['chef', 'spa_bath'],
-    nightlyRate: 120000,
+    nightlyRate: 48000,
     gallery: [
       {
         title: 'Parents’ Navy Tufted Master Bedroom',
@@ -835,11 +835,11 @@ const RAW_RESIDENCES = [
     locationId: 'murree',
     locationName: 'Stayza Murree',
     city: 'Murree',
-    category: 'villa',
+    category: 'suite',
     categoryLabel: 'Cedar Villa',
     maxGuests: 3,
     features: ['spa_bath', 'zen_garden'],
-    nightlyRate: 88000,
+    nightlyRate: 35000,
     gallery: [
       {
         title: 'Exposed Timber Beam Master Bedroom',
@@ -891,11 +891,11 @@ const RAW_RESIDENCES = [
     locationId: 'murree',
     locationName: 'Stayza Murree',
     city: 'Murree',
-    category: 'villa',
+    category: 'suite',
     categoryLabel: 'Parkview Suite',
     maxGuests: 3,
     features: ['rain_shower', 'sundeck'],
-    nightlyRate: 90000,
+    nightlyRate: 32000,
     gallery: [
       {
         title: 'Walnut-Framed Master Bedroom',
@@ -951,7 +951,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Sky Loft',
     maxGuests: 4,
     features: ['butler', 'chef'],
-    nightlyRate: 115000,
+    nightlyRate: 45000,
     gallery: [
       {
         title: 'Concrete & Walnut Master Bedroom',
@@ -1007,7 +1007,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Skyline Suite',
     maxGuests: 3,
     features: ['butler', 'tea_master'],
-    nightlyRate: 105000,
+    nightlyRate: 38000,
     gallery: [
       {
         title: 'Sandstone Horizon Master Bedroom',
