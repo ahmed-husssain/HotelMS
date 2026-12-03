@@ -704,7 +704,7 @@ export default function RoomPricing({
       <SuiteBuilder
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
-        onSubmit={handleCreateSuite}
+        onSubmit={handleSubmitAddSuite}
         isSubmitting={isSubmitting}
         locations={LOCATIONS_CONFIG}
         activeLocationMeta={activeLocationMeta}
