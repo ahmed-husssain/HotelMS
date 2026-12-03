@@ -93,6 +93,7 @@ export default function SuiteBuilder({
   handleImageFileChange,
 }) {
   const [previewTab, setPreviewTab] = useState('card') // 'card' | 'detail'
+  const [detailSlideIdx, setDetailSlideIdx] = useState(0)
   const [amenityQuery, setAmenityQuery] = useState('')
   const [customAmenity, setCustomAmenity] = useState('')
 
@@ -132,6 +133,16 @@ export default function SuiteBuilder({
     const next = addImages.filter((_, i) => i !== idx)
     setAddImages(next)
     setAddImageUrl(next[0] || '')
+    setDetailSlideIdx(0)
+  }
+
+  const setAsHeroSlide = (idx) => {
+    if (idx === 0 || idx >= addImages.length) return
+    const chosen = addImages[idx]
+    const next = [chosen, ...addImages.filter((_, i) => i !== idx)]
+    setAddImages(next)
+    setAddImageUrl(chosen)
+    setDetailSlideIdx(0)
   }
 
   const isEdit = mode === 'edit'
@@ -498,20 +509,32 @@ export default function SuiteBuilder({
                           #{idx + 1}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between p-1 bg-white border-t border-slate-200">
+                      <div className="flex items-center justify-between p-1.5 bg-white border-t border-slate-200 gap-1">
                         <button
                           type="button"
                           onClick={() => moveSlide(idx, -1)}
                           disabled={idx === 0}
-                          className="px-1.5 py-0.5 text-[10px] font-mono text-slate-700 hover:bg-slate-100 disabled:opacity-30 cursor-pointer"
+                          className="px-2 py-1 text-xs font-mono font-bold text-slate-700 hover:bg-slate-100 rounded-[2px] disabled:opacity-30 cursor-pointer"
                           title="Move Left"
                         >
                           &larr;
                         </button>
                         <button
                           type="button"
+                          onClick={() => setAsHeroSlide(idx)}
+                          className={`px-2 py-1 text-xs font-mono rounded-[2px] cursor-pointer ${
+                            idx === 0
+                              ? 'text-amber-500 bg-amber-50 font-bold'
+                              : 'text-slate-400 hover:text-amber-500 hover:bg-amber-50'
+                          }`}
+                          title={idx === 0 ? 'Hero Cover Photo' : 'Set as Hero Cover Photo'}
+                        >
+                          {idx === 0 ? '★' : '☆'}
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => removeSlide(idx)}
-                          className="px-1.5 py-0.5 text-[10px] font-mono text-rose-600 hover:bg-rose-50 cursor-pointer"
+                          className="px-2 py-1 text-xs font-mono font-bold text-rose-600 hover:bg-rose-50 rounded-[2px] cursor-pointer"
                           title="Remove Slide"
                         >
                           &times;
@@ -520,7 +543,7 @@ export default function SuiteBuilder({
                           type="button"
                           onClick={() => moveSlide(idx, 1)}
                           disabled={idx === addImages.length - 1}
-                          className="px-1.5 py-0.5 text-[10px] font-mono text-slate-700 hover:bg-slate-100 disabled:opacity-30 cursor-pointer"
+                          className="px-2 py-1 text-xs font-mono font-bold text-slate-700 hover:bg-slate-100 rounded-[2px] disabled:opacity-30 cursor-pointer"
                           title="Move Right"
                         >
                           &rarr;
@@ -606,48 +629,116 @@ export default function SuiteBuilder({
               )
             ) : (
               /* Full Detail Preview matching SuiteSpecsDrawer */
-              <div className="bg-white border border-slate-200 rounded-[3px] overflow-hidden shadow-sm p-5 space-y-4">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-slate-400">
-                  <span>{activeLocationMeta?.label}</span>
-                  <span>Room {previewRoomCode} &bull; Floor {addFloor || 1}</span>
-                </div>
-
-                <div>
+              <div className="bg-[#FAF8F5] border border-slate-200 rounded-[3px] overflow-hidden shadow-sm">
+                {/* Header */}
+                <div className="p-5 pb-3 border-b border-slate-200/80">
                   <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-900 font-bold block">
-                    {addTier || 'SUITE RESIDENCE'}
+                    SUITE {previewRoomCode} &bull; {activeLocationMeta?.shortName?.toUpperCase() || 'STAYZA'}
                   </span>
                   <h4 className="font-serif-grand text-2xl font-bold text-slate-900 mt-0.5">
                     {previewTitle}
                   </h4>
-                  <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                    {previewResidence.description}
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Location: {activeLocationMeta?.shortName || 'Karachi'}
                   </p>
                 </div>
 
-                {addAmenities.length > 0 && (
-                  <div className="pt-3 border-t border-slate-100">
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 block mb-2">
-                      Included Amenities ({addAmenities.length})
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {addAmenities.map((item) => (
-                        <span
-                          key={item}
-                          className="px-2 py-1 bg-slate-100 text-slate-700 text-[10px] font-mono rounded-[2px]"
-                        >
-                          {item}
+                {/* Hero Photo + Thumbnail Strip */}
+                <div className="p-5 space-y-4">
+                  {addImages.filter(Boolean).length > 0 ? (
+                    <div className="space-y-2.5">
+                      <div className="relative aspect-[16/10] bg-slate-200 rounded-[2px] overflow-hidden">
+                        <img
+                          src={addImages.filter(Boolean)[detailSlideIdx] || addImages.filter(Boolean)[0]}
+                          alt={previewTitle}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-slate-900/80 text-white text-[10px] font-mono rounded-[2px]">
+                          {detailSlideIdx + 1} / {addImages.filter(Boolean).length}
                         </span>
+                        <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 bg-slate-900/85 text-white text-[10px] font-mono uppercase tracking-wider rounded-[2px]">
+                          SUITE {previewRoomCode} &bull; SLIDE {detailSlideIdx + 1}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-5 gap-2">
+                        {addImages.filter(Boolean).map((imgUrl, idx) => (
+                          <button
+                            key={`thumb-${idx}`}
+                            type="button"
+                            onClick={() => setDetailSlideIdx(idx)}
+                            className={`aspect-[16/10] rounded-[2px] overflow-hidden border-2 cursor-pointer ${
+                              detailSlideIdx === idx ? 'border-slate-900' : 'border-transparent opacity-70 hover:opacity-100'
+                            }`}
+                          >
+                            <img src={imgUrl} alt={`Thumb ${idx + 1}`} className="w-full h-full object-cover" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="bg-white border-2 border-dashed border-slate-300 rounded-[2px] p-6 text-center text-xs font-mono text-slate-500">
+                      Upload photos on the left to preview the gallery.
+                    </div>
+                  )}
+
+                  {/* Italic Quote Description */}
+                  <p className="text-xs text-slate-600 italic leading-relaxed border-l-2 border-amber-500 pl-3">
+                    &ldquo;{previewResidence.description}&rdquo;
+                  </p>
+
+                  {/* Room Features / Amenities Grid */}
+                  <div className="space-y-2 pt-1">
+                    <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-slate-500">
+                      <span className="font-bold text-slate-800">Room Features</span>
+                      <span>{addDimensions || '150 m²'} &bull; Floor {addFloor || 1}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="bg-white border border-slate-200 rounded-[2px] p-2.5">
+                        <span className="text-[9px] font-mono uppercase tracking-wider text-slate-400 block">
+                          Occupancy
+                        </span>
+                        <span className="text-xs font-semibold text-slate-900">
+                          {addAdults || 2} Adults, {addChildren || 0} Children
+                        </span>
+                      </div>
+                      <div className="bg-white border border-slate-200 rounded-[2px] p-2.5">
+                        <span className="text-[9px] font-mono uppercase tracking-wider text-slate-400 block">
+                          Category
+                        </span>
+                        <span className="text-xs font-semibold text-slate-900 capitalize">
+                          {addRoomType || 'suite'}
+                        </span>
+                      </div>
+                      {addAmenities.slice(0, 4).map((item) => (
+                        <div key={item} className="bg-white border border-slate-200 rounded-[2px] p-2.5">
+                          <span className="text-[9px] font-mono uppercase tracking-wider text-slate-400 block">
+                            Amenity
+                          </span>
+                          <span className="text-[11px] font-medium text-slate-900 line-clamp-1">
+                            {item}
+                          </span>
+                        </div>
                       ))}
                     </div>
                   </div>
-                )}
+                </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs font-mono">
-                  <span className="text-slate-500">
-                    {addAdults || 2} Adults, {addChildren || 0} Children &bull; {addDimensions || '150 m²'}
-                  </span>
-                  <span className="font-bold text-slate-900">
-                    PKR {previewRate.toLocaleString()} / night
+                {/* Bottom Safepay Deposit Bar */}
+                <div className="px-5 py-3.5 bg-white border-t border-slate-200 flex items-center justify-between gap-3">
+                  <div>
+                    <span className="text-[9px] font-mono uppercase tracking-wider text-slate-400 block">
+                      30% Safepay Online Deposit
+                    </span>
+                    <span className="text-sm font-mono font-bold text-slate-900">
+                      PKR {Math.round(previewRate * 0.3).toLocaleString()}
+                    </span>
+                    <span className="text-[11px] font-mono text-slate-400 ml-1">
+                      / total PKR {previewRate.toLocaleString()}
+                    </span>
+                  </div>
+                  <span className="px-3.5 py-2 bg-[#0E1201] text-[#FAF8F5] text-[10px] font-mono font-bold uppercase tracking-widest rounded-[2px]">
+                    Reserve Suite {previewRoomCode} &rarr;
                   </span>
                 </div>
               </div>
