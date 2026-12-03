@@ -152,6 +152,7 @@ export default function SuiteBuilder({
     floor: Number(addFloor) || 1,
     dimensions: addDimensions || '150 m²',
     baseNightlyRate: previewRate,
+    nightlyRate: previewRate,
     capacity: {
       adults: Math.max(1, Number(addAdults) || 2),
       children: Math.max(0, Number(addChildren) || 0),

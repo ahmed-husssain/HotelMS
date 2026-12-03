@@ -360,7 +360,7 @@ export default function RoomsCarousel({ residence, index, onReserve, onOpenSpecs
                 <div className="flex items-baseline gap-1 text-white">
                   <span className="text-[10px] text-slate-300 font-medium">PKR</span>
                   <span className="text-lg sm:text-2xl font-bold text-[#FFF0CA] tracking-tight">
-                    {residence.nightlyRate.toLocaleString()}
+                    {(residence.nightlyRate ?? residence.baseNightlyRate ?? 0).toLocaleString()}
                   </span>
                   <span className="text-[10px] text-slate-300 font-normal">/ nt</span>
                 </div>
