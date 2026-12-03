@@ -29,6 +29,14 @@ async function checkRoomAvailability(roomId, checkInDate, checkOutDate, excludeB
     room = await Room.findById(roomId).select('status isPublished maintenance _id roomNumber')
   }
   if (!room) {
+    room = await Room.findOne({
+      $or: [
+        { roomNumber: roomId },
+        { roomNumber: new RegExp(`^${String(roomId).trim()}$`, 'i') },
+      ],
+    }).select('status isPublished maintenance _id roomNumber')
+  }
+  if (!room) {
     const roomNum = String(roomId).replace(/\D/g, '')
     if (roomNum) {
       room = await Room.findOne({
@@ -57,7 +65,7 @@ async function checkRoomAvailability(roomId, checkInDate, checkOutDate, excludeB
     room: room._id,
     checkInDate: { $lt: checkOut },
     checkOutDate: { $gt: checkIn },
-    status: { $in: ['CONFIRMED', 'CHECKED_IN'] },
+    status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKOUT_REQUESTED'] },
   }
 
   if (excludeBookingId) {
@@ -84,7 +92,7 @@ async function findAvailableRooms(checkInDate, checkOutDate, minGuests = 1) {
   const overlappingBookings = await Booking.find({
     checkInDate: { $lt: checkOut },
     checkOutDate: { $gt: checkIn },
-    status: { $in: ['CONFIRMED', 'CHECKED_IN'] },
+    status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKOUT_REQUESTED'] },
   }).select('room')
 
   const bookedRoomIds = overlappingBookings.map((b) => b.room)

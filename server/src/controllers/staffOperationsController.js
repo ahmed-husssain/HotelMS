@@ -4,6 +4,7 @@ const Booking = require('../models/Booking')
 const Payment = require('../models/Payment')
 const ActivityLog = require('../models/ActivityLog')
 const { sendBookingConfirmationEmail, sendCheckoutInvoiceEmail } = require('../services/emailService')
+const { checkRoomAvailability } = require('../services/availabilityService')
 
 /**
  * Stayza Hospitality — Staff & Front Desk Operations Controller
@@ -182,11 +183,21 @@ async function checkInGuest(req, res) {
         return res.status(404).json({ success: false, message: 'Reservation or Suite not found' })
       }
 
-      // Guard: Cannot check in to a dirty or maintenance room
-      if (['DIRTY', 'CLEANING', 'MAINTENANCE'].includes(targetRoom.status)) {
+      // Guard: Cannot check in to an occupied, dirty, or maintenance room
+      if (['OCCUPIED', 'DIRTY', 'CLEANING', 'MAINTENANCE'].includes(targetRoom.status)) {
         return res.status(400).json({
           success: false,
           message: `Cannot check in: ${targetRoom.roomNumber} is currently ${targetRoom.status}. Please select an available clean suite.`,
+        })
+      }
+
+      // Guard: Prevent overlapping walk-in assignment if a confirmed/in-house booking already exists
+      const walkInCheckOut = new Date(Date.now() + 24 * 60 * 60 * 1000)
+      const isRoomFree = await checkRoomAvailability(targetRoom._id, new Date(), walkInCheckOut)
+      if (!isRoomFree) {
+        return res.status(409).json({
+          success: false,
+          message: `Conflict: ${targetRoom.roomNumber} already has an active or confirmed overlapping reservation for these dates.`,
         })
       }
 

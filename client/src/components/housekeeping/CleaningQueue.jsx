@@ -245,15 +245,27 @@ export default function CleaningQueue({
                     const completedCount = Object.values(tasks).filter(Boolean).length
                     const isAllStepsDone = completedCount === 4
                     const isAvailable = room.status === 'AVAILABLE' || room.status === 'INSPECTED'
+                    const isOccupied = room.status === 'OCCUPIED'
+                    const isMaintenance =
+                      room.status === 'MAINTENANCE' ||
+                      (room.maintenance?.isReported && room.maintenance?.status !== 'RESOLVED')
                     const isDirty = room.status === 'DIRTY'
                     const isCleaning = room.status === 'CLEANING'
 
                     // Status Pill (Simple English, Zero Icons)
                     let statusLabel = 'Needs Cleaning'
                     let statusClasses = 'bg-rose-50 border-rose-200 text-rose-800'
-                    if (isAvailable) {
-                      statusLabel = 'Clean & Ready'
-                      statusClasses = 'bg-emerald-50 border-emerald-200 text-emerald-950 font-bold'
+                    if (isMaintenance) {
+                      statusLabel = 'Maintenance Hold'
+                      statusClasses = 'bg-rose-50 border-rose-300 text-rose-900 font-bold'
+                    } else if (isOccupied) {
+                      statusLabel = room.isDND ? 'Occupied • DND' : 'Occupied (In-House)'
+                      statusClasses = 'bg-blue-50 border-blue-200 text-blue-900 font-bold'
+                    } else if (isAvailable) {
+                      statusLabel = room.isDND ? 'Privacy ON • Hold' : 'Clean & Ready'
+                      statusClasses = room.isDND
+                        ? 'bg-amber-50 border-amber-300 text-amber-900 font-bold'
+                        : 'bg-emerald-50 border-emerald-200 text-emerald-950 font-bold'
                     } else if (isCleaning) {
                       statusLabel = 'Being Cleaned'
                       statusClasses = 'bg-amber-50 border-amber-300 text-amber-900 font-bold'

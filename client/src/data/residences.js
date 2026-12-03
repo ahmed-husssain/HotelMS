@@ -48,7 +48,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Penthouse',
     maxGuests: 4,
     features: ['pool', 'butler', 'helipad', 'spa_bath'],
-    nightlyRate: 42000,
+    nightlyRate: 110000,
     gallery: [
       {
         title: 'King Master Bedroom Suite',
@@ -150,7 +150,7 @@ const RAW_RESIDENCES = [
     categoryLabel: 'Suite',
     maxGuests: 2,
     features: ['cedar_tub', 'zen_garden'],
-    nightlyRate: 25000,
+    nightlyRate: 75000,
     gallery: [
       {
         title: 'Grand Master Bedroom Suite',
