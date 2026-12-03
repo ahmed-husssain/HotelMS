@@ -131,8 +131,8 @@ export default function RoomPricing({
   const [addChildren, setAddChildren] = useState('0')
   const [addAmenities, setAddAmenities] = useState(['High-Speed Wi-Fi', 'King Bed'])
   const [addDescription, setAddDescription] = useState('')
-  const [addImageUrl, setAddImageUrl] = useState(CURATED_IMAGE_PRESETS[0].url)
-  const [addImages, setAddImages] = useState([CURATED_IMAGE_PRESETS[0].url])
+  const [addImageUrl, setAddImageUrl] = useState('')
+  const [addImages, setAddImages] = useState([])
   const [isCompressingImage, setIsCompressingImage] = useState(false)
 
   // Edit Suite Form State

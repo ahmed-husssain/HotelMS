@@ -1,21 +1,56 @@
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
+import RoomsCarousel from '../RoomsCarousel'
 
-const AMENITY_OPTIONS = [
-  'High-Speed Wi-Fi',
-  'Ocean View',
-  'Private Terrace',
-  '24/7 Butler',
-  'Plunge Pool',
-  'King Bed',
-  'Espresso Bar',
-  'Soaking Tub',
-  'Airport Transfer',
-  'Workspace',
+const ALL_SUITE_AMENITIES = [
+  '24/7 Dedicated Butler Service',
+  'Acoustic Soundproofing',
+  'Bang & Olufsen Acoustics',
+  'Bespoke Wine & Single Malt Library',
+  'Calacatta Marble Waterfall Chef Kitchen',
+  'Cantilevered Sunset Daybed',
+  'Chauffeured Airport Transfer Service',
+  'Complimentary High Tea Service',
+  'Custom Wine Cellar & Sommelier Service',
+  'Dedicated 24-Hour Private Butler & Chauffeur',
+  'Dedicated Private Executive Office & Illuminated Bookshelves',
+  'Direct Lagoon Access Path',
+  'Direct Private Helipad Access on Bluff',
+  'Double-Height Coastal Windows',
+  'Egyptian Cotton 1000TC Bedding',
+  'En-Suite Cedar Sauna & Rain Shower',
+  'Floor-to-Ceiling Panoramic Windows with Mountain Horizon Vistas',
+  'Freestanding Italian Onyx Soaking Tub',
+  'Freestanding Oval Tub & Walk-In Glass Rain Shower',
+  'Full Marble Waterfall Kitchen with Espresso Bar',
+  'Handcrafted Woolen Blankets & Down Quilts',
+  'Heated Outdoor Hydrotherapy Plunge Pool',
+  'Helipad Shuttle from Gilgit Airport Included',
+  'High-Speed Satellite Starlink Internet',
+  'Karakoram Herbal Tea Bar & Samovar',
+  'Organic Cedar Spa Amenities',
+  'Outdoor Aromatic Cedar Spa Tub',
+  'Panoramic Ocean View',
+  'Panoramic Views of 7,788m Rakaposhi Peak',
+  'Private Balcony Immersed in Coastal Palm Canopies',
+  'Private Dining Pavilion',
+  'Private Fluted-Walnut Home Theater & Media Lounge',
+  'Private Heated Cedar Soaking Hot Tub',
+  'Private Heated Infinity Pool',
+  'Private In-Suite Spa Room with Hydraulic Massage Table & Yoga Gear',
+  'Private Jasmine Zen Courtyard',
+  'Private Outdoor Stargazing Daybed',
+  'Private Reading Library & Walnut Writing Desk',
+  'Private Subterranean Valet Bay',
+  'Private Walk-In Dressing Suite with Jewelry Island',
+  'Roaring Natural River Stone Hearth',
+  'Sound-Insulated Acoustic Navy Cinema Lounge',
+  'VIP Airport Limousine & Dedicated 24/7 Butler',
+  'Walk-In Natural Sandstone Rain Shower',
 ]
 
 /**
- * Full-page Suite Builder with live User Card & Detail Preview.
- * Replaces the cramped slide-over drawer for adding a new suite.
+ * Full-page Suite Builder with 5-slide image sequencer, complete suite amenities,
+ * and live Website Card (RoomsCarousel) & Detail Preview.
  */
 export default function SuiteBuilder({
   isOpen,
@@ -54,9 +89,16 @@ export default function SuiteBuilder({
   setAddImages,
   isCompressingImage,
   handleImageFileChange,
-  curatedPresets,
 }) {
   const [previewTab, setPreviewTab] = useState('card') // 'card' | 'detail'
+  const [amenityQuery, setAmenityQuery] = useState('')
+  const [customAmenity, setCustomAmenity] = useState('')
+
+  const filteredAmenities = useMemo(() => {
+    const q = amenityQuery.trim().toLowerCase()
+    if (!q) return ALL_SUITE_AMENITIES
+    return ALL_SUITE_AMENITIES.filter((a) => a.toLowerCase().includes(q))
+  }, [amenityQuery])
 
   if (!isOpen) return null
 
@@ -66,10 +108,56 @@ export default function SuiteBuilder({
     )
   }
 
+  const handleAddCustomAmenity = () => {
+    const val = customAmenity.trim()
+    if (!val) return
+    if (!addAmenities.includes(val)) {
+      setAddAmenities((prev) => [...prev, val])
+    }
+    setCustomAmenity('')
+  }
+
+  const moveSlide = (idx, dir) => {
+    const target = idx + dir
+    if (target < 0 || target >= addImages.length) return
+    const next = [...addImages]
+    ;[next[idx], next[target]] = [next[target], next[idx]]
+    setAddImages(next)
+    setAddImageUrl(next[0] || '')
+  }
+
+  const removeSlide = (idx) => {
+    const next = addImages.filter((_, i) => i !== idx)
+    setAddImages(next)
+    setAddImageUrl(next[0] || '')
+  }
+
   const previewTitle = addName.trim() || `The ${activeLocationMeta?.shortName || 'Stayza'} Suite`
-  const previewRate = Number(addRate) > 0 ? Number(addRate).toLocaleString() : '95,000'
-  const previewHero = addImageUrl || addImages[0] || curatedPresets[0]?.url
+  const previewRate = Number(addRate) > 0 ? Number(addRate) : 95000
   const previewRoomCode = `${activeLocationMeta?.prefix || 'SC-'}${addRoomSuffix || '101'}`
+
+  const previewResidence = {
+    id: 'preview-suite',
+    roomNumber: previewRoomCode,
+    locationId: addLocationId,
+    city: activeLocationMeta?.shortName || 'Karachi',
+    name: previewTitle,
+    tier: addTier || 'SUITE RESIDENCE',
+    roomType: addRoomType || 'suite',
+    floor: Number(addFloor) || 1,
+    dimensions: addDimensions || '150 m²',
+    baseNightlyRate: previewRate,
+    capacity: {
+      adults: Math.max(1, Number(addAdults) || 2),
+      children: Math.max(0, Number(addChildren) || 0),
+    },
+    amenities: addAmenities,
+    images: addImages,
+    description:
+      addDescription.trim() ||
+      `Tailored luxury suite at ${activeLocationMeta?.label || 'Stayza'}.`,
+    status: 'AVAILABLE',
+  }
 
   return (
     <div
@@ -286,20 +374,52 @@ export default function SuiteBuilder({
               <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-slate-900">
                 3. Suite Amenities
               </h3>
-              <span className="text-[10px] font-mono text-slate-400">
+              <span className="text-[10px] font-mono text-slate-500 font-semibold">
                 {addAmenities.length} selected
               </span>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {AMENITY_OPTIONS.map((item) => {
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={amenityQuery}
+                onChange={(e) => setAmenityQuery(e.target.value)}
+                placeholder="Search amenities (e.g., Butler, Pool, Kitchen, Ocean)..."
+                className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-[2px] text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-900"
+              />
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  value={customAmenity}
+                  onChange={(e) => setCustomAmenity(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      handleAddCustomAmenity()
+                    }
+                  }}
+                  placeholder="Add custom..."
+                  className="w-36 px-2.5 py-2 bg-white border border-slate-300 rounded-[2px] text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-900"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddCustomAmenity}
+                  className="px-3 py-2 bg-slate-900 text-white text-[10px] font-mono uppercase tracking-wider rounded-[2px] cursor-pointer"
+                >
+                  Add
+                </button>
+              </div>
+            </div>
+
+            <div className="max-h-48 overflow-y-auto pr-1 flex flex-wrap gap-1.5 pt-1">
+              {filteredAmenities.map((item) => {
                 const active = addAmenities.includes(item)
                 return (
                   <button
                     key={item}
                     type="button"
                     onClick={() => toggleAmenity(item)}
-                    className={`px-3 py-1.5 text-xs font-mono rounded-[2px] border cursor-pointer transition-colors ${
+                    className={`px-2.5 py-1.5 text-[11px] font-mono rounded-[2px] border cursor-pointer transition-colors text-left ${
                       active
                         ? 'bg-slate-900 text-white border-slate-900'
                         : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400'
@@ -313,63 +433,94 @@ export default function SuiteBuilder({
             </div>
           </section>
 
-          {/* Section 4: Photos */}
+          {/* Section 4: Photos & 5-Slide Sequence Row */}
           <section className="bg-white border border-slate-200 rounded-[3px] p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-slate-900">
-                4. Suite Photos
+                4. Suite Photos (Slide Sequence)
               </h3>
-              <span className="text-[10px] font-mono text-slate-400">
-                {addImages.filter(Boolean).length} / 5 slides
+              <span className="text-[10px] font-mono text-slate-500 font-semibold">
+                {addImages.length} / 5 slides
               </span>
             </div>
 
-            {/* Direct File Upload */}
-            <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-300 hover:border-slate-900 rounded-[3px] cursor-pointer bg-slate-50/70 hover:bg-slate-100/70 transition-all text-center">
-              <span className="text-xs font-bold text-slate-800 font-mono">
-                {isCompressingImage ? 'Optimizing Image...' : 'Click to Upload Suite Photo'}
-              </span>
-              <span className="text-[10px] text-slate-400 font-mono mt-1">
-                PNG, JPG, or WebP from your computer (auto-optimized)
-              </span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => handleImageFileChange(e, 'add')}
-                className="hidden"
-                disabled={isCompressingImage}
-              />
-            </label>
+            {addImages.length < 5 && (
+              <label className="flex flex-col items-center justify-center p-5 border-2 border-dashed border-slate-300 hover:border-slate-900 rounded-[3px] cursor-pointer bg-slate-50/70 hover:bg-slate-100/70 transition-all text-center">
+                <span className="text-xs font-bold text-slate-800 font-mono">
+                  {isCompressingImage ? 'Optimizing Image...' : 'Click to Upload Suite Photo'}
+                </span>
+                <span className="text-[10px] text-slate-400 font-mono mt-1">
+                  PNG, JPG, or WebP from your computer (adds directly to slide row)
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleImageFileChange(e, 'add')}
+                  className="hidden"
+                  disabled={isCompressingImage}
+                />
+              </label>
+            )}
 
-            {/* Quick Curated Presets */}
-            <div>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 block mb-2">
-                Or choose a curated hotel photo:
-              </span>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                {curatedPresets.map((preset) => (
-                  <button
-                    key={preset.url}
-                    type="button"
-                    onClick={() => {
-                      setAddImageUrl(preset.url)
-                      setAddImages((prev) =>
-                        prev.includes(preset.url) ? prev : [preset.url, ...prev].slice(0, 5)
-                      )
-                    }}
-                    className={`group relative aspect-square rounded-[2px] overflow-hidden border-2 cursor-pointer ${
-                      previewHero === preset.url ? 'border-slate-900' : 'border-transparent'
-                    }`}
-                  >
-                    <img
-                      src={preset.url}
-                      alt={preset.label}
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
-                ))}
+            {/* 5-Slide Sequence Row */}
+            {addImages.length > 0 ? (
+              <div className="space-y-2">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 block">
+                  Slide Order (1st slide = Cover Photo):
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                  {addImages.map((imgUrl, idx) => (
+                    <div
+                      key={`${idx}-${imgUrl.slice(0, 24)}`}
+                      className="border border-slate-200 rounded-[2px] overflow-hidden bg-slate-50 flex flex-col"
+                    >
+                      <div className="relative aspect-[4/3] bg-slate-200">
+                        <img
+                          src={imgUrl}
+                          alt={`Slide ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute top-1 left-1 px-1.5 py-0.5 bg-slate-900/85 text-white text-[9px] font-mono font-bold rounded-[2px]">
+                          #{idx + 1}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between p-1 bg-white border-t border-slate-200">
+                        <button
+                          type="button"
+                          onClick={() => moveSlide(idx, -1)}
+                          disabled={idx === 0}
+                          className="px-1.5 py-0.5 text-[10px] font-mono text-slate-700 hover:bg-slate-100 disabled:opacity-30 cursor-pointer"
+                          title="Move Left"
+                        >
+                          &larr;
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeSlide(idx)}
+                          className="px-1.5 py-0.5 text-[10px] font-mono text-rose-600 hover:bg-rose-50 cursor-pointer"
+                          title="Remove Slide"
+                        >
+                          &times;
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveSlide(idx, 1)}
+                          disabled={idx === addImages.length - 1}
+                          className="px-1.5 py-0.5 text-[10px] font-mono text-slate-700 hover:bg-slate-100 disabled:opacity-30 cursor-pointer"
+                          title="Move Right"
+                        >
+                          &rarr;
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            ) : (
+              <p className="text-[11px] font-mono text-slate-400 text-center py-2">
+                No photos uploaded yet. Upload up to 5 photos to build your suite carousel.
+              </p>
+            )}
           </section>
 
           {/* Section 5: Description */}
@@ -392,7 +543,7 @@ export default function SuiteBuilder({
           <div className="lg:sticky lg:top-24 space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500">
-                Live User Preview
+                Live Website Preview
               </span>
               <div className="inline-flex bg-white border border-slate-200 rounded-[2px] p-0.5">
                 <button
@@ -421,70 +572,37 @@ export default function SuiteBuilder({
             </div>
 
             {previewTab === 'card' ? (
-              /* Clean, uncluttered User Card Preview */
-              <div className="bg-white border border-slate-200 rounded-[3px] overflow-hidden shadow-sm">
-                <div className="aspect-[16/10] bg-slate-100 relative overflow-hidden">
-                  {previewHero && (
-                    <img
-                      src={previewHero}
-                      alt={previewTitle}
-                      className="w-full h-full object-cover"
-                    />
-                  )}
-                  <span className="absolute top-3 left-3 px-2.5 py-1 bg-[#FAF8F5]/95 text-slate-900 text-[10px] font-mono font-bold uppercase tracking-widest rounded-[2px]">
-                    {addRoomType}
-                  </span>
-                </div>
-                <div className="p-5 space-y-3">
-                  <div>
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 block">
-                      {addTier || 'SUITE RESIDENCE'}
-                    </span>
-                    <h4 className="font-serif-grand text-xl font-bold text-slate-900 mt-0.5">
-                      {previewTitle}
-                    </h4>
-                  </div>
-                  <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs font-mono">
-                    <span className="text-slate-500">
-                      {addDimensions || '150 m²'} &bull; {addAdults || 2} Guests
-                    </span>
-                    <span className="font-bold text-slate-900">
-                      PKR {previewRate} <span className="text-slate-400 font-normal">/ night</span>
-                    </span>
-                  </div>
-                </div>
-              </div>
+              /* Exact Website Card + Carousel */
+              <RoomsCarousel
+                residence={previewResidence}
+                index={0}
+                onReserve={() => {}}
+                onOpenSpecs={() => setPreviewTab('detail')}
+              />
             ) : (
-              /* Full Detail Preview */
+              /* Full Detail Preview matching SuiteSpecsDrawer */
               <div className="bg-white border border-slate-200 rounded-[3px] overflow-hidden shadow-sm p-5 space-y-4">
-                <div className="aspect-[16/9] bg-slate-100 rounded-[2px] overflow-hidden">
-                  {previewHero && (
-                    <img
-                      src={previewHero}
-                      alt={previewTitle}
-                      className="w-full h-full object-cover"
-                    />
-                  )}
+                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-slate-400">
+                  <span>{activeLocationMeta?.label}</span>
+                  <span>Room {previewRoomCode} &bull; Floor {addFloor || 1}</span>
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-slate-400">
-                    <span>{activeLocationMeta?.label}</span>
-                    <span>Room {previewRoomCode} &bull; Floor {addFloor || 1}</span>
-                  </div>
-                  <h4 className="font-serif-grand text-2xl font-bold text-slate-900 mt-1">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-900 font-bold block">
+                    {addTier || 'SUITE RESIDENCE'}
+                  </span>
+                  <h4 className="font-serif-grand text-2xl font-bold text-slate-900 mt-0.5">
                     {previewTitle}
                   </h4>
                   <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                    {addDescription.trim() ||
-                      `Tailored luxury suite at ${activeLocationMeta?.label || 'Stayza'}.`}
+                    {previewResidence.description}
                   </p>
                 </div>
 
                 {addAmenities.length > 0 && (
                   <div className="pt-3 border-t border-slate-100">
                     <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 block mb-2">
-                      Included Amenities
+                      Included Amenities ({addAmenities.length})
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {addAmenities.map((item) => (
@@ -503,7 +621,9 @@ export default function SuiteBuilder({
                   <span className="text-slate-500">
                     {addAdults || 2} Adults, {addChildren || 0} Children &bull; {addDimensions || '150 m²'}
                   </span>
-                  <span className="font-bold text-slate-900">PKR {previewRate} / night</span>
+                  <span className="font-bold text-slate-900">
+                    PKR {previewRate.toLocaleString()} / night
+                  </span>
                 </div>
               </div>
             )}
