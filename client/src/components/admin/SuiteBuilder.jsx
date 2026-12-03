@@ -586,13 +586,24 @@ export default function SuiteBuilder({
             </div>
 
             {previewTab === 'card' ? (
-              /* Exact Website Card + Carousel */
-              <RoomsCarousel
-                residence={previewResidence}
-                index={0}
-                onReserve={() => {}}
-                onOpenSpecs={() => setPreviewTab('detail')}
-              />
+              addImages.filter(Boolean).length === 0 ? (
+                <div className="bg-white border-2 border-dashed border-slate-300 rounded-[3px] p-10 text-center space-y-2">
+                  <p className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700">
+                    No Photos Added Yet
+                  </p>
+                  <p className="text-[11px] font-mono text-slate-500">
+                    Upload at least 1 suite photo on the left to see the live website card preview here.
+                  </p>
+                </div>
+              ) : (
+                /* Exact Website Card + Carousel */
+                <RoomsCarousel
+                  residence={previewResidence}
+                  index={0}
+                  onReserve={() => {}}
+                  onOpenSpecs={() => setPreviewTab('detail')}
+                />
+              )
             ) : (
               /* Full Detail Preview matching SuiteSpecsDrawer */
               <div className="bg-white border border-slate-200 rounded-[3px] overflow-hidden shadow-sm p-5 space-y-4">
