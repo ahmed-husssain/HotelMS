@@ -53,6 +53,8 @@ const ALL_SUITE_AMENITIES = [
  * and live Website Card (RoomsCarousel) & Detail Preview.
  */
 export default function SuiteBuilder({
+  mode = 'add', // 'add' | 'edit'
+  fixedRoomNumber = '',
   isOpen,
   onClose,
   onSubmit,
@@ -132,9 +134,12 @@ export default function SuiteBuilder({
     setAddImageUrl(next[0] || '')
   }
 
+  const isEdit = mode === 'edit'
   const previewTitle = addName.trim() || `The ${activeLocationMeta?.shortName || 'Stayza'} Suite`
   const previewRate = Number(addRate) > 0 ? Number(addRate) : 95000
-  const previewRoomCode = `${activeLocationMeta?.prefix || 'SC-'}${addRoomSuffix || '101'}`
+  const previewRoomCode = isEdit
+    ? fixedRoomNumber || 'SC-101'
+    : `${activeLocationMeta?.prefix || 'SC-'}${addRoomSuffix || '101'}`
 
   const previewResidence = {
     id: 'preview-suite',
@@ -183,7 +188,7 @@ export default function SuiteBuilder({
                 Suite Studio
               </span>
               <h2 className="font-serif-grand text-xl sm:text-2xl text-slate-900 font-bold leading-tight">
-                Add New Suite
+                {isEdit ? `Edit Suite ${fixedRoomNumber}` : 'Add New Suite'}
               </h2>
             </div>
           </div>
@@ -194,7 +199,13 @@ export default function SuiteBuilder({
             disabled={isSubmitting || isCompressingImage}
             className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-[#FAF8F5] text-xs font-mono font-bold uppercase tracking-widest rounded-[2px] cursor-pointer transition-colors"
           >
-            {isSubmitting ? 'Creating...' : 'Create Suite'}
+            {isSubmitting
+              ? isEdit
+                ? 'Saving...'
+                : 'Creating...'
+              : isEdit
+                ? 'Save Changes'
+                : 'Create Suite'}
           </button>
         </div>
       </header>

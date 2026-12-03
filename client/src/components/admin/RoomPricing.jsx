@@ -144,6 +144,7 @@ export default function RoomPricing({
   const [editDimensions, setEditDimensions] = useState('')
   const [editAdults, setEditAdults] = useState('2')
   const [editChildren, setEditChildren] = useState('0')
+  const [editAmenities, setEditAmenities] = useState([])
   const [editDescription, setEditDescription] = useState('')
   const [editImageUrl, setEditImageUrl] = useState('')
   const [editImages, setEditImages] = useState([])
@@ -343,10 +344,11 @@ export default function RoomPricing({
     setEditDimensions(room.dimensions || '150 m²')
     setEditAdults(String(room.capacity?.adults || 2))
     setEditChildren(String(room.capacity?.children || 0))
+    setEditAmenities(Array.isArray(room.amenities) ? room.amenities : [])
     setEditDescription(room.description || '')
     const initialGallery = Array.isArray(room.images) && room.images.length > 0
       ? room.images.slice(0, 5)
-      : [room.images?.[0] || room.gallery?.[0]?.url || CURATED_IMAGE_PRESETS[0].url]
+      : []
     setEditImages(initialGallery)
     setEditImageUrl(initialGallery[0] || '')
     setEditStatus(room.status || 'AVAILABLE')
@@ -377,6 +379,7 @@ export default function RoomPricing({
           adults: Math.max(1, Number(editAdults) || 2),
           children: Math.max(0, Number(editChildren) || 0),
         },
+        amenities: editAmenities,
         description: editDescription.trim(),
         images: (() => {
           const list = editImages.map((u) => u.trim()).filter(Boolean).slice(0, 5)
@@ -654,15 +657,6 @@ export default function RoomPricing({
                       Edit
                     </button>
 
-                    {/* Quick Price Edit */}
-                    <button
-                      type="button"
-                      onClick={() => handleStartInlineRateEdit(room)}
-                      className="px-2 py-1 text-[10px] uppercase font-semibold tracking-wider text-slate-500 hover:text-slate-900 rounded-[2px] transition-colors cursor-pointer"
-                    >
-                      Tariff
-                    </button>
-
                     {/* Maintenance Toggle */}
                     <button
                       type="button"
@@ -742,365 +736,10 @@ export default function RoomPricing({
       />
 
       {/* ========================================================================= */}
-      {/* 4. SLIDE-OVER DRAWER: EDIT SUITE SPECIFICATIONS (RESPONSIVE ON MOBILE)   */}
-      {/* ========================================================================= */}
-      {isEditModalOpen && selectedSuiteForEdit && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 overflow-hidden"
-        >
-          {/* Backdrop */}
-          <div
-            onClick={() => setIsEditModalOpen(false)}
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity duration-300 cursor-pointer"
-          />
+      {/* 4. FULL-PAGE SUITE STUDIO: EDIT SUITE SPECIFICATIONS */}
+      <SuiteBuilder mode={'edit'} fixedRoomNumber={selectedSuiteForEdit?.roomNumber||''} isOpen={isEditModalOpen} onClose={()=>setIsEditModalOpen(false)} onSubmit={handleSaveEditSuite} isSubmitting={isSubmitting} locations={LOCATIONS_CONFIG} activeLocationMeta={LOCATIONS_CONFIG.find((l)=>l.id===selectedSuiteForEdit?.locationId)||activeLocationMeta} addLocationId={selectedSuiteForEdit?.locationId||addLocationId} setAddLocationId={()=>{}} addRoomSuffix={''} setAddRoomSuffix={()=>{}} addName={editName} setAddName={setEditName} addTier={editTier} setAddTier={setEditTier} addRoomType={editRoomType} setAddRoomType={setEditRoomType} addRate={editRate} setAddRate={setEditRate} addFloor={editFloor} setAddFloor={setEditFloor} addDimensions={editDimensions} setAddDimensions={setEditDimensions} addAdults={editAdults} setAddAdults={setEditAdults} addChildren={editChildren} setAddChildren={setEditChildren} addAmenities={editAmenities} setAddAmenities={setEditAmenities} addDescription={editDescription} setAddDescription={setEditDescription} addImageUrl={editImageUrl} setAddImageUrl={setEditImageUrl} addImages={editImages} setAddImages={setEditImages} isCompressingImage={isCompressingImage} handleImageFileChange={(e)=>handleImageFileChange(e,'edit')} />
 
-          {/* Drawer Panel */}
-          <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 md:pl-10">
-            <div className="w-screen max-w-full md:max-w-xl bg-[#FAF8F5] shadow-2xl flex flex-col h-full border-l border-slate-200">
-              {/* Sticky Top Header */}
-              <div className="px-5 py-4 sm:px-6 bg-[#FAF8F5] border-b border-slate-200 flex items-center justify-between shrink-0">
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setIsEditModalOpen(false)}
-                    className="md:hidden p-2 -ml-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-200/60 transition-colors"
-                    aria-label="Back"
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
-                    </svg>
-                  </button>
-                  <div>
-                    <span className="text-[10px] font-mono tracking-widest text-emerald-900 font-extrabold uppercase block">
-                      EDIT SPECIFICATIONS &bull; {selectedSuiteForEdit.roomNumber}
-                    </span>
-                    <h3 className="font-serif-grand text-xl sm:text-2xl text-slate-900 font-bold mt-0.5 truncate max-w-[280px] sm:max-w-md">
-                      {selectedSuiteForEdit.name}
-                    </h3>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsEditModalOpen(false)}
-                  className="w-9 h-9 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-900 text-xl cursor-pointer font-bold transition-colors shrink-0"
-                  aria-label="Close"
-                >
-                  &times;
-                </button>
-              </div>
 
-              {/* Scrollable Form Body */}
-              <form
-                id="edit-suite-form"
-                onSubmit={handleSaveEditSuite}
-                className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 text-xs font-mono"
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Suite Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Architectural Tier *
-                    </label>
-                    <select
-                      value={editTier}
-                      onChange={(e) => setEditTier(e.target.value)}
-                      className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
-                    >
-                      {TIER_PRESETS.map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Nightly Rate (PKR) *
-                    </label>
-                    <input
-                      type="number"
-                      required
-                      min="1"
-                      step="1000"
-                      value={editRate}
-                      onChange={(e) => setEditRate(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Category Type
-                    </label>
-                    <select
-                      value={editRoomType}
-                      onChange={(e) => setEditRoomType(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                    >
-                      <option value="suite">Suite</option>
-                      <option value="penthouse">Penthouse</option>
-                      <option value="villa">Villa</option>
-                      <option value="deluxe">Deluxe</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Operational Status
-                    </label>
-                    <select
-                      value={editStatus}
-                      onChange={(e) => setEditStatus(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs font-bold focus:outline-none focus:border-slate-900 shadow-2xs"
-                    >
-                      <option value="AVAILABLE">AVAILABLE (READY)</option>
-                      <option value="MAINTENANCE">MAINTENANCE (LOCKED)</option>
-                      <option value="DIRTY">DIRTY (NEEDS TURN)</option>
-                      <option value="CLEANING">CLEANING (IN PROGRESS)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Dimensions
-                    </label>
-                    <input
-                      type="text"
-                      value={editDimensions}
-                      onChange={(e) => setEditDimensions(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Adults Capacity
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="10"
-                      value={editAdults}
-                      onChange={(e) => setEditAdults(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                      Children Capacity
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      max="6"
-                      value={editChildren}
-                      onChange={(e) => setEditChildren(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                    />
-                  </div>
-                </div>
-
-                {/* Edit Photo Showcase */}
-                <div className="space-y-3 border-t border-slate-200 pt-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <label className="text-[10px] uppercase font-bold text-slate-700 tracking-wider block">
-                        Suite Architectural Photograph
-                      </label>
-                      <span className="text-[10px] font-mono text-slate-400">
-                        Update or change the hero photo
-                      </span>
-                    </div>
-                    <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-bold shrink-0">
-                      Auto WebP (~150KB)
-                    </span>
-                  </div>
-
-                  {editImageUrl ? (
-                    <div className="relative rounded-lg overflow-hidden border border-slate-200 bg-slate-100 group shadow-2xs">
-                      <img
-                        src={editImageUrl}
-                        alt="Suite Preview"
-                        className="w-full h-44 object-cover transition-transform duration-300 group-hover:scale-[1.01]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex items-end justify-between p-3.5">
-                        <div className="text-white text-[11px] font-mono truncate pr-2">
-                          <span className="px-1.5 py-0.5 bg-emerald-600/90 text-white rounded text-[9px] font-bold uppercase tracking-wider mr-1.5">
-                            Active Photo
-                          </span>
-                          <span className="opacity-90">{editName || selectedSuiteForEdit.name}</span>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <label className="px-3 py-1.5 bg-white/95 hover:bg-white text-slate-900 rounded-[2px] text-[10px] font-bold uppercase tracking-wider cursor-pointer shadow-sm transition-colors">
-                            {isCompressingImage ? '...' : 'Change'}
-                            <input
-                              type="file"
-                              accept="image/*"
-                              onChange={(e) => handleImageFileChange(e, 'edit')}
-                              className="hidden"
-                              disabled={isCompressingImage}
-                            />
-                          </label>
-                          <button
-                            type="button"
-                            onClick={() => setEditImageUrl('')}
-                            className="px-2.5 py-1.5 bg-rose-600/90 hover:bg-rose-700 text-white rounded-[2px] text-[10px] font-bold uppercase tracking-wider cursor-pointer shadow-sm transition-colors"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-300 hover:border-slate-800 rounded-lg cursor-pointer bg-slate-50/70 hover:bg-slate-100/70 transition-all text-center group">
-                      <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 group-hover:text-slate-900 group-hover:border-slate-400 mb-2 shadow-2xs transition-colors">
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                      </div>
-                      <span className="text-xs font-bold text-slate-800 group-hover:text-slate-950 font-mono">
-                        {isCompressingImage ? 'Optimizing Image to WebP...' : 'Click to Upload Suite Photo'}
-                      </span>
-                      <span className="text-[10px] text-slate-400 font-mono mt-1">
-                        PNG, JPG, or WebP (Auto-compressed to ~150KB)
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => handleImageFileChange(e, 'edit')}
-                        className="hidden"
-                        disabled={isCompressingImage}
-                      />
-                    </label>
-                  )}
-
-                  <div className="pt-0.5">
-                    <input
-                      type="text"
-                      placeholder="Or paste direct image URL (Cloudinary, Unsplash, etc.)..."
-                      value={editImageUrl}
-                      onChange={(e) => setEditImageUrl(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1.5">
-                    Editorial Description
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={editDescription}
-                    onChange={(e) => setEditDescription(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-mono text-xs focus:outline-none focus:border-slate-900 shadow-2xs leading-relaxed"
-                  />
-                </div>
-              </form>
-
-              {/* Sticky Bottom Action Bar */}
-              <div className="p-4 sm:px-6 bg-white border-t border-slate-200 flex items-center justify-between gap-3 shrink-0 shadow-xs">
-                <button
-                  type="button"
-                  onClick={() => setIsEditModalOpen(false)}
-                  className="px-4 py-2.5 text-xs uppercase font-bold text-slate-600 hover:text-slate-900 cursor-pointer min-h-[44px]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  form="edit-suite-form"
-                  disabled={isSubmitting}
-                  className="flex-1 sm:flex-none px-6 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-bold uppercase tracking-wider rounded-[2px] transition-all cursor-pointer shadow-md disabled:opacity-50 min-h-[44px] text-center"
-                >
-                  {isSubmitting ? 'Saving...' : 'Save Changes →'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* 5. MODAL: DELETE / DECOMMISSION CONFIRMATION                               */}
-      {/* ========================================================================= */}
-      {isDeleteModalOpen && selectedSuiteForDelete && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsDeleteModalOpen(false)
-          }}
-          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 cursor-pointer"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-[#FAF8F5] border border-rose-200 rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4 cursor-default"
-          >
-            <div className="flex items-center justify-between border-b border-rose-100 pb-2">
-              <span className="text-[10px] font-mono tracking-widest text-rose-900 font-extrabold uppercase">
-                DECOMMISSION INVENTORY
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsDeleteModalOpen(false)}
-                className="text-slate-400 hover:text-slate-900 text-lg font-bold min-w-[32px] min-h-[32px] flex items-center justify-center cursor-pointer"
-              >
-                &times;
-              </button>
-            </div>
-
-            <div className="space-y-2">
-              <h4 className="font-serif-grand text-xl font-bold text-slate-900">
-                Decommission Suite {selectedSuiteForDelete.roomNumber}?
-              </h4>
-              <p className="text-xs font-mono text-slate-600 leading-relaxed">
-                Are you sure you want to remove <strong className="text-slate-900">{selectedSuiteForDelete.name}</strong> from active hotel inventory?
-              </p>
-              <div className="p-3 bg-amber-50 border border-amber-200 rounded-[2px] text-[10px] font-mono text-amber-900">
-                ⚠️ This action will remove the suite from Front Desk PMS, Housekeeping queue, and the public booking catalog.
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
-              <button
-                type="button"
-                onClick={() => setIsDeleteModalOpen(false)}
-                className="px-4 py-2.5 text-xs uppercase font-bold text-slate-600 hover:text-slate-900 cursor-pointer min-h-[44px]"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDeleteSuite}
-                disabled={isSubmitting || selectedSuiteForDelete.status === 'OCCUPIED'}
-                className="px-5 py-2.5 bg-red-700 hover:bg-red-800 text-white font-bold uppercase tracking-wider rounded-[2px] transition-all cursor-pointer shadow-md disabled:opacity-50 min-h-[44px]"
-              >
-                {isSubmitting ? 'Decommissioning...' : 'Decommission Suite'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }
