@@ -474,15 +474,15 @@ export default function SuiteBuilder({
             )}
 
             {/* 5-Slide Sequence Row */}
-            {addImages.length > 0 ? (
+            {addImages.filter(Boolean).length > 0 ? (
               <div className="space-y-2">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 block">
                   Slide Order (1st slide = Cover Photo):
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                  {addImages.map((imgUrl, idx) => (
+                  {addImages.filter(Boolean).map((imgUrl, idx) => (
                     <div
-                      key={`${idx}-${imgUrl.slice(0, 24)}`}
+                      key={`${idx}-${String(imgUrl || '').slice(0, 24)}`}
                       className="border border-slate-200 rounded-[2px] overflow-hidden bg-slate-50 flex flex-col"
                     >
                       <div className="relative aspect-[4/3] bg-slate-200">
