@@ -354,6 +354,21 @@ export default function RoomPricing({
     const initialGallery = Array.isArray(room.images) && room.images.length > 0 ? room.images.filter(Boolean).slice(0, 5) : (Array.isArray(room.gallery) && room.gallery.length > 0 ? room.gallery.map((g) => (typeof g === 'string' ? g : g?.url)).filter(Boolean).slice(0, 5) : [])
     setEditImages(initialGallery)
     setEditImageUrl(initialGallery[0] || '')
+    if (initialGallery.length === 0 && room.roomNumber) {
+      const apiBase = import.meta.env.VITE_API_URL || 'https://hotel-ms-mu.vercel.app/api'
+      fetch(`${apiBase}/rooms`)
+        .then((r) => r.json())
+        .then((d) => {
+          const list = d.rooms || d.data || d || []
+          const found = list.find((x) => x.roomNumber === room.roomNumber)
+          const imgs = (found?.images || []).filter(Boolean).slice(0, 5)
+          if (imgs.length > 0) {
+            setEditImages(imgs)
+            setEditImageUrl(imgs[0])
+          }
+        })
+        .catch(() => {})
+    }
     setEditStatus(room.status || 'AVAILABLE')
     setIsEditModalOpen(true)
   }
