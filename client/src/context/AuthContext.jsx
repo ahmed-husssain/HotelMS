@@ -673,7 +673,6 @@ export function AuthProvider({ children }) {
         toggleStaffStatus,
         updateStaffAccount,
         deleteStaffAccount,
-        isAuthenticated: !!currentUser,
       }}
     >
       {children}

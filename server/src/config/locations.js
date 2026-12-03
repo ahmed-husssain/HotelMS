@@ -76,19 +76,6 @@ const LOCATIONS = [
   },
 ]
 
-// Helper function to resolve location object by ID ('hunza', 'sindh-coast', etc.)
-function getLocationById(id) {
-  if (!id) return LOCATIONS[0]
-  return LOCATIONS.find((loc) => loc.id === id.toLowerCase()) || LOCATIONS[0]
-}
-
-// Helper function to get valid location IDs array
-function getLocationIds() {
-  return LOCATIONS.map((loc) => loc.id)
-}
-
 module.exports = {
   LOCATIONS,
-  getLocationById,
-  getLocationIds,
 }

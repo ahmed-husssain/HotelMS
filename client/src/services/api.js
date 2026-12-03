@@ -71,19 +71,6 @@ export async function updatePassword(currentPassword, newPassword) {
   })
 }
 
-export async function sendPasswordOtp() {
-  return request('/auth/send-password-otp', {
-    method: 'POST',
-  })
-}
-
-export async function resetPasswordWithOtp(otp, newPassword) {
-  return request('/auth/reset-password-otp', {
-    method: 'POST',
-    body: JSON.stringify({ otp, newPassword }),
-  })
-}
-
 export async function requestForgotPasswordOtp(email) {
   return request('/auth/forgot-password', {
     method: 'POST',

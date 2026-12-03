@@ -73,8 +73,3 @@ export const LOCATIONS = [
     description: 'Enclosed in aromatic pine forest, offering cantilevered mountain ridge lofts, private saunas, and forest balconies.',
   },
 ]
-
-export function getLocationById(id) {
-  if (!id) return LOCATIONS[0]
-  return LOCATIONS.find((loc) => loc.id === id.toLowerCase()) || LOCATIONS[0]
-}
