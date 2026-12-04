@@ -277,7 +277,7 @@ const BUTLER_SERVICES = [
     description: 'Private sedan with refreshments and luggage help straight to your suite.',
     price: 12000,
     timeEst: 'Scheduled Pickup',
-    image: 'https://images.unsplash.com/photo-1549317661-bd82d8ce072f?auto=format&fit=crop&w=800&q=80',
+    image: '/Images/concierge/private-chauffeur.webp',
   },
   {
     id: 'concierge-2',
@@ -286,7 +286,7 @@ const BUTLER_SERVICES = [
     description: 'Direct helicopter ride between the hotel helipad and the airport.',
     price: 25000,
     timeEst: 'Scheduled Flight',
-    image: 'https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=800&q=80',
+    image: '/Images/concierge/coastal-helipad.webp',
   },
   {
     id: 'concierge-3',
@@ -819,6 +819,7 @@ export default function GuestPortalPage() {
     (r) => r.bookingRef && currentBooking?.bookingRef && r.bookingRef === currentBooking.bookingRef
   )
   const effectiveStayStatus = liveRoomForStay?.bookingStatus || currentBooking?.status
+  const isCheckedOut = effectiveStayStatus === 'CHECKED_OUT'
   const isCheckedIn = effectiveStayStatus === 'CHECKED_IN' || effectiveStayStatus === 'CHECKOUT_REQUESTED'
 
   // Dispatch In-Stay Guest Service
@@ -1145,7 +1146,7 @@ export default function GuestPortalPage() {
                   {currentBooking.roomNumber || 'Suite 301'}
                 </span>
                 <span className={`hidden sm:inline text-xs tracking-wide ${guestTheme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>
-                  &bull; {isCheckedIn ? 'Checked In' : 'Check-In Pending'}
+                  &bull; {isCheckedOut ? 'Checked Out' : isCheckedIn ? 'Checked In' : 'Check-In Pending'}
                 </span>
               </div>
             </div>
@@ -1817,7 +1818,11 @@ export default function GuestPortalPage() {
           )}
 
           {/* Check-In Pending Notice (for CONFIRMED pre-arrival stays) */}
-          {!isCheckedIn && (
+          {isCheckedOut ? (
+            <div className="p-3 bg-slate-100 border border-slate-300 text-slate-800 text-xs font-mono rounded-[2px] flex items-center justify-between gap-2">
+              <span>Stay completed: You have checked out of {currentBooking.roomNumber || 'your suite'}. You can still view or print your final folio invoice.</span>
+            </div>
+          ) : !isCheckedIn && (
             <div className="p-3 bg-amber-50 border border-amber-300 text-amber-950 text-xs font-mono rounded-[2px] flex items-center justify-between gap-2">
               <span>Check-in pending: Room controls, digital key, and room service will unlock after you check in at Front Desk.</span>
             </div>
