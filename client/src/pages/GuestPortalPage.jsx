@@ -889,8 +889,12 @@ export default function GuestPortalPage() {
     }
   }
 
-  // Fluid iOS-style Do Not Disturb toggle
+  // Fluid iOS-style Do Not Disturb toggle (Checked-In Guests Only)
   const handleToggleDND = async () => {
+    if (!isCheckedIn) {
+      toast.info('Privacy / DND controls unlock after Front Desk check-in.', 'Check-In Required')
+      return
+    }
     const nextDND = !isDND
     setIsDND(nextDND)
 
@@ -911,8 +915,12 @@ export default function GuestPortalPage() {
     }
   }
 
-  // Interactive Climate Presets & Steppers (Apple HomeKit inspired)
+  // Interactive Climate Presets & Steppers (Checked-In Guests Only)
   const handleSetClimatePreset = async (mode, temp) => {
+    if (!isCheckedIn) {
+      toast.info('Room climate controls unlock after Front Desk check-in.', 'Check-In Required')
+      return
+    }
     setClimateMode(mode)
     setClimateTemp(temp)
 
