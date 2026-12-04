@@ -173,7 +173,7 @@ export default function AnalyticsReport({ rooms = [] }) {
             </h3>
           </div>
           <span className="font-mono text-xs text-amber-900 font-semibold bg-amber-50 border border-amber-200/60 px-2.5 py-1 rounded-md self-start sm:self-auto">
-            Viewing: {activeBranchMeta.name} ({activeBranchMeta.suitesCount} Suites)
+            Viewing: {activeBranchMeta.city || activeBranchMeta.name} ({activeBranchMeta.suitesCount} Suites)
           </span>
         </div>
 
@@ -193,7 +193,7 @@ export default function AnalyticsReport({ rooms = [] }) {
           {LOCATIONS.map((loc) => {
             const count = (rooms || []).filter((r) => (r.locationId || 'sindh-coast') === loc.id).length || loc.suitesCount
             const isSelected = selectedBranch === loc.id
-            const cleanName = loc.name.replace(/^Stayza\s+/i, '')
+            const cleanName = loc.city || loc.name.replace(/^Stayza\s+/i, '')
             return (
               <button
                 key={loc.id}
