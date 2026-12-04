@@ -17,6 +17,7 @@ export default function AnalyticsReport({ rooms = [] }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selectedBranch, setSelectedBranch] = useState('all')
+  const [dateRange, setDateRange] = useState('all')
   const [roomStatusFilter, setRoomStatusFilter] = useState('ALL')
 
   useEffect(() => {
@@ -24,19 +25,21 @@ export default function AnalyticsReport({ rooms = [] }) {
     async function loadAnalytics() {
       try {
         setLoading(true)
-        const res = await fetchAdminAnalytics(selectedBranch)
+        const res = await fetchAdminAnalytics(selectedBranch, dateRange)
         if (isMounted && res.success && res.data) {
           setAnalytics(res.data)
         }
       } catch (err) {
-        if (isMounted) setError(err.message || 'Connecting to analytics engine...')
+        if (isMounted) setError(err.message)
       } finally {
         if (isMounted) setLoading(false)
       }
     }
     loadAnalytics()
-    return () => { isMounted = false }
-  }, [selectedBranch])
+    return () => {
+      isMounted = false
+    }
+  }, [selectedBranch, dateRange])
 
   // Filter rooms based on active branch selection
   const filteredRooms = useMemo(() => {
@@ -172,9 +175,33 @@ export default function AnalyticsReport({ rooms = [] }) {
               Select Hotel Branch
             </h3>
           </div>
-          <span className="font-mono text-xs text-amber-900 font-semibold bg-amber-50 border border-amber-200/60 px-2.5 py-1 rounded-md self-start sm:self-auto">
-            Viewing: {activeBranchMeta.city || activeBranchMeta.name} ({activeBranchMeta.suitesCount} Suites)
-          </span>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {/* Date Range Filter Pills */}
+            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+              {[
+                { id: 'today', label: 'Today' },
+                { id: '7d', label: '7D' },
+                { id: '30d', label: '30D' },
+                { id: 'all', label: 'All Time' },
+              ].map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => setDateRange(r.id)}
+                  className={`px-2.5 py-1 rounded-md font-mono text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                    dateRange === r.id
+                      ? 'bg-slate-900 text-[#FFF0CA] shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+            <span className="font-mono text-xs text-amber-900 font-semibold bg-amber-50 border border-amber-200/60 px-2.5 py-1 rounded-md">
+              Viewing: {activeBranchMeta.city || activeBranchMeta.name} ({activeBranchMeta.suitesCount} Suites)
+            </span>
+          </div>
         </div>
 
         {/* Desktop View: Horizontal Segmented Pills */}
@@ -246,6 +273,46 @@ export default function AnalyticsReport({ rooms = [] }) {
             })}
           </div>
         </div>
+
+        {/* Live Branch Comparison Bar (Database-Backed Occupancy & Revenue) */}
+        {Array.isArray(analytics?.locationsOverview) && analytics.locationsOverview.length > 0 && (
+          <div className="pt-3 border-t border-slate-100 grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {analytics.locationsOverview.map((loc) => {
+              const total = loc.totalSuites || 1
+              const occPct = Math.round(((loc.occupiedSuites || 0) / total) * 100)
+              const isSelected = selectedBranch === loc.id
+              return (
+                <button
+                  key={loc.id}
+                  type="button"
+                  onClick={() => setSelectedBranch(isSelected ? 'all' : loc.id)}
+                  className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-slate-900 text-[#FFF0CA] border-slate-900 shadow-xs'
+                      : 'bg-slate-50/70 hover:bg-slate-100/80 text-slate-800 border-slate-200/80'
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider font-bold">
+                    <span>{loc.city || loc.shortName}</span>
+                    <span className={isSelected ? 'text-amber-300' : 'text-emerald-800'}>
+                      {occPct}% Occ
+                    </span>
+                  </div>
+                  <div className={`w-full h-1.5 rounded-full overflow-hidden my-2 ${isSelected ? 'bg-slate-700' : 'bg-slate-200'}`}>
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${isSelected ? 'bg-amber-400' : 'bg-emerald-700'}`}
+                      style={{ width: `${Math.min(100, Math.max(4, occPct))}%` }}
+                    />
+                  </div>
+                  <div className={`flex items-center justify-between text-[10px] font-mono ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>
+                    <span>{loc.occupiedSuites || 0}/{total} Suites</span>
+                    <span className="font-bold">PKR {Math.round((loc.revenue || 0) / 1000)}k</span>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {/* 1. EXECUTIVE OPERATIONAL STATUS BANNER (Variation 3: Architectural Minimalist) */}

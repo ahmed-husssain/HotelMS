@@ -18,12 +18,28 @@ const { LOCATIONS } = require('../config/locations')
 // @access  Private (Admin Only)
 async function getExecutiveAnalytics(req, res) {
   try {
-    const { location } = req.query
+    const { location, range = 'all' } = req.query
+
+    // Date Range Filtering (Today, 7 Days, 30 Days, All Time)
+    let dateFilter = null
+    if (range === 'today') {
+      const start = new Date()
+      start.setHours(0, 0, 0, 0)
+      dateFilter = { $gte: start }
+    } else if (range === '7d') {
+      dateFilter = { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) }
+    } else if (range === '30d') {
+      dateFilter = { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) }
+    }
 
     // Multi-Property Location Filtering
     const paymentQuery = { status: 'SUCCEEDED' }
     const roomQuery = {}
     const bookingQuery = {}
+    if (dateFilter) {
+      paymentQuery.createdAt = dateFilter
+      bookingQuery.createdAt = dateFilter
+    }
     if (location && location !== 'all') {
       paymentQuery.locationId = location.toLowerCase()
       roomQuery.locationId = location.toLowerCase()
@@ -34,7 +50,9 @@ async function getExecutiveAnalytics(req, res) {
     // METRIC 1: Gross Realized Revenue & Payment Split (PRD FR-6.2, TRD §2.4)
     // -------------------------------------------------------------
     const payments = await Payment.find(paymentQuery)
-    const allPayments = await Payment.find({ status: 'SUCCEEDED' })
+    const allPaymentsQuery = { status: 'SUCCEEDED' }
+    if (dateFilter) allPaymentsQuery.createdAt = dateFilter
+    const allPayments = await Payment.find(allPaymentsQuery)
 
     const advancePayments = payments.filter((p) => p.transactionType === 'ADVANCE_30')
     const balancePayments = payments.filter((p) => p.transactionType === 'BALANCE_70')
