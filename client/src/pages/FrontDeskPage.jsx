@@ -526,10 +526,18 @@ export default function FrontDeskPage() {
                           <td className="py-3 px-4 text-right font-bold text-slate-900">
                             {(req.price || 0).toLocaleString()}
                           </td>
-                          <td className="py-3 px-4 text-center text-slate-500 text-[11px]">
-                            {req.createdAt
-                              ? new Date(req.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Karachi' })
-                              : (req.time || req.requestedAt || 'Just Now')}
+                          <td className="py-3 px-4 text-center text-slate-500 text-[11px] whitespace-nowrap">
+                            {req.createdAt ? (
+                              <>
+                                <span className="text-slate-700 font-semibold">
+                                  {new Date(req.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'Asia/Karachi' })}
+                                </span>
+                                {' · '}
+                                <span>
+                                  {new Date(req.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Karachi' })}
+                                </span>
+                              </>
+                            ) : (req.time || req.requestedAt || 'Just Now')}
                           </td>
                           <td className="py-3 px-4 text-center">
                             <span
