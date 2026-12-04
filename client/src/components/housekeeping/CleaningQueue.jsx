@@ -53,7 +53,12 @@ export default function CleaningQueue({
   // Quick Counts
   const dirtyCount = rooms.filter((r) => r.status === 'DIRTY').length
   const cleaningCount = rooms.filter((r) => r.status === 'CLEANING').length
-  const readyCount = rooms.filter((r) => r.status === 'AVAILABLE' || r.status === 'INSPECTED').length
+  const isRoomCleanAndReady = (r) =>
+    (r.status === 'AVAILABLE' || r.status === 'INSPECTED') &&
+    !(r.maintenance?.isReported && r.maintenance?.status !== 'RESOLVED') &&
+    !r.isDND
+
+  const readyCount = rooms.filter(isRoomCleanAndReady).length
 
   // Helper to determine floor level from roomNumber or category
   const getFloorNumber = (room) => {
@@ -90,7 +95,7 @@ export default function CleaningQueue({
   const getFilteredRoomsForFloor = (floorLevel) => {
     return rooms.filter((room) => {
       if (getFloorNumber(room) !== floorLevel) return false
-      const isReady = room.status === 'AVAILABLE' || room.status === 'INSPECTED'
+      const isReady = isRoomCleanAndReady(room)
       const isDirty = room.status === 'DIRTY'
       const isCleaning = room.status === 'CLEANING'
 
