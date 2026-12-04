@@ -548,9 +548,11 @@ export function AuthProvider({ children }) {
       admin: 'Operations Manager',
     }
 
+    await updateAdminStaff(id, updatedFields)
+
     setStaffAccounts((prev) =>
       prev.map((acc) => {
-        if (acc.id === id) {
+        if (acc.id === id || acc._id === id) {
           return {
             ...acc,
             ...updatedFields,
@@ -560,12 +562,6 @@ export function AuthProvider({ children }) {
         return acc
       })
     )
-
-    try {
-      await updateAdminStaff(id, updatedFields)
-    } catch (err) {
-      console.warn('[Staff Update] Remote Atlas sync warning:', err.message)
-    }
   }
 
   /**
