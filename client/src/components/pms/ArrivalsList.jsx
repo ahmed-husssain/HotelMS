@@ -168,7 +168,10 @@ export default function ArrivalsList({
                           )}
                         </td>
                         <td className="py-4 px-4">
-                          <span className="text-slate-900 font-bold block">{arr.eta || 'Today'}</span>
+                          <span className="text-slate-900 font-bold block">
+                            {arr.checkInDate ? `${formatStayDate(arr.checkInDate)} → ${formatStayDate(arr.checkOutDate)}` : 'Today'}
+                          </span>
+                          <span className="text-[11px] text-slate-600 font-semibold block">{arr.eta || '14:00 PKT'}</span>
                           <span className="text-[10px] text-slate-400">{arr.safepayRef}</span>
                         </td>
                         <td className="py-4 px-4">
