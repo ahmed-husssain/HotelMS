@@ -265,7 +265,7 @@ export default function GuestList() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsProfileOpen(false)
           }}
-          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 transition-opacity duration-150 cursor-pointer"
+          className="fixed inset-0 z-50 bg-slate-950/65 flex items-center justify-center p-4 cursor-pointer"
         >
           <div
             data-lenis-prevent="true"
@@ -301,22 +301,22 @@ export default function GuestList() {
               </button>
             </div>
 
-            {/* Section 1: Active Stay & Room Details */}
-            <div className="p-5 bg-white border border-slate-200/90 rounded-lg space-y-4 font-mono text-xs shadow-2xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
+            {/* Section 1: Active Stay & Room Details (Tabular Ledger Format) */}
+            <div className="bg-white border border-slate-200 rounded-[2px] font-mono text-xs overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border-b border-slate-200 px-4 py-2.5">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-600">
                   Active Stay &amp; Room Assignment
                 </span>
                 {selectedGuest.activeReservationCode && (
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] text-slate-400 uppercase">Code:</span>
-                    <strong className="text-slate-900 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded text-[11px]">
+                    <strong className="text-slate-900 bg-white border border-slate-200 px-2 py-0.5 rounded-[2px] text-[11px]">
                       {selectedGuest.activeReservationCode.split('?')[0].split('&')[0]}
                     </strong>
                     <button
                       type="button"
                       onClick={() => handleCopyCode(selectedGuest.activeReservationCode)}
-                      className="text-[10px] text-emerald-800 hover:text-emerald-950 hover:underline uppercase font-bold cursor-pointer px-1.5 py-0.5"
+                      className="text-[10px] text-emerald-800 hover:text-emerald-950 hover:underline uppercase font-bold cursor-pointer px-1"
                     >
                       Copy
                     </button>
@@ -324,113 +324,123 @@ export default function GuestList() {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-x-6 gap-y-4">
-                <div>
-                  <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Assigned Suite</span>
-                  <strong className="text-slate-900 text-sm font-sans-clean block mt-1">
-                    {selectedGuest.suiteNumber || 'Suite 301 • The Horizon Penthouse'}
-                  </strong>
-                </div>
-
-                <div>
-                  <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Government ID / CNIC</span>
-                  <strong className="text-slate-900 text-sm block mt-1">
-                    {selectedGuest.cnic || '42101-*******-1'}
-                  </strong>
-                </div>
-
-                <div>
-                  <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Check-In</span>
-                  <span className="text-slate-800 font-semibold block mt-1">
-                    {formatStayDate(selectedGuest.checkInDate, '24 Nov 2026')}
-                  </span>
-                </div>
-
-                <div>
-                  <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Check-Out</span>
-                  <span className="text-slate-800 font-semibold block mt-1">
-                    {formatStayDate(selectedGuest.checkOutDate, '28 Nov 2026')} ({selectedGuest.numberOfNights || 4} {(selectedGuest.numberOfNights || 4) === 1 ? 'Night' : 'Nights'})
-                  </span>
-                </div>
-              </div>
-
-              {/* Financial Split */}
-              {(() => {
-                const total = Number(selectedGuest.totalStayAmount ?? 248600)
-                const paid = Number(selectedGuest.advancePaid ?? Math.round(total * 0.3))
-                const due = selectedGuest.balanceDue && Number(selectedGuest.balanceDue) > 0
-                  ? Number(selectedGuest.balanceDue)
-                  : Math.max(0, total - paid)
-                return (
-                  <div className="mt-2 pt-3 border-t border-slate-100 grid grid-cols-3 gap-3 text-center bg-slate-50/80 border border-slate-200/60 p-3 rounded-md">
-                    <div>
-                      <span className="text-[9px] uppercase tracking-wider text-slate-500 block">Total Stay</span>
-                      <strong className="text-slate-900 text-xs sm:text-sm block mt-0.5">
-                        PKR {total.toLocaleString()}
-                      </strong>
-                    </div>
-                    <div className="border-x border-slate-200/80 px-1">
-                      <span className="text-[9px] uppercase tracking-wider text-emerald-800 block">30% Paid Online</span>
-                      <strong className="text-emerald-900 text-xs sm:text-sm block mt-0.5">
-                        PKR {paid.toLocaleString()}
-                      </strong>
-                    </div>
-                    <div>
-                      <span className="text-[9px] uppercase tracking-wider text-amber-800 block">70% Due At Desk</span>
-                      <strong className="text-amber-950 text-xs sm:text-sm block mt-0.5">
-                        PKR {due.toLocaleString()}
-                      </strong>
-                    </div>
+              <div className="divide-y divide-slate-200">
+                <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+                  <div className="px-4 py-3">
+                    <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Assigned Suite</span>
+                    <strong className="text-slate-900 text-sm font-sans-clean block mt-0.5">
+                      {selectedGuest.suiteNumber || 'Suite 301 • The Horizon Penthouse'}
+                    </strong>
                   </div>
-                )
-              })()}
+                  <div className="px-4 py-3">
+                    <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Government ID / CNIC</span>
+                    <strong className="text-slate-900 text-sm block mt-0.5">
+                      {selectedGuest.cnic || '42101-*******-1'}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+                  <div className="px-4 py-3">
+                    <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Check-In</span>
+                    <span className="text-slate-800 font-semibold block mt-0.5">
+                      {formatStayDate(selectedGuest.checkInDate, '24 Nov 2026')}
+                    </span>
+                  </div>
+                  <div className="px-4 py-3">
+                    <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Check-Out</span>
+                    <span className="text-slate-800 font-semibold block mt-0.5">
+                      {formatStayDate(selectedGuest.checkOutDate, '28 Nov 2026')} ({selectedGuest.numberOfNights || 4} {(selectedGuest.numberOfNights || 4) === 1 ? 'Night' : 'Nights'})
+                    </span>
+                  </div>
+                </div>
+
+                {/* Financial Split */}
+                {(() => {
+                  const total = Number(selectedGuest.totalStayAmount ?? 248600)
+                  const paid = Number(selectedGuest.advancePaid ?? Math.round(total * 0.3))
+                  const due = selectedGuest.balanceDue && Number(selectedGuest.balanceDue) > 0
+                    ? Number(selectedGuest.balanceDue)
+                    : Math.max(0, total - paid)
+                  return (
+                    <div className="grid grid-cols-3 divide-x divide-slate-200 text-center bg-slate-50/70">
+                      <div className="px-3 py-3">
+                        <span className="text-[9px] uppercase tracking-wider text-slate-500 block">Total Stay</span>
+                        <strong className="text-slate-900 text-xs sm:text-sm block mt-0.5">
+                          PKR {total.toLocaleString()}
+                        </strong>
+                      </div>
+                      <div className="px-3 py-3">
+                        <span className="text-[9px] uppercase tracking-wider text-emerald-800 block">30% Paid Online</span>
+                        <strong className="text-emerald-900 text-xs sm:text-sm block mt-0.5">
+                          PKR {paid.toLocaleString()}
+                        </strong>
+                      </div>
+                      <div className="px-3 py-3">
+                        <span className="text-[9px] uppercase tracking-wider text-amber-800 block">70% Due At Desk</span>
+                        <strong className="text-amber-950 text-xs sm:text-sm block mt-0.5">
+                          PKR {due.toLocaleString()}
+                        </strong>
+                      </div>
+                    </div>
+                  )
+                })()}
+              </div>
             </div>
 
-            {/* Section 2: Lifetime History & Preferences */}
+            {/* Section 2: Lifetime History & Preferences (Tabular Format) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
-              <div className="p-5 bg-white border border-slate-200/90 rounded-lg space-y-3 shadow-2xs">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block border-b border-slate-100 pb-2">
-                  Past Stays &amp; Visits
-                </span>
-                <div className="flex justify-between items-center py-1 border-b border-slate-50">
-                  <span className="text-slate-500">Total Stays:</span>
-                  <strong className="text-slate-900">
-                    {selectedGuest.totalStays || 1} {(selectedGuest.totalStays || 1) === 1 ? 'Stay' : 'Stays'}
-                  </strong>
+              <div className="bg-white border border-slate-200 rounded-[2px] overflow-hidden">
+                <div className="bg-slate-50 border-b border-slate-200 px-4 py-2">
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-slate-600">
+                    Past Stays &amp; Visits
+                  </span>
                 </div>
-                <div className="flex justify-between items-center py-1 border-b border-slate-50">
-                  <span className="text-slate-500">Lifetime Revenue:</span>
-                  <strong className="text-emerald-900 font-bold">
-                    PKR {(selectedGuest.lifetimeSpend || 0).toLocaleString()}
-                  </strong>
-                </div>
-                <div className="flex justify-between items-center py-1">
-                  <span className="text-slate-500">Guest Tier:</span>
-                  <strong className="text-amber-900 font-bold uppercase">{selectedGuest.tier || 'STANDARD'}</strong>
+                <div className="divide-y divide-slate-100">
+                  <div className="flex justify-between items-center px-4 py-2.5">
+                    <span className="text-slate-500">Total Stays</span>
+                    <strong className="text-slate-900">
+                      {selectedGuest.totalStays || 1} {(selectedGuest.totalStays || 1) === 1 ? 'Stay' : 'Stays'}
+                    </strong>
+                  </div>
+                  <div className="flex justify-between items-center px-4 py-2.5">
+                    <span className="text-slate-500">Lifetime Revenue</span>
+                    <strong className="text-emerald-900 font-bold">
+                      PKR {(selectedGuest.lifetimeSpend || 0).toLocaleString()}
+                    </strong>
+                  </div>
+                  <div className="flex justify-between items-center px-4 py-2.5">
+                    <span className="text-slate-500">Guest Tier</span>
+                    <strong className="text-amber-900 font-bold uppercase">{selectedGuest.tier || 'STANDARD'}</strong>
+                  </div>
                 </div>
               </div>
 
-              <div className="p-5 bg-white border border-slate-200/90 rounded-lg space-y-3 shadow-2xs">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block border-b border-slate-100 pb-2">
-                  Guest Preferences
-                </span>
-                <div>
-                  <span className="text-slate-400 text-[10px] block uppercase tracking-wider">Climate Setting</span>
-                  <strong className="text-slate-800 block mt-0.5">
-                    {selectedGuest.climatePreference || '20°C Ocean Breeze'}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-slate-400 text-[10px] block uppercase tracking-wider">Pillow &amp; Linen</span>
-                  <strong className="text-slate-800 block mt-0.5">
-                    {selectedGuest.pillowType || 'Hypoallergenic Egyptian Cotton'}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-slate-400 text-[10px] block uppercase tracking-wider">Special Requests</span>
-                  <span className="text-slate-600 text-[11px] block mt-0.5 leading-relaxed">
-                    {selectedGuest.preferences || 'High-thread-count Egyptian linen, Silent check-in'}
+              <div className="bg-white border border-slate-200 rounded-[2px] overflow-hidden">
+                <div className="bg-slate-50 border-b border-slate-200 px-4 py-2">
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-slate-600">
+                    Guest Preferences
                   </span>
+                </div>
+                <div className="divide-y divide-slate-100">
+                  <div className="px-4 py-2.5">
+                    <span className="text-slate-400 text-[10px] block uppercase tracking-wider">Climate Setting</span>
+                    <strong className="text-slate-800 block mt-0.5">
+                      {selectedGuest.climatePreference || '20°C Ocean Breeze'}
+                    </strong>
+                  </div>
+                  <div className="px-4 py-2.5">
+                    <span className="text-slate-400 text-[10px] block uppercase tracking-wider">Pillow &amp; Linen</span>
+                    <strong className="text-slate-800 block mt-0.5">
+                      {selectedGuest.pillowType || 'Hypoallergenic Egyptian Cotton'}
+                    </strong>
+                  </div>
+                  <div className="px-4 py-2.5">
+                    <span className="text-slate-400 text-[10px] block uppercase tracking-wider">Special Requests</span>
+                    <span className="text-slate-600 text-[11px] block mt-0.5 leading-relaxed">
+                      {selectedGuest.preferences || 'High-thread-count Egyptian linen, Silent check-in'}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
