@@ -79,15 +79,6 @@ const seedDatabase = async () => {
         assignedLocation: 'sindh-coast',
       },
       {
-        name: 'Sara Ahmed (Legacy)',
-        email: 'reception@stayza.com',
-        password: 'reception123',
-        role: 'receptionist',
-        phone: '+92 321 4455667',
-        address: 'Clifton Block 4, Karachi, Pakistan',
-        assignedLocation: 'sindh-coast',
-      },
-      {
         name: 'Bilal Farooq',
         email: 'housekeeping@gmail.com',
         password: 'housekeeping123',

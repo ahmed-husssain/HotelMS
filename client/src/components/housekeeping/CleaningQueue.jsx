@@ -242,7 +242,7 @@ export default function CleaningQueue({
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                   {floorRooms.map((room) => {
                     const tasks = room.cleaningTasks || { linen: false, bathSalts: false, minibar: false, inspection: false }
-                    const completedCount = Object.values(tasks).filter(Boolean).length
+                    const completedCount = ['linen', 'bathSalts', 'minibar', 'inspection'].filter((k) => Boolean(tasks[k])).length
                     const isAllStepsDone = completedCount === 4
                     const isAvailable = room.status === 'AVAILABLE' || room.status === 'INSPECTED'
                     const isOccupied = room.status === 'OCCUPIED'
