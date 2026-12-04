@@ -944,10 +944,19 @@ export default function GuestPortalPage() {
     }
   }
 
-  // Copy Wi-Fi Credentials with instant visual confirmation
+  // Copy Wi-Fi Credentials with instant visual confirmation (Checked-In Guests Only)
   const handleCopyWifi = () => {
+    if (!isCheckedIn) {
+      toast.info('Wi-Fi credentials unlock after Front Desk check-in.', 'Check-In Required')
+      return
+    }
+    const wifiPass = currentBooking.credentials?.wifiPassword
+    if (!wifiPass) {
+      toast.info('Wi-Fi credentials are being provisioned for your suite.', 'Unavailable')
+      return
+    }
     if (navigator?.clipboard) {
-      navigator.clipboard.writeText('pacific2026')
+      navigator.clipboard.writeText(wifiPass)
     }
     setWifiCopied(true)
     toast.success('Wi-Fi password copied to clipboard', 'Password Copied')
