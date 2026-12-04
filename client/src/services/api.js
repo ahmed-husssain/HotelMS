@@ -105,6 +105,11 @@ export async function createCheckoutHold(payload) {
 }
 
 // 3. /my-stay Guest OS Hub
+export async function fetchGuestStayHistory(email) {
+  const qs = email ? `?email=${encodeURIComponent(email)}` : ''
+  return request(`/bookings/history${qs}`)
+}
+
 export async function lookupStay(query) {
   const qs = typeof query === 'string'
     ? `?ref=${encodeURIComponent(query)}`

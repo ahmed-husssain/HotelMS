@@ -9,6 +9,7 @@ import BookingLookup from '../components/stay/BookingLookup'
 import InvoicePreviewModal from '../components/invoice/InvoicePreviewModal'
 import {
   lookupStay,
+  fetchGuestStayHistory,
   toggleDigitalDoor,
   updateStaySettings,
   orderStayService,
@@ -384,7 +385,8 @@ export default function GuestPortalPage() {
 
   // Sleek Anchored Profile & Settings Dropdown Tab State
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false)
-  const [profileTab, setProfileTab] = useState('account') // 'account' | 'orders' | 'theme' | 'password'
+  const [profileTab, setProfileTab] = useState('account') // 'account' | 'orders' | 'history' | 'theme' | 'password'
+  const [pastStays, setPastStays] = useState([])
   const profileDropdownRef = useRef(null)
 
   // Password Management State (Streamlined Direct Update for Authenticated Guest)
@@ -512,6 +514,9 @@ export default function GuestPortalPage() {
           }
           setIsUnlocked(true)
           setSearchError('')
+          fetchGuestStayHistory(b.guestDetails?.email || userEmail)
+            .then((h) => { if (isMounted && h?.success && Array.isArray(h.data)) setPastStays(h.data) })
+            .catch(() => {})
         } else {
           // Check local confirmed arrivals registry
           const localArrival = (arrivals || []).find(
@@ -588,6 +593,9 @@ export default function GuestPortalPage() {
           })
           setIsUnlocked(true)
           setSearchError('')
+          fetchGuestStayHistory(b.guestDetails?.email || userEmail)
+            .then((h) => { if (isMounted && h?.success && Array.isArray(h.data)) setPastStays(h.data) })
+            .catch(() => {})
           return
         }
 
@@ -1378,6 +1386,21 @@ export default function GuestPortalPage() {
                 <button
                   type="button"
                   role="tab"
+                  aria-selected={profileTab === 'history'}
+                  onClick={() => setProfileTab('history')}
+                  className={`py-1.5 sm:py-2 px-1 text-center rounded-lg transition-all cursor-pointer truncate ${
+                    profileTab === 'history'
+                      ? guestTheme === 'dark'
+                        ? 'bg-slate-800 text-white shadow-xs'
+                        : 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  Past Stays
+                </button>
+                <button
+                  type="button"
+                  role="tab"
                   aria-selected={profileTab === 'theme'}
                   onClick={() => setProfileTab('theme')}
                   className={`py-1.5 sm:py-2 px-1 text-center rounded-lg transition-all cursor-pointer truncate ${
@@ -1408,6 +1431,52 @@ export default function GuestPortalPage() {
               </div>
 
               {/* TAB 1: ACCOUNT OVERVIEW */}
+              {profileTab === 'history' && (
+                <div className="space-y-2.5 font-mono text-xs max-h-64 overflow-y-auto pr-1 animate-in fade-in duration-150">
+                  {pastStays.length === 0 ? (
+                    <div className="p-4 text-center text-slate-400 border border-dashed border-slate-200 rounded-xl">
+                      No completed past stays found yet.
+                    </div>
+                  ) : (
+                    pastStays.map((stay) => (
+                      <div
+                        key={stay.bookingRef}
+                        className={`p-3 rounded-xl border space-y-2 ${
+                          guestTheme === 'dark' ? 'bg-slate-900/60 border-slate-800' : 'bg-slate-50 border-slate-200/80'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <strong className={guestTheme === 'dark' ? 'text-white' : 'text-slate-900'}>
+                            {stay.roomNumber} &bull; {stay.suiteName}
+                          </strong>
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-slate-200/70 text-slate-700 font-bold">
+                            {stay.bookingRef}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] text-slate-500">
+                          <span>
+                            {new Date(stay.checkInDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })} &rarr;{' '}
+                            {new Date(stay.checkOutDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                          </span>
+                          <strong className="text-emerald-700">PKR {(stay.totalAmount || 0).toLocaleString()}</strong>
+                        </div>
+                        {stay.incidentals?.length > 0 && (
+                          <div className="pt-1.5 border-t border-slate-200/60 text-[10px] text-slate-500 space-y-0.5">
+                            <span className="uppercase font-bold block text-slate-400">Ordered Services ({stay.incidentals.length}):</span>
+                            {stay.incidentals.map((inc, idx) => (
+                              <div key={idx} className="flex justify-between">
+                                <span>{inc.title}</span>
+                                <span>PKR {Number(inc.price ?? inc.amount ?? 0).toLocaleString()}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+
               {profileTab === 'account' && (
                 <div className="space-y-3 font-mono text-xs animate-in fade-in duration-150">
                   <div className={`p-3 rounded-xl space-y-2 border ${
@@ -1839,9 +1908,66 @@ export default function GuestPortalPage() {
           )}
 
           {/* ============================================================ */}
-          {/* TAB 1: MY SUITE & DIGITAL KEY                                */}
+          {/* POST-STAY SUMMARY VIEW (WHEN CHECKED OUT)                    */}
           {/* ============================================================ */}
-          {activeTab === 'suite' && (
+          {isCheckedOut ? (
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6 animate-fade-in">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 font-bold block">
+                    Stay Completed &bull; {currentBooking.bookingRef}
+                  </span>
+                  <h2 className="font-serif-grand text-2xl sm:text-3xl text-slate-900 font-bold mt-1">
+                    Thank you for staying with Stayza
+                  </h2>
+                  <p className="text-xs font-mono text-slate-500 mt-1">
+                    {currentBooking.roomNumber} ({currentBooking.residence?.name || 'Luxury Suite'}) &bull; {currentBooking.checkIn} &rarr; {currentBooking.checkOut}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsInvoiceOpen(true)}
+                    className="touch-target px-4 py-2.5 bg-white border border-slate-300 hover:border-slate-900 text-slate-900 font-mono text-xs uppercase font-bold tracking-wider rounded-lg transition-colors cursor-pointer"
+                  >
+                    View / Print Final Invoice &rarr;
+                  </button>
+                  <Link
+                    to="/rooms"
+                    className="touch-target px-4 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-mono text-xs uppercase font-bold tracking-wider rounded-lg transition-colors"
+                  >
+                    Book Your Next Stay &rarr;
+                  </Link>
+                </div>
+              </div>
+
+              {/* Ordered Services History for this Stay */}
+              <div className="space-y-3">
+                <h3 className="text-[11px] font-mono uppercase tracking-wider font-bold text-slate-500">
+                  Ordered Services ({orderedServices.length})
+                </h3>
+                {orderedServices.length === 0 ? (
+                  <p className="text-xs font-mono text-slate-400">No extra services were ordered during this stay.</p>
+                ) : (
+                  <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden font-mono text-xs">
+                    {orderedServices.map((srv, idx) => (
+                      <div key={srv.id || idx} className="flex items-center justify-between px-4 py-3 bg-slate-50/50">
+                        <div>
+                          <strong className="text-slate-900 block">{srv.title}</strong>
+                          <span className="text-[10px] text-slate-400 uppercase">{srv.category || 'Service'} &bull; {srv.status || 'DELIVERED'}</span>
+                        </div>
+                        <strong className="text-slate-900">PKR {Number(srv.price ?? srv.amount ?? 0).toLocaleString()}</strong>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* TAB 1: MY SUITE & DIGITAL KEY                                */}
+              {/* ============================================================ */}
+              {activeTab === 'suite' && (
             <div className="space-y-6 animate-fade-in">
               {/* MOBILE VIEW (<1024px): Option B Streamlined Apple Wallet Experience */}
               <div className="lg:hidden space-y-3.5">
@@ -3091,6 +3217,8 @@ export default function GuestPortalPage() {
                 )}
               </div>
             </div>
+          )}
+            </>
           )}
         </main>
       )}

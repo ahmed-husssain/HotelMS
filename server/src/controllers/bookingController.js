@@ -856,12 +856,56 @@ async function downloadInvoice(req, res) {
   }
 }
 
+// @desc    Get past (checked-out) stay history for authenticated guest
+// @route   GET /api/bookings/history
+// @access  Private (Authenticated Guest)
+async function getGuestStayHistory(req, res) {
+  try {
+    const cleanEmail = (req.user?.email || req.query.email || '').toLowerCase().trim()
+    if (!cleanEmail) {
+      return res.status(400).json({ success: false, message: 'Guest email is required' })
+    }
+
+    const pastStays = await Booking.find({
+      status: 'CHECKED_OUT',
+      $or: [
+        { guest: req.user?._id },
+        { 'guestDetails.email': cleanEmail },
+      ],
+    })
+      .populate('room', 'name roomNumber tier city')
+      .sort({ checkedOutAt: -1, checkOutDate: -1 })
+      .limit(20)
+      .lean()
+
+    const formatted = pastStays.map((b) => ({
+      bookingRef: b.bookingReference,
+      roomNumber: b.roomNumber || b.room?.roomNumber || 'Suite',
+      suiteName: b.room?.name || 'Luxury Suite',
+      tier: b.room?.tier || 'LUXURY SUITE',
+      city: b.room?.city || b.locationName || 'Stayza',
+      checkInDate: b.checkInDate,
+      checkOutDate: b.checkOutDate,
+      checkedOutAt: b.checkedOutAt,
+      numberOfNights: b.numberOfNights || 1,
+      totalAmount: b.pricingSnapshot?.totalAmount || 0,
+      incidentals: Array.isArray(b.incidentals) ? b.incidentals : [],
+    }))
+
+    res.status(200).json({ success: true, data: formatted })
+  } catch (error) {
+    console.error('[BookingController.getGuestStayHistory] Error:', error.message)
+    res.status(500).json({ success: false, message: 'Failed to load past stays' })
+  }
+}
+
 module.exports = {
   getQuote,
   createHold,
   releaseHold,
   confirmBooking,
   lookupBooking,
+  getGuestStayHistory,
   toggleDigitalKey,
   updateInStaySettings,
   addIncidental,

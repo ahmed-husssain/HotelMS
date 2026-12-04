@@ -6,6 +6,7 @@ const {
   releaseHold,
   confirmBooking,
   lookupBooking,
+  getGuestStayHistory,
   toggleDigitalKey,
   updateInStaySettings,
   addIncidental,
@@ -33,6 +34,7 @@ router.get('/:reference/invoice', verifyInvoiceAccess, downloadInvoice)
 
 // 3. /my-stay In-Residence Hub Controls (Cryptographically Secured: Owner or Staff only)
 router.get('/lookup', lookupBooking)
+router.get('/history', protect, getGuestStayHistory)
 router.post('/:reference/unlock', protect, verifyBookingOwnerOrStaff, toggleDigitalKey)
 router.patch('/:reference/settings', protect, verifyBookingOwnerOrStaff, updateInStaySettings)
 router.post('/:reference/incidentals', protect, verifyBookingOwnerOrStaff, addIncidental)
