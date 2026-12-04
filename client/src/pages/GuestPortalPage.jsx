@@ -1066,9 +1066,16 @@ export default function GuestPortalPage() {
               <BrandLogo variant="wordmark" theme={guestTheme === 'dark' ? 'light' : 'dark'} size="sm" />
             </div>
 
-            {/* Right: Combined Suite & Bill Pill + Guest Profile */}
+            {/* Right: Combined Suite & Bill Pill (Active Stay) or Book Suite CTA (Checked Out) + Guest Profile */}
             <div className="flex items-center gap-2">
-              {isUnlocked && (
+              {isUnlocked && isCheckedOut ? (
+                <Link
+                  to="/rooms"
+                  className="touch-target px-3 py-1 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider bg-slate-900 text-[#FFF0CA] shadow-2xs"
+                >
+                  Book Suite &rarr;
+                </Link>
+              ) : isUnlocked && (
                 <button
                   type="button"
                   onClick={() => setActiveTab('folio')}
@@ -1160,9 +1167,16 @@ export default function GuestPortalPage() {
             </div>
           )}
 
-          {/* Right: Quick DND, Folio Pill & Guest Profile */}
+          {/* Right: Quick DND, Folio Pill (Active Stay) or Book Suite Link (Checked Out) & Guest Profile */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {isUnlocked && (
+            {isUnlocked && isCheckedOut ? (
+              <Link
+                to="/rooms"
+                className="touch-target px-3.5 py-1.5 bg-slate-900 text-[#FFF0CA] font-mono text-xs font-bold uppercase tracking-wider rounded-[2px] hover:bg-slate-800 transition-all shadow-xs"
+              >
+                Book a Suite &rarr;
+              </Link>
+            ) : isUnlocked && (
               <>
                 {/* Apple-Style Fluid DND Spring Switch */}
                 <div className="flex items-center gap-2">
@@ -1243,8 +1257,8 @@ export default function GuestPortalPage() {
           </div>
         </div>
 
-        {/* 5 HORIZONTAL SEGMENTED EXPERIENCE TABS */}
-        {isUnlocked && (
+        {/* 5 HORIZONTAL SEGMENTED EXPERIENCE TABS (HIDDEN WHEN CHECKED OUT) */}
+        {isUnlocked && !isCheckedOut && (
           <div className={`border-t transition-colors duration-300 ${
             guestTheme === 'dark' ? 'border-slate-800/60 bg-[#0B1120]' : 'border-slate-200/60 bg-[#FAF8F5]'
           }`}>
@@ -1340,10 +1354,10 @@ export default function GuestPortalPage() {
                 </button>
               </div>
 
-              {/* 4 Internal Segmented Control Tabs */}
+              {/* 5 Internal Segmented Control Tabs (Single Line) */}
               <div
                 role="tablist"
-                className={`grid grid-cols-4 p-1 rounded-xl font-mono text-[11px] sm:text-xs font-semibold ${
+                className={`flex items-center gap-0.5 p-1 rounded-xl font-mono text-[10px] sm:text-[11px] font-semibold ${
                   guestTheme === 'dark' ? 'bg-slate-900/90 border border-slate-800' : 'bg-slate-100'
                 }`}
               >
@@ -1352,7 +1366,7 @@ export default function GuestPortalPage() {
                   role="tab"
                   aria-selected={profileTab === 'account'}
                   onClick={() => setProfileTab('account')}
-                  className={`py-1.5 sm:py-2 px-1 text-center rounded-lg transition-all cursor-pointer truncate ${
+                  className={`flex-1 py-1.5 sm:py-2 px-1 text-center rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                     profileTab === 'account'
                       ? guestTheme === 'dark'
                         ? 'bg-slate-800 text-white shadow-xs'
@@ -1367,7 +1381,7 @@ export default function GuestPortalPage() {
                   role="tab"
                   aria-selected={profileTab === 'orders'}
                   onClick={() => setProfileTab('orders')}
-                  className={`py-1.5 sm:py-2 px-1 text-center rounded-lg transition-all cursor-pointer truncate ${
+                  className={`flex-1 py-1.5 sm:py-2 px-1 text-center rounded-lg transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1 ${
                     profileTab === 'orders'
                       ? guestTheme === 'dark'
                         ? 'bg-slate-800 text-white shadow-xs'
@@ -1375,10 +1389,9 @@ export default function GuestPortalPage() {
                       : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  <span className="sm:hidden">Orders</span>
-                  <span className="hidden sm:inline">Orders</span>
+                  <span>Orders</span>
                   {orderedServices?.length > 0 && (
-                    <span className="ml-1 px-1.5 py-0.2 rounded-full text-[9px] bg-slate-900 text-[#FAF8F5] font-bold">
+                    <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-slate-900 text-[#FAF8F5] font-bold">
                       {orderedServices.length}
                     </span>
                   )}
@@ -1388,7 +1401,7 @@ export default function GuestPortalPage() {
                   role="tab"
                   aria-selected={profileTab === 'history'}
                   onClick={() => setProfileTab('history')}
-                  className={`py-1.5 sm:py-2 px-1 text-center rounded-lg transition-all cursor-pointer truncate ${
+                  className={`flex-1 py-1.5 sm:py-2 px-1 text-center rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                     profileTab === 'history'
                       ? guestTheme === 'dark'
                         ? 'bg-slate-800 text-white shadow-xs'
@@ -1396,14 +1409,14 @@ export default function GuestPortalPage() {
                       : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  Past Stays
+                  Stays
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={profileTab === 'theme'}
                   onClick={() => setProfileTab('theme')}
-                  className={`py-1.5 sm:py-2 px-1 text-center rounded-lg transition-all cursor-pointer truncate ${
+                  className={`flex-1 py-1.5 sm:py-2 px-1 text-center rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                     profileTab === 'theme'
                       ? guestTheme === 'dark'
                         ? 'bg-slate-800 text-white shadow-xs'
@@ -1418,7 +1431,7 @@ export default function GuestPortalPage() {
                   role="tab"
                   aria-selected={profileTab === 'password'}
                   onClick={() => setProfileTab('password')}
-                  className={`py-1.5 sm:py-2 px-1 text-center rounded-lg transition-all cursor-pointer truncate ${
+                  className={`flex-1 py-1.5 sm:py-2 px-1 text-center rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                     profileTab === 'password'
                       ? guestTheme === 'dark'
                         ? 'bg-slate-800 text-white shadow-xs'
