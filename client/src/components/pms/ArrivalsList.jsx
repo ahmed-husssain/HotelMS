@@ -128,6 +128,9 @@ export default function ArrivalsList({
                   {filteredArrivals.map((arr) => {
                     const total = arr.totalValuation || (arr.advancePaid ? Math.round(arr.advancePaid / 0.3) : 0)
                     const balanceDue = total > arr.advancePaid ? total - arr.advancePaid : 0
+                    const checkOutEnd = arr.checkOutDate ? new Date(arr.checkOutDate) : null
+                    if (checkOutEnd) checkOutEnd.setHours(23, 59, 59, 999)
+                    const isExpiredArrival = checkOutEnd ? Date.now() > checkOutEnd.getTime() : false
 
                     return (
                       <tr key={arr.id} className="hover:bg-[#FAF8F5]/50 transition-colors">
@@ -212,10 +215,12 @@ export default function ArrivalsList({
                             </button>
                             <button
                               type="button"
+                              disabled={isExpiredArrival}
                               onClick={() => onCheckInArrival(arr)}
-                              className="px-4 py-1.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer shadow-2xs min-h-[38px] flex items-center"
+                              title={isExpiredArrival ? 'Reservation checkout date has passed. Mark as No-Show.' : 'Check in guest'}
+                              className="px-4 py-1.5 bg-[#0E1201] hover:bg-slate-900 disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-[#FFF0CA] text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer shadow-2xs min-h-[38px] flex items-center"
                             >
-                              Check-In &rarr;
+                              {isExpiredArrival ? 'Expired' : 'Check-In →'}
                             </button>
                           </div>
                         </td>
@@ -422,7 +427,7 @@ export default function ArrivalsList({
                             {room.nights || 1} {room.nights === 1 ? 'Night' : 'Nights'}
                           </span>
                           <span className="text-[10px] text-slate-400">
-                            {room.checkIn || '15 Nov'} &rarr; {room.checkOut || 'Today'}
+                            {formatStayDate(room.checkIn, '01 Dec')} &rarr; {formatStayDate(room.checkOut, 'Today')}
                           </span>
                         </td>
                         <td className="py-4 px-4">

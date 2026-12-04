@@ -355,7 +355,7 @@ export default function GuestPortalPage() {
   const [searchParams] = useSearchParams()
   const initialRef = searchParams.get('ref') || ''
   const { currentUser, logout } = useAuth()
-  const { requestGuestService, arrivals } = useHotelData()
+  const { requestGuestService, arrivals, rooms } = useHotelData()
   const { toast } = useToast()
 
   // Navigation & View State
@@ -481,6 +481,7 @@ export default function GuestPortalPage() {
 
           setCurrentBooking({
             bookingRef: b.bookingReference,
+            status: b.status,
             roomNumber: rawRoomNumber,
             residence: {
               ...matchedRes,
@@ -684,6 +685,7 @@ export default function GuestPortalPage() {
         const matchedRes = resolveResidence(rawRoomNumber, b.room?._id)
         setCurrentBooking({
           bookingRef: b.bookingReference,
+          status: b.status,
           roomNumber: rawRoomNumber,
           residence: {
             ...matchedRes,
@@ -779,6 +781,7 @@ export default function GuestPortalPage() {
         const matchedRes = resolveResidence(rawRoomNumber, b.room?._id)
         setCurrentBooking({
           bookingRef: b.bookingReference,
+          status: b.status,
           roomNumber: rawRoomNumber,
           residence: {
             ...matchedRes,
@@ -812,7 +815,11 @@ export default function GuestPortalPage() {
     }
   }
 
-  const isCheckedIn = currentBooking?.status === 'CHECKED_IN' || currentBooking?.status === 'CHECKOUT_REQUESTED'
+  const liveRoomForStay = (rooms || []).find(
+    (r) => r.bookingRef && currentBooking?.bookingRef && r.bookingRef === currentBooking.bookingRef
+  )
+  const effectiveStayStatus = liveRoomForStay?.bookingStatus || currentBooking?.status
+  const isCheckedIn = effectiveStayStatus === 'CHECKED_IN' || effectiveStayStatus === 'CHECKOUT_REQUESTED'
 
   // Dispatch In-Stay Guest Service
   const handleRequestService = async (service) => {
@@ -1138,7 +1145,7 @@ export default function GuestPortalPage() {
                   {currentBooking.roomNumber || 'Suite 301'}
                 </span>
                 <span className={`hidden sm:inline text-xs tracking-wide ${guestTheme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>
-                  &bull; Checked In
+                  &bull; {isCheckedIn ? 'Checked In' : 'Check-In Pending'}
                 </span>
               </div>
             </div>

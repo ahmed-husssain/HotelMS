@@ -234,6 +234,31 @@ async function checkInGuest(req, res) {
       targetRoom.status = 'OCCUPIED'
       await targetRoom.save()
     } else {
+      // Date Guard: Reject expired bookings (past check-out) or early arrivals (before check-in day)
+      const now = new Date()
+      if (booking.checkOutDate) {
+        const checkOutEnd = new Date(booking.checkOutDate)
+        checkOutEnd.setHours(23, 59, 59, 999)
+        if (now > checkOutEnd) {
+          const outLabel = checkOutEnd.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+          return res.status(400).json({
+            success: false,
+            message: `Reservation window expired (Check-out was ${outLabel}). Please mark as No-Show or create a new Walk-In reservation.`,
+          })
+        }
+      }
+      if (booking.checkInDate) {
+        const checkInStart = new Date(booking.checkInDate)
+        checkInStart.setHours(0, 0, 0, 0)
+        if (now < checkInStart) {
+          const inLabel = checkInStart.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+          return res.status(400).json({
+            success: false,
+            message: `Early arrival: Check-in is scheduled for ${inLabel}. Please adjust booking dates or create a Walk-In stay.`,
+          })
+        }
+      }
+
       // Room Reassignment check & Dirty room guard
       let targetRoom = null
       if (roomNumber && roomNumber !== booking.roomNumber) {
