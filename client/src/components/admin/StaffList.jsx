@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useToast } from '../../context/ToastContext'
+import { useAuth } from '../../context/AuthContext'
 
 const ROLE_OPTIONS = [
   { value: 'receptionist', label: 'Front Desk Receptionist' },
@@ -95,6 +96,7 @@ export default function StaffList({
   onDeleteStaff,
 }) {
   const { showToast } = useToast()
+  const { user: currentUser } = useAuth()
 
   // Modal states
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
@@ -212,6 +214,14 @@ export default function StaffList({
   const handleUpdate = async (e) => {
     e.preventDefault()
     setErrorMsg('')
+    const isSelf =
+      currentUser &&
+      (String(editStaffId) === String(currentUser.id || currentUser._id) ||
+        editEmail.trim().toLowerCase() === (currentUser.email || '').toLowerCase())
+    if (isSelf && editRole !== 'admin') {
+      setErrorMsg('You cannot change your own General Manager role.')
+      return
+    }
     setIsSubmitting(true)
 
     try {
@@ -647,12 +657,28 @@ export default function StaffList({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
-                  <StaffSelectDropdown
-                    label="Staff Role"
-                    value={editRole}
-                    onChange={setEditRole}
-                    options={ROLE_OPTIONS}
-                  />
+                  {currentUser &&
+                  (String(editStaffId) === String(currentUser.id || currentUser._id) ||
+                    editEmail.trim().toLowerCase() === (currentUser.email || '').toLowerCase()) ? (
+                    <div>
+                      <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
+                        Staff Role
+                      </label>
+                      <div className="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-200 rounded-[2px] text-slate-500 font-mono text-xs cursor-not-allowed">
+                        Operations General Manager
+                      </div>
+                      <span className="text-[10px] text-amber-800 block mt-1">
+                        You cannot change your own General Manager role.
+                      </span>
+                    </div>
+                  ) : (
+                    <StaffSelectDropdown
+                      label="Staff Role"
+                      value={editRole}
+                      onChange={setEditRole}
+                      options={ROLE_OPTIONS}
+                    />
+                  )}
                 </div>
 
                 <div>
