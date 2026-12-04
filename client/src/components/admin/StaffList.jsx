@@ -610,15 +610,13 @@ export default function StaffList({
               </button>
             </div>
 
-            <div className="min-h-[44px] flex items-center">
-              {errorMsg && (
-                <div className="w-full p-3 bg-red-50 border border-red-200 text-red-900 text-xs rounded-[2px]">
-                  {errorMsg}
-                </div>
-              )}
-            </div>
+            {errorMsg && (
+              <div className="w-full p-3 bg-red-50 border border-red-200 text-red-900 text-xs rounded-[2px]">
+                {errorMsg}
+              </div>
+            )}
 
-            <form onSubmit={handleUpdate} className="space-y-4 text-xs font-mono">
+            <form onSubmit={handleUpdate} noValidate className="space-y-4 text-xs font-mono">
               <div>
                 <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
                   Full Name
@@ -672,14 +670,16 @@ export default function StaffList({
                 </div>
               </div>
 
-              <div>
-                <StaffSelectDropdown
-                  label="Assigned Duty Shift"
-                  value={editShift}
-                  onChange={setEditShift}
-                  options={SHIFT_OPTIONS}
-                />
-              </div>
+              {editRole !== 'admin' && (
+                <div>
+                  <StaffSelectDropdown
+                    label="Assigned Duty Shift"
+                    value={editShift}
+                    onChange={setEditShift}
+                    options={SHIFT_OPTIONS}
+                  />
+                </div>
+              )}
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
                 <button
