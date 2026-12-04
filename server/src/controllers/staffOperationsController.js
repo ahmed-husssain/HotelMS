@@ -463,6 +463,18 @@ async function checkOutGuest(req, res) {
       return res.status(404).json({ success: false, message: 'Reservation not found' })
     }
 
+    // Exclude undelivered PENDING/CANCELLED orders from final checkout invoice
+    if (Array.isArray(booking.incidentals)) {
+      const undeliveredSum = booking.incidentals
+        .filter((inc) => inc.status !== 'DELIVERED')
+        .reduce((sum, inc) => sum + Number(inc.price ?? inc.amount ?? 0), 0)
+      booking.incidentals = booking.incidentals.filter((inc) => inc.status === 'DELIVERED')
+      if (undeliveredSum > 0 && booking.pricingSnapshot) {
+        booking.pricingSnapshot.balanceDue = Math.max(0, (booking.pricingSnapshot.balanceDue || 0) - undeliveredSum)
+        booking.pricingSnapshot.totalAmount = Math.max(0, (booking.pricingSnapshot.totalAmount || 0) - undeliveredSum)
+      }
+    }
+
     const balanceRemaining = booking.pricingSnapshot?.balanceDue || 0
     const normalizedMethod =
       paymentMethod === 'CARD' || paymentMethod === 'CARD_POS'
