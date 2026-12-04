@@ -273,38 +273,7 @@ export default function HotelSettings({
             </div>
           </div>
 
-          {/* CARD 3: Check-In & Check-Out Operating Hours */}
-          <div className="p-5 bg-slate-50 border border-slate-200 rounded-[2px] space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-                Front Desk Schedule
-              </span>
-              <span className="px-2 py-0.5 bg-slate-200 text-slate-800 text-[10px] font-bold rounded">
-                3-Hour Cleaning Window
-              </span>
-            </div>
-
-            <h4 className="font-serif-grand text-lg text-slate-900">
-              Standard Operating Hours
-            </h4>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <TimeSelectDropdown
-                label="Check-In Hour (Arrival)"
-                value={checkInTime}
-                onChange={setCheckInTime}
-                helpText="Default: 14:00 (2:00 PM)"
-              />
-              <TimeSelectDropdown
-                label="Check-Out Hour (Departure)"
-                value={checkOutTime}
-                onChange={setCheckOutTime}
-                helpText="Default: 11:00 (11:00 AM)"
-              />
-            </div>
-          </div>
-
-          {/* CARD 4: Cancellation Policy Terms */}
+          {/* CARD 3: Cancellation Policy Terms */}
           <div className="p-5 bg-slate-50 border border-slate-200 rounded-[2px] space-y-3">
             <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
               Legal Terms

@@ -151,16 +151,32 @@ export default function StaffList({
   const handleCreate = async (e) => {
     e.preventDefault()
     setErrorMsg('')
+
+    const cleanName = name.trim()
+    const cleanEmail = email.trim().toLowerCase()
+    if (!cleanName || cleanName.length < 2) {
+      setErrorMsg('Full Name is required (at least 2 characters).')
+      return
+    }
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setErrorMsg('Please enter a valid work email address.')
+      return
+    }
+    if (!password || password.length < 6) {
+      setErrorMsg('Initial password must be at least 6 characters.')
+      return
+    }
+
     setIsSubmitting(true)
 
     try {
       await onCreateStaff({
-        name,
-        email,
+        name: cleanName,
+        email: cleanEmail,
         role,
-        phone,
+        phone: phone.trim(),
         password,
-        shiftStatus,
+        shiftStatus: role === 'admin' ? 'Executive / Full-Day' : shiftStatus,
       })
       showToast({
         type: 'success',
@@ -439,15 +455,13 @@ export default function StaffList({
               </button>
             </div>
 
-            <div className="min-h-[44px] flex items-center">
-              {errorMsg && (
-                <div className="w-full p-3 bg-red-50 border border-red-200 text-red-900 text-xs rounded-[2px]">
-                  {errorMsg}
-                </div>
-              )}
-            </div>
+            {errorMsg && (
+              <div className="w-full p-3 bg-red-50 border border-red-200 text-red-900 text-xs rounded-[2px]">
+                {errorMsg}
+              </div>
+            )}
 
-            <form onSubmit={handleCreate} className="space-y-4 text-xs font-mono">
+            <form onSubmit={handleCreate} noValidate className="space-y-4 text-xs font-mono">
               <div>
                 <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
                   Full Name
@@ -537,14 +551,16 @@ export default function StaffList({
                 </div>
               </div>
 
-              <div>
-                <StaffSelectDropdown
-                  label="Assigned Duty Shift"
-                  value={shiftStatus}
-                  onChange={setShiftStatus}
-                  options={SHIFT_OPTIONS}
-                />
-              </div>
+              {role !== 'admin' && (
+                <div>
+                  <StaffSelectDropdown
+                    label="Assigned Duty Shift"
+                    value={shiftStatus}
+                    onChange={setShiftStatus}
+                    options={SHIFT_OPTIONS}
+                  />
+                </div>
+              )}
 
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
                 <button
