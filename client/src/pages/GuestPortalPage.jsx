@@ -391,6 +391,7 @@ export default function GuestPortalPage() {
   const profileDropdownRef = useRef(null)
 
   // Password Management State (Streamlined Direct Update for Authenticated Guest)
+  const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showNewPass, setShowNewPass] = useState(false)
@@ -427,6 +428,10 @@ export default function GuestPortalPage() {
   // Handler: Direct Password Update for Logged-In Guest
   const handlePasswordSubmit = async (e) => {
     e.preventDefault()
+    if (!currentPassword) {
+      toast.error('Please enter your current password.', 'Password Update')
+      return
+    }
     if (newPassword.length < 6) {
       toast.error('New password must be at least 6 characters.', 'Password Update')
       return
@@ -438,8 +443,9 @@ export default function GuestPortalPage() {
 
     setIsUpdatingPassword(true)
     try {
-      await updatePassword(null, newPassword)
+      await updatePassword(currentPassword, newPassword)
       toast.success('Your account password has been updated.', 'Password Changed')
+      setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
       setProfileTab('account')
@@ -1561,15 +1567,6 @@ export default function GuestPortalPage() {
                                 </div>
                               )}
 
-                              <div className="flex justify-end pt-1">
-                                <Link
-                                  to="/rooms"
-                                  onClick={() => setIsProfileDropdownOpen(false)}
-                                  className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 hover:text-emerald-950 hover:underline"
-                                >
-                                  Book Again &rarr;
-                                </Link>
-                              </div>
                             </div>
                           )}
                         </div>
@@ -1910,6 +1907,24 @@ export default function GuestPortalPage() {
                     <p className={`text-[10px] mt-0.5 ${guestTheme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>
                       Update your account password directly. Minimum 6 characters required.
                     </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase font-bold text-slate-400 mb-1">
+                      Current Password
+                    </label>
+                    <input
+                      type="password"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      placeholder="Enter current password"
+                      required
+                      className={`w-full px-3 py-2 text-xs rounded-xl border focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono ${
+                        guestTheme === 'dark'
+                          ? 'bg-slate-900 border-slate-700 text-white placeholder:text-slate-600'
+                          : 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-400'
+                      }`}
+                    />
                   </div>
 
                   <div>
