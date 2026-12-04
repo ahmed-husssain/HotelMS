@@ -381,7 +381,7 @@ export default function ArrivalsList({
                   {departingRooms.map((room) => {
                     const incidentalsCount = room.incidentals ? room.incidentals.length : 0
                     const incidentalsSum = room.incidentals
-                      ? room.incidentals.reduce((sum, item) => sum + (item.amount || 0), 0)
+                      ? room.incidentals.reduce((sum, item) => sum + Number(item.price ?? item.amount ?? 0), 0)
                       : 0
 
                     return (
@@ -474,7 +474,7 @@ export default function ArrivalsList({
               {departingRooms.map((room) => {
                 const incidentalsCount = room.incidentals ? room.incidentals.length : 0
                 const incidentalsSum = room.incidentals
-                  ? room.incidentals.reduce((sum, item) => sum + (item.amount || 0), 0)
+                  ? room.incidentals.reduce((sum, item) => sum + Number(item.price ?? item.amount ?? 0), 0)
                   : 0
                 const checkInFormatted = formatStayDate(room.checkIn, '01 Dec')
                 const checkOutFormatted = formatStayDate(room.checkOut, 'Today')

@@ -150,7 +150,7 @@ const DINING_MENU = [
     price: 4800,
     timeEst: '35 mins',
     tag: 'Chef Special',
-    image: '/Images/estate/coastal-dining.webp',
+    image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=80',
   },
   {
     id: 'dining-3',
@@ -160,7 +160,7 @@ const DINING_MENU = [
     price: 3200,
     timeEst: '20 mins',
     tag: 'Morning',
-    image: '/Images/estate/clifftop-sanctuary.webp',
+    image: 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=800&q=80',
   },
   {
     id: 'dining-4',
@@ -170,7 +170,7 @@ const DINING_MENU = [
     price: 1600,
     timeEst: '15 mins',
     tag: 'Fresh',
-    image: '/Images/estate/private-beach.webp',
+    image: 'https://images.unsplash.com/photo-1519996529931-28324d5a630e?auto=format&fit=crop&w=800&q=80',
   },
   {
     id: 'dining-5',
@@ -180,7 +180,7 @@ const DINING_MENU = [
     price: 1200,
     timeEst: '10 mins',
     tag: 'Beverage',
-    image: '/Images/estate/wellness-spa.webp',
+    image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=800&q=80',
   },
 ]
 
@@ -286,7 +286,7 @@ const BUTLER_SERVICES = [
     description: 'Direct helicopter ride between the hotel helipad and the airport.',
     price: 25000,
     timeEst: 'Scheduled Flight',
-    image: '/Images/concierge/coastal-helipad.webp',
+    image: 'https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&w=800&q=80',
   },
   {
     id: 'concierge-3',
@@ -295,7 +295,7 @@ const BUTLER_SERVICES = [
     description: 'Private evening boat ride along the coast with light refreshments.',
     price: 35000,
     timeEst: '17:00 – 19:00 PKT',
-    image: '/Images/concierge/sunset-boat-tour.webp',
+    image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80',
   },
   {
     id: 'concierge-4',
@@ -304,7 +304,7 @@ const BUTLER_SERVICES = [
     description: 'Private outdoor bonfire setup with warm blankets and herbal tea.',
     price: 8500,
     timeEst: 'Evening Setup',
-    image: '/Images/concierge/stargazing-firepit.webp',
+    image: 'https://images.unsplash.com/photo-1475483768296-6163e08872a1?auto=format&fit=crop&w=800&q=80',
   },
 ]
 
