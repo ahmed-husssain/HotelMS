@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 
 export default function RoomRack({
   rooms = [],
@@ -9,6 +9,7 @@ export default function RoomRack({
   onOpenInvoice,
   searchQuery = '',
 }) {
+  const [detailRoom, setDetailRoom] = useState(null)
   const q = searchQuery.toLowerCase().trim()
 
   const availableCount = rooms.filter((r) => r.status === 'AVAILABLE').length
@@ -339,14 +340,23 @@ export default function RoomRack({
                             </div>
                           )}
                           {isAvailable && (
-                            <button
-                              type="button"
-                              onClick={() => onOpenCheckIn(room)}
-                              className="px-3.5 py-1 bg-emerald-900 hover:bg-emerald-950 text-white text-[10px] font-mono uppercase font-bold tracking-wider rounded-[2px] transition-all cursor-pointer shadow-xs hover:shadow-md active:scale-[0.98] min-h-[34px] inline-flex items-center gap-1.5"
-                            >
-                              <span>Check-In Guest</span>
-                              <span className="text-xs leading-none">&rarr;</span>
-                            </button>
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setDetailRoom(room)}
+                                className="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-[10px] font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer min-h-[34px]"
+                              >
+                                View Details
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onOpenCheckIn(room)}
+                                className="px-3.5 py-1 bg-emerald-900 hover:bg-emerald-950 text-white text-[10px] font-mono uppercase font-bold tracking-wider rounded-[2px] transition-all cursor-pointer shadow-xs hover:shadow-md active:scale-[0.98] min-h-[34px] inline-flex items-center gap-1.5"
+                              >
+                                <span>Check-In Guest</span>
+                                <span className="text-xs leading-none">&rarr;</span>
+                              </button>
+                            </div>
                           )}
                           {!isOccupied && !isAvailable && (
                             <span
@@ -473,6 +483,86 @@ export default function RoomRack({
           </>
         )}
       </div>
+
+      {/* Quick Suite Details Modal for Receptionist */}
+      {detailRoom && (
+        <div
+          onClick={() => setDetailRoom(null)}
+          className="fixed inset-0 z-50 bg-slate-950/65 flex items-center justify-center p-4 cursor-pointer"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#FAF8F5] border border-slate-300 rounded-[3px] shadow-2xl max-w-md w-full p-6 space-y-4 cursor-default font-mono text-xs"
+          >
+            <div className="flex items-start justify-between border-b border-slate-200 pb-3">
+              <div>
+                <span className="text-[10px] uppercase tracking-widest text-emerald-900 font-bold block">
+                  {detailRoom.tier || 'LUXURY SUITE'}
+                </span>
+                <h3 className="font-serif-grand text-xl font-bold text-slate-900 mt-0.5">
+                  {detailRoom.roomNumber} &bull; {detailRoom.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailRoom(null)}
+                className="w-8 h-8 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-900 text-lg cursor-pointer"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div className="bg-white border border-slate-200 divide-y divide-slate-200">
+              <div className="grid grid-cols-2 divide-x divide-slate-200">
+                <div className="p-3">
+                  <span className="text-[10px] text-slate-400 uppercase block">Nightly Rate</span>
+                  <strong className="text-slate-900 text-sm">PKR {(detailRoom.nightlyRate || 0).toLocaleString()}</strong>
+                </div>
+                <div className="p-3">
+                  <span className="text-[10px] text-slate-400 uppercase block">Location &amp; Floor</span>
+                  <strong className="text-slate-900">{detailRoom.city || 'Sindh'} &bull; Floor {detailRoom.floor || 1}</strong>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 divide-x divide-slate-200">
+                <div className="p-3">
+                  <span className="text-[10px] text-slate-400 uppercase block">Dimensions</span>
+                  <strong className="text-slate-800">{detailRoom.dimensions || '150 m²'}</strong>
+                </div>
+                <div className="p-3">
+                  <span className="text-[10px] text-slate-400 uppercase block">Max Capacity</span>
+                  <strong className="text-slate-800">{detailRoom.capacity?.adults || 2} Adults, {detailRoom.capacity?.children || 0} Children</strong>
+                </div>
+              </div>
+              {detailRoom.description && (
+                <div className="p-3 text-[11px] text-slate-600 leading-relaxed">
+                  {detailRoom.description}
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDetailRoom(null)}
+                className="px-4 py-2 text-xs uppercase font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const r = detailRoom
+                  setDetailRoom(null)
+                  onOpenCheckIn(r)
+                }}
+                className="px-4 py-2 bg-emerald-900 hover:bg-emerald-950 text-white text-xs font-bold uppercase tracking-wider rounded-[2px] cursor-pointer"
+              >
+                Check-In Guest &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
