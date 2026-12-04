@@ -387,6 +387,7 @@ export default function GuestPortalPage() {
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false)
   const [profileTab, setProfileTab] = useState('account') // 'account' | 'orders' | 'history' | 'theme' | 'password'
   const [pastStays, setPastStays] = useState([])
+  const [expandedPastStayRef, setExpandedPastStayRef] = useState(null)
   const profileDropdownRef = useRef(null)
 
   // Password Management State (Streamlined Direct Update for Authenticated Guest)
@@ -1443,49 +1444,135 @@ export default function GuestPortalPage() {
                 </button>
               </div>
 
-              {/* TAB 1: ACCOUNT OVERVIEW */}
+              {/* TAB: PAST STAYS HISTORY */}
               {profileTab === 'history' && (
-                <div className="space-y-2.5 font-mono text-xs max-h-64 overflow-y-auto pr-1 animate-in fade-in duration-150">
+                <div className="space-y-2.5 font-mono text-xs max-h-72 overflow-y-auto pr-1 animate-in fade-in duration-150">
                   {pastStays.length === 0 ? (
                     <div className="p-4 text-center text-slate-400 border border-dashed border-slate-200 rounded-xl">
                       No completed past stays found yet.
                     </div>
                   ) : (
-                    pastStays.map((stay) => (
-                      <div
-                        key={stay.bookingRef}
-                        className={`p-3 rounded-xl border space-y-2 ${
-                          guestTheme === 'dark' ? 'bg-slate-900/60 border-slate-800' : 'bg-slate-50 border-slate-200/80'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <strong className={guestTheme === 'dark' ? 'text-white' : 'text-slate-900'}>
-                            {stay.roomNumber} &bull; {stay.suiteName}
-                          </strong>
-                          <span className="text-[10px] px-2 py-0.5 rounded bg-slate-200/70 text-slate-700 font-bold">
-                            {stay.bookingRef}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between text-[11px] text-slate-500">
-                          <span>
-                            {new Date(stay.checkInDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })} &rarr;{' '}
-                            {new Date(stay.checkOutDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
-                          </span>
-                          <strong className="text-emerald-700">PKR {(stay.totalAmount || 0).toLocaleString()}</strong>
-                        </div>
-                        {stay.incidentals?.length > 0 && (
-                          <div className="pt-1.5 border-t border-slate-200/60 text-[10px] text-slate-500 space-y-0.5">
-                            <span className="uppercase font-bold block text-slate-400">Ordered Services ({stay.incidentals.length}):</span>
-                            {stay.incidentals.map((inc, idx) => (
-                              <div key={idx} className="flex justify-between">
-                                <span>{inc.title}</span>
-                                <span>PKR {Number(inc.price ?? inc.amount ?? 0).toLocaleString()}</span>
+                    pastStays.map((stay, idx) => {
+                      const isExpanded = expandedPastStayRef ? expandedPastStayRef === stay.bookingRef : idx === 0
+                      const extrasSum = (stay.incidentals || []).reduce(
+                        (s, item) => s + Number(item.price ?? item.amount ?? 0),
+                        0
+                      )
+                      return (
+                        <div
+                          key={stay.bookingRef}
+                          className={`rounded-xl border overflow-hidden transition-colors ${
+                            guestTheme === 'dark' ? 'bg-slate-900/60 border-slate-800' : 'bg-white border-slate-200/90'
+                          }`}
+                        >
+                          {/* Clickable Summary Header */}
+                          <button
+                            type="button"
+                            onClick={() => setExpandedPastStayRef(isExpanded ? '__none__' : stay.bookingRef)}
+                            className={`w-full text-left p-3 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                              guestTheme === 'dark' ? 'hover:bg-slate-800/50' : 'hover:bg-slate-50'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <strong className={guestTheme === 'dark' ? 'text-white' : 'text-slate-900'}>
+                                  {stay.roomNumber} &bull; {stay.suiteName}
+                                </strong>
+                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold uppercase">
+                                  Completed
+                                </span>
                               </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))
+                              <div className="text-[10px] text-slate-400 mt-0.5">
+                                {stay.city || 'Stayza'} &bull;{' '}
+                                {new Date(stay.checkInDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })} &rarr;{' '}
+                                {new Date(stay.checkOutDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} ({stay.numberOfNights || 1}N)
+                              </div>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <strong className="text-emerald-700 block text-[11px]">
+                                PKR {(stay.totalAmount || 0).toLocaleString()}
+                              </strong>
+                              <span className="text-[9px] text-slate-400 uppercase tracking-wider">
+                                {isExpanded ? 'Hide ▴' : 'Details ▾'}
+                              </span>
+                            </div>
+                          </button>
+
+                          {/* Expanded Details & Ordered Services Table */}
+                          {isExpanded && (
+                            <div className={`border-t p-3 space-y-3 ${guestTheme === 'dark' ? 'border-slate-800 bg-slate-950/40' : 'border-slate-200/80 bg-slate-50/50'}`}>
+                              {/* Structured Stay Metadata Grid */}
+                              <div className={`grid grid-cols-2 divide-x border rounded-lg overflow-hidden text-[10px] ${
+                                guestTheme === 'dark' ? 'border-slate-800 divide-slate-800 bg-slate-900/50' : 'border-slate-200 divide-slate-200 bg-white'
+                              }`}>
+                                <div className="p-2">
+                                  <span className="text-slate-400 block uppercase">Folio Ref</span>
+                                  <strong className={guestTheme === 'dark' ? 'text-slate-200' : 'text-slate-800'}>{stay.bookingRef}</strong>
+                                </div>
+                                <div className="p-2">
+                                  <span className="text-slate-400 block uppercase">Suite Tier</span>
+                                  <strong className="text-slate-600 dark:text-slate-300 truncate block">{stay.tier || 'Luxury Suite'}</strong>
+                                </div>
+                              </div>
+
+                              {/* Ordered Services Table */}
+                              {stay.incidentals?.length > 0 ? (
+                                <div className={`border rounded-lg overflow-hidden ${guestTheme === 'dark' ? 'border-slate-800' : 'border-slate-200 bg-white'}`}>
+                                  <table className="w-full text-left text-[10px] font-mono">
+                                    <thead className={guestTheme === 'dark' ? 'bg-slate-900 text-slate-400 border-b border-slate-800' : 'bg-slate-100/80 text-slate-500 border-b border-slate-200'}>
+                                      <tr>
+                                        <th className="py-1.5 px-2.5 uppercase">Ordered Service</th>
+                                        <th className="py-1.5 px-2 uppercase">Type</th>
+                                        <th className="py-1.5 px-2.5 text-right uppercase">Amount</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody className={guestTheme === 'dark' ? 'divide-y divide-slate-800' : 'divide-y divide-slate-100'}>
+                                      {stay.incidentals.map((inc, sIdx) => (
+                                        <tr key={sIdx}>
+                                          <td className={`py-1.5 px-2.5 font-semibold ${guestTheme === 'dark' ? 'text-slate-200' : 'text-slate-800'}`}>
+                                            {inc.title}
+                                          </td>
+                                          <td className="py-1.5 px-2 text-slate-400 uppercase text-[9px]">
+                                            {inc.category || 'Service'}
+                                          </td>
+                                          <td className={`py-1.5 px-2.5 text-right font-semibold ${guestTheme === 'dark' ? 'text-slate-200' : 'text-slate-900'}`}>
+                                            PKR {Number(inc.price ?? inc.amount ?? 0).toLocaleString()}
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                    <tfoot className={guestTheme === 'dark' ? 'bg-slate-900/70 border-t border-slate-800' : 'bg-slate-50 border-t border-slate-200'}>
+                                      <tr>
+                                        <td colSpan="2" className="py-1.5 px-2.5 text-[9px] uppercase font-bold text-slate-500">
+                                          Total Services ({stay.incidentals.length})
+                                        </td>
+                                        <td className="py-1.5 px-2.5 text-right font-bold text-emerald-700">
+                                          PKR {extrasSum.toLocaleString()}
+                                        </td>
+                                      </tr>
+                                    </tfoot>
+                                  </table>
+                                </div>
+                              ) : (
+                                <div className="text-[10px] text-slate-400 italic px-1">
+                                  No extra services ordered during this stay.
+                                </div>
+                              )}
+
+                              <div className="flex justify-end pt-1">
+                                <Link
+                                  to="/rooms"
+                                  onClick={() => setIsProfileDropdownOpen(false)}
+                                  className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 hover:text-emerald-950 hover:underline"
+                                >
+                                  Book Again &rarr;
+                                </Link>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })
                   )}
                 </div>
               )}
