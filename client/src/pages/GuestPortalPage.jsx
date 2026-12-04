@@ -963,8 +963,12 @@ export default function GuestPortalPage() {
     setTimeout(() => setWifiCopied(false), 2500)
   }
 
-  // Valet Vehicle Retrieval
+  // Valet Vehicle Retrieval (Checked-In Guests Only)
   const handleRequestValet = () => {
+    if (!isCheckedIn) {
+      toast.info('Valet service unlocks after Front Desk check-in.', 'Check-In Required')
+      return
+    }
     if (valetRequested) return
     setValetRequested(true)
     requestGuestService(
@@ -978,9 +982,13 @@ export default function GuestPortalPage() {
     setTimeout(() => setValetRequested(false), 8000)
   }
 
-  // Express Checkout Request
+  // Express Checkout Request (Checked-In Guests Only, Single Request Guard)
   const handleRequestCheckout = async () => {
-    if (isCheckingOut) return
+    if (!isCheckedIn) {
+      toast.info('Checkout is only available after you check in at Front Desk.', 'Check-In Required')
+      return
+    }
+    if (isCheckingOut || expressCheckoutNotice || currentBooking.status === 'CHECKOUT_REQUESTED') return
     setIsCheckingOut(true)
     try {
       await requestStayCheckout(currentBooking.bookingRef)
@@ -1800,15 +1808,12 @@ export default function GuestPortalPage() {
             </div>
           )}
 
-          {/* Express Checkout Toast */}
+          {/* Express Checkout Notice (Clean Minimal Luxury Bar) */}
           {expressCheckoutNotice && (
-            <div className="p-3 bg-slate-900 text-[#FFF0CA] text-xs font-mono flex items-center justify-between rounded-[2px] shadow-lg border border-slate-800 animate-fade-in">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0" />
-                <span>Express Check-out initiated. Butler &amp; Valet dispatched to Suite 301.</span>
-              </div>
-              <span className="text-[10px] text-amber-400 uppercase tracking-widest font-bold">
-                FRONT DESK NOTIFIED
+            <div className="px-4 py-3 bg-[#0E1201] text-[#FFF0CA] text-xs font-mono flex flex-wrap items-center justify-between gap-2 rounded-lg shadow-sm border border-slate-800 animate-fade-in">
+              <span>Express Check-out initiated. Butler &amp; Valet dispatched to {currentBooking.roomNumber || 'your suite'}.</span>
+              <span className="px-2 py-0.5 bg-amber-400/15 border border-amber-400/30 text-amber-300 rounded text-[10px] uppercase tracking-widest font-bold">
+                Front Desk Notified
               </span>
             </div>
           )}
@@ -2860,15 +2865,17 @@ export default function GuestPortalPage() {
                   </button>
                   <button
                     type="button"
-                    disabled={isCheckingOut}
+                    disabled={!isCheckedIn || isCheckingOut || expressCheckoutNotice || currentBooking.status === 'CHECKOUT_REQUESTED'}
                     onClick={handleRequestCheckout}
-                    className="touch-target px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-[#FFF0CA] font-mono text-xs uppercase font-bold tracking-wider rounded-lg transition-colors cursor-pointer shadow-sm active:scale-95 flex items-center gap-1.5 disabled:opacity-75 disabled:cursor-not-allowed"
+                    className="touch-target px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-[#FFF0CA] font-mono text-xs uppercase font-bold tracking-wider rounded-lg transition-colors cursor-pointer shadow-sm active:scale-95 flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {isCheckingOut ? (
                       <>
                         <span className="w-3.5 h-3.5 border-2 border-[#FFF0CA] border-t-transparent rounded-full animate-spin shrink-0" />
                         <span>Notifying Front Desk...</span>
                       </>
+                    ) : expressCheckoutNotice || currentBooking.status === 'CHECKOUT_REQUESTED' ? (
+                      <span>Checkout Requested ✓</span>
                     ) : (
                       <>
                         <span>Request Checkout</span>
