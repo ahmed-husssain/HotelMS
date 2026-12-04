@@ -1377,26 +1377,28 @@ export default function GuestPortalPage() {
                 >
                   Account
                 </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={profileTab === 'orders'}
-                  onClick={() => setProfileTab('orders')}
-                  className={`flex-1 py-1.5 sm:py-2 px-1 text-center rounded-lg transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1 ${
-                    profileTab === 'orders'
-                      ? guestTheme === 'dark'
-                        ? 'bg-slate-800 text-white shadow-xs'
-                        : 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <span>Orders</span>
-                  {orderedServices?.length > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-slate-900 text-[#FAF8F5] font-bold">
-                      {orderedServices.length}
-                    </span>
-                  )}
-                </button>
+                {!isCheckedOut && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={profileTab === 'orders'}
+                    onClick={() => setProfileTab('orders')}
+                    className={`flex-1 py-1.5 sm:py-2 px-1 text-center rounded-lg transition-all cursor-pointer whitespace-nowrap flex items-center justify-center gap-1 ${
+                      profileTab === 'orders'
+                        ? guestTheme === 'dark'
+                          ? 'bg-slate-800 text-white shadow-xs'
+                          : 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <span>Orders</span>
+                    {orderedServices?.length > 0 && (
+                      <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-slate-900 text-[#FAF8F5] font-bold">
+                        {orderedServices.length}
+                      </span>
+                    )}
+                  </button>
+                )}
                 <button
                   type="button"
                   role="tab"
@@ -1595,50 +1597,71 @@ export default function GuestPortalPage() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400 text-[10px] uppercase">RESERVATION REF</span>
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400 text-right">
-                        {currentBooking.bookingRef || 'TH-301-4575'}
+                      <span className="text-slate-400 text-[10px] uppercase">
+                        {isCheckedOut ? 'STAY STATUS' : 'RESERVATION REF'}
+                      </span>
+                      <span className={`font-bold text-right ${isCheckedOut ? 'text-slate-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                        {isCheckedOut ? 'Checked Out (No Active Stay)' : currentBooking.bookingRef || 'TH-301-4575'}
                       </span>
                     </div>
                   </div>
 
-                  {/* In-Residence Information */}
-                  <div className={`p-3 rounded-xl space-y-1.5 border ${
-                    guestTheme === 'dark' ? 'bg-amber-950/20 border-amber-900/40 text-amber-200' : 'bg-amber-50/60 border-amber-200/80'
-                  }`}>
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-400 font-semibold">ASSIGNED SUITE</span>
-                      <span className="font-bold">
-                        {currentBooking.roomNumber || 'Suite 301'} &bull; {currentBooking.residence?.name || 'The Horizon Penthouse'}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] gap-2">
-                      <span className="text-slate-400 font-semibold shrink-0">STAY DURATION</span>
-                      <span className="text-right">
-                        {currentBooking.checkIn} – {currentBooking.checkOut} ({currentBooking.nights} Nights)
-                      </span>
-                    </div>
-                  </div>
+                  {/* In-Residence Information (Active Stay Only) */}
+                  {!isCheckedOut ? (
+                    <>
+                      <div className={`p-3 rounded-xl space-y-1.5 border ${
+                        guestTheme === 'dark' ? 'bg-amber-950/20 border-amber-900/40 text-amber-200' : 'bg-amber-50/60 border-amber-200/80'
+                      }`}>
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-slate-400 font-semibold">ASSIGNED SUITE</span>
+                          <span className="font-bold">
+                            {currentBooking.roomNumber || 'Suite 301'} &bull; {currentBooking.residence?.name || 'The Horizon Penthouse'}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] gap-2">
+                          <span className="text-slate-400 font-semibold shrink-0">STAY DURATION</span>
+                          <span className="text-right">
+                            {currentBooking.checkIn} – {currentBooking.checkOut} ({currentBooking.nights} Nights)
+                          </span>
+                        </div>
+                      </div>
 
-                  {/* Orders & Requests Quick Access */}
-                  <div
-                    onClick={() => setProfileTab('orders')}
-                    className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all active:scale-[0.99] ${
-                      guestTheme === 'dark'
-                        ? 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
-                        : 'bg-slate-50 border-slate-200/80 hover:border-slate-300'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
-                        Orders &amp; Requests
-                      </span>
+                      {/* Orders & Requests Quick Access */}
+                      <div
+                        onClick={() => setProfileTab('orders')}
+                        className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all active:scale-[0.99] ${
+                          guestTheme === 'dark'
+                            ? 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
+                            : 'bg-slate-50 border-slate-200/80 hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
+                            Orders &amp; Requests
+                          </span>
                       <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-bold">
                         {orderedServices?.length || 0} active
                       </span>
                     </div>
                     <span className="text-xs font-mono text-slate-400">&rarr;</span>
                   </div>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setProfileTab('history')}
+                      className={`w-full p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
+                        guestTheme === 'dark'
+                          ? 'bg-slate-900/60 border-slate-800 hover:border-slate-700 text-slate-200'
+                          : 'bg-slate-50 border-slate-200/80 hover:border-slate-300 text-slate-800'
+                      }`}
+                    >
+                      <span className="text-[10px] uppercase font-bold tracking-wider">
+                        View Past Stays &amp; Receipts
+                      </span>
+                      <span className="text-xs font-mono text-slate-400">&rarr;</span>
+                    </button>
+                  )}
 
                   {/* Actions */}
                   <div className="space-y-2 pt-1">
