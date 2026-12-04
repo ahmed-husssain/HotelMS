@@ -315,9 +315,16 @@ input[type="number"] {
   border-color: #1E293B !important;
   color: #F8FAFC !important;
 }
-.stayza-guest-dark .bg-slate-50 {
-  background-color: rgba(30, 41, 59, 0.5) !important;
+.stayza-guest-dark .bg-slate-50,
+.stayza-guest-dark .bg-slate-100 {
+  background-color: rgba(30, 41, 59, 0.75) !important;
+  color: #E2E8F0 !important;
 }
+.stayza-guest-dark .bg-slate-900,
+.stayza-guest-dark .bg-\[\#0E1201\] {
+  border: 1px solid #475569 !important;
+}
+.stayza-guest-dark .text-slate-950,
 .stayza-guest-dark .text-slate-900,
 .stayza-guest-dark .text-slate-800 {
   color: #F8FAFC !important;
