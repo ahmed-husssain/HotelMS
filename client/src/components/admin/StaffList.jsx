@@ -201,7 +201,7 @@ export default function StaffList({
   // Open Edit Modal with pre-filled staff data
   const handleOpenEdit = (staff) => {
     setErrorMsg('')
-    setEditStaffId(staff.id)
+    setEditStaffId(staff._id || staff.id)
     setEditName(staff.name || '')
     setEditEmail(staff.email || '')
     setEditRole(staff.role || 'receptionist')
