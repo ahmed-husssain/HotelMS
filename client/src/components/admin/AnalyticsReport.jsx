@@ -520,37 +520,27 @@ export default function AnalyticsReport({ rooms = [] }) {
             </span>
           </div>
 
-          {/* Clean 4-State Lifecycle Breakdown (No emoji dots, clean luxury typography) */}
-          <div className="pt-3 border-t border-slate-100 text-[11px] font-mono space-y-1.5 text-slate-600">
-            <div className="flex items-center justify-between">
-              <span className="text-slate-700">Completed Stays:</span>
-              <span className="font-bold text-emerald-900 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded text-[11px]">
-                {bookingFunnel.confirmedStays ?? 0}
-              </span>
+          {/* Clean 2x2 Compact Lifecycle Breakdown */}
+          <div className="pt-3 border-t border-slate-100 text-[10px] font-mono space-y-2 text-slate-600">
+            <div className="grid grid-cols-2 gap-1.5">
+              <div className="flex items-center justify-between px-2 py-1 bg-emerald-50 border border-emerald-200/80 rounded">
+                <span className="text-emerald-900">Completed</span>
+                <strong className="text-emerald-950">{bookingFunnel.confirmedStays ?? 0}</strong>
+              </div>
+              <div className="flex items-center justify-between px-2 py-1 bg-amber-50 border border-amber-200/80 rounded">
+                <span className="text-amber-900">Pending</span>
+                <strong className="text-amber-950">{bookingFunnel.pendingHolds ?? 0}</strong>
+              </div>
+              <div className="flex items-center justify-between px-2 py-1 bg-rose-50 border border-rose-200/80 rounded">
+                <span className="text-rose-900">Cancelled</span>
+                <strong className="text-rose-950">{bookingFunnel.cancelledBookings ?? 0}</strong>
+              </div>
+              <div className="flex items-center justify-between px-2 py-1 bg-slate-100 border border-slate-200 rounded">
+                <span className="text-slate-700">Expired</span>
+                <strong className="text-slate-900">{bookingFunnel.expiredHolds ?? 0}</strong>
+              </div>
             </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-slate-700">Pending Holds (5-Min):</span>
-              <span className="font-bold text-amber-900 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded text-[11px]">
-                {bookingFunnel.pendingHolds ?? 0}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-slate-700">Cancelled Bookings:</span>
-              <span className="font-bold text-rose-900 bg-rose-50 border border-rose-200/80 px-2 py-0.5 rounded text-[11px]">
-                {bookingFunnel.cancelledBookings ?? 0}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-slate-700">Expired Holds:</span>
-              <span className="font-bold text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded text-[11px]">
-                {bookingFunnel.expiredHolds ?? 0}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px] text-slate-400">
+            <div className="flex items-center justify-between text-[10px] text-slate-400">
               <span>Total Holds Initiated:</span>
               <span className="font-bold text-slate-900">{bookingFunnel.totalHoldsInitiated ?? 0}</span>
             </div>
