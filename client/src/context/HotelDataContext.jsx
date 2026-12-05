@@ -299,28 +299,7 @@ export function HotelDataProvider({ children }) {
   const [deskPayments, setDeskPayments] = useState(() => {
     try {
       const saved = localStorage.getItem('stayza_hotel_desk_payments')
-      return saved ? JSON.parse(saved) : [
-        {
-          id: 'PAY-1001',
-          time: '09:30 AM',
-          type: 'INCIDENTAL_SETTLEMENT',
-          method: 'CASH',
-          amount: 25000,
-          roomNumber: 'Suite 301',
-          guest: 'Dr. Tariq Khan',
-          notes: 'Helipad chauffeur transfer cash settlement',
-        },
-        {
-          id: 'PAY-1002',
-          time: '11:15 AM',
-          type: 'CHECKOUT_SETTLEMENT',
-          method: 'CARD_POS',
-          amount: 65000,
-          roomNumber: 'Suite 202',
-          guest: 'Faraz Ahmed',
-          notes: 'Standard suite checkout card settlement',
-        },
-      ]
+      return saved ? JSON.parse(saved) : []
     } catch {
       return []
     }

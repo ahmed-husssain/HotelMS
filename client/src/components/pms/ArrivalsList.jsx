@@ -48,14 +48,17 @@ export default function ArrivalsList({
 
   const [sendingEmailRef, setSendingEmailRef] = useState(null)
   const [emailStatus, setEmailStatus] = useState(null)
+  const [sentReceiptRefs, setSentReceiptRefs] = useState({})
 
   const handleSendArrivalReceipt = async (arr) => {
     const bookingRef = arr.bookingReference || arr.bookingRef || `TH-${arr.roomNumber.replace(/\D/g, '')}-4832`
+    if (sentReceiptRefs[bookingRef]) return
     const targetEmail = arr.guestEmail || arr.email
     setSendingEmailRef(bookingRef)
     setEmailStatus(null)
     try {
       const res = await sendStaffBookingReceipt(bookingRef, targetEmail)
+      setSentReceiptRefs((prev) => ({ ...prev, [bookingRef]: true }))
       setEmailStatus({
         ref: bookingRef,
         success: true,
@@ -190,12 +193,16 @@ export default function ArrivalsList({
                           <div className="inline-flex items-center gap-2">
                             <button
                               type="button"
-                              disabled={sendingEmailRef === (arr.bookingReference || arr.bookingRef)}
+                              disabled={
+                                sendingEmailRef === (arr.bookingReference || arr.bookingRef) ||
+                                Boolean(sentReceiptRefs[arr.bookingReference || arr.bookingRef])
+                              }
                               onClick={() => handleSendArrivalReceipt(arr)}
-                              className={`px-2.5 py-1.5 text-xs font-mono uppercase font-semibold rounded-[2px] border transition-colors cursor-pointer min-h-[38px] flex items-center gap-1.5 ${
-                                emailStatus?.ref === (arr.bookingReference || arr.bookingRef) && emailStatus.success
-                                  ? 'bg-emerald-100 text-emerald-950 border-emerald-300 font-bold'
-                                  : 'bg-white hover:bg-emerald-50 text-slate-700 border-slate-200'
+                              className={`px-2.5 py-1.5 text-xs font-mono uppercase font-semibold rounded-[2px] border transition-colors min-h-[38px] flex items-center gap-1.5 ${
+                                sentReceiptRefs[arr.bookingReference || arr.bookingRef] ||
+                                (emailStatus?.ref === (arr.bookingReference || arr.bookingRef) && emailStatus.success)
+                                  ? 'bg-emerald-100 text-emerald-950 border-emerald-300 font-bold cursor-default'
+                                  : 'bg-white hover:bg-emerald-50 text-slate-700 border-slate-200 cursor-pointer'
                               }`}
                               title="Email official 30% advance deposit receipt PDF to guest"
                             >
@@ -203,9 +210,10 @@ export default function ArrivalsList({
                               <span>
                                 {sendingEmailRef === (arr.bookingReference || arr.bookingRef)
                                   ? 'Sending...'
-                                  : emailStatus?.ref === (arr.bookingReference || arr.bookingRef) && emailStatus.success
+                                  : sentReceiptRefs[arr.bookingReference || arr.bookingRef] ||
+                                    (emailStatus?.ref === (arr.bookingReference || arr.bookingRef) && emailStatus.success)
                                   ? 'Sent ✓'
-                                  : 'Receipt'}
+                                  : 'Send Receipt'}
                               </span>
                             </button>
                             <button

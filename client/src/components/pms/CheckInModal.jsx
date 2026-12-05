@@ -123,12 +123,12 @@ export default function CheckInModal({
         setWalkInError('Guest full name is required.')
         return
       }
-      if (!walkInPhone.trim() || walkInPhone.trim().length < 7) {
-        setWalkInError('Valid contact number is required.')
+      if (!walkInPhone.trim() || walkInPhone.trim().length < 10) {
+        setWalkInError('Valid contact number is required (digits only, min 10 digits).')
         return
       }
-      if (!walkInCnic.trim() || walkInCnic.trim().length < 5) {
-        setWalkInError('National ID / CNIC is required for walk-in check-in.')
+      if (!walkInCnic.trim() || walkInCnic.trim().length !== 13) {
+        setWalkInError('National ID / CNIC must be exactly 13 digits.')
         return
       }
     }
@@ -218,30 +218,34 @@ export default function CheckInModal({
                 <label className="text-[10px] uppercase text-slate-500 font-bold block mb-1">Contact Number *</label>
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  maxLength={13}
                   value={walkInPhone}
-                  onChange={(e) => setWalkInPhone(e.target.value)}
-                  placeholder="+92 300 0000000"
+                  onChange={(e) => setWalkInPhone(e.target.value.replace(/\D/g, '').slice(0, 13))}
+                  placeholder="03001234567"
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
                 />
               </div>
               <div>
-                <label className="text-[10px] uppercase text-slate-500 font-bold block mb-1">National ID / CNIC *</label>
+                <label className="text-[10px] uppercase text-slate-500 font-bold block mb-1">National ID / CNIC (13 Digits) *</label>
                 <input
                   type="text"
+                  inputMode="numeric"
+                  maxLength={13}
                   value={walkInCnic}
-                  onChange={(e) => setWalkInCnic(e.target.value)}
-                  placeholder="42101-1234567-1"
+                  onChange={(e) => setWalkInCnic(e.target.value.replace(/\D/g, '').slice(0, 13))}
+                  placeholder="4210112345671"
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
                 />
               </div>
               <div>
-                <label className="text-[10px] uppercase text-slate-500 font-bold block mb-1">Stay Nights *</label>
+                <label className="text-[10px] uppercase text-slate-500 font-bold block mb-1">Stay Nights (Max 7) *</label>
                 <input
                   type="number"
                   min="1"
-                  max="30"
+                  max="7"
                   value={walkInNights}
-                  onChange={(e) => setWalkInNights(Math.max(1, Number(e.target.value) || 1))}
+                  onChange={(e) => setWalkInNights(Math.min(7, Math.max(1, Number(e.target.value) || 1)))}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
                 />
               </div>

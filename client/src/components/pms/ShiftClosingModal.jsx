@@ -170,7 +170,11 @@ export default function ShiftClosingModal({
                   <div>
                     <span className="font-bold text-slate-900">{pay.roomNumber || 'Front Desk'}</span>
                     <span className="text-slate-500 ml-1.5">({pay.guest || 'Guest'})</span>
-                    <span className="text-slate-400 ml-1.5 text-[10px]">{pay.time}</span>
+                    <span className="text-slate-400 ml-1.5 text-[10px]">
+                      {pay.createdAt
+                        ? `${new Date(pay.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })} · ${pay.time || new Date(pay.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
+                        : (pay.date ? `${pay.date} · ${pay.time}` : pay.time)}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span
