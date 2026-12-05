@@ -583,6 +583,16 @@ export default function FrontDeskPage() {
         onClose={() => setIsCheckInOpen(false)}
         selectedArrival={selectedArrival}
         rooms={rooms}
+        onRequestRushCleaning={(roomNum, guestName) => {
+          if (requestGuestService) {
+            requestGuestService(roomNum, guestName, 'URGENT: Rush Cleaning Requested by Front Desk', 0, 'Housekeeping')
+          }
+          showToast({
+            type: 'info',
+            title: 'Rush Cleaning Dispatched',
+            message: `Priority cleaning alert sent to Housekeeping for ${roomNum}.`,
+          })
+        }}
         onConfirmCheckIn={(arrivalId, targetRoom, options) =>
           checkInGuest(arrivalId, targetRoom, {
             ...options,

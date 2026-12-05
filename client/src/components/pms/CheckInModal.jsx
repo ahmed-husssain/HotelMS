@@ -6,6 +6,7 @@ export default function CheckInModal({
   selectedArrival,
   rooms = [],
   onConfirmCheckIn,
+  onRequestRushCleaning,
 }) {
   const [selectedRoomNumber, setSelectedRoomNumber] = useState('')
   const [rfidKey, setRfidKey] = useState('KF-8921')
@@ -106,8 +107,11 @@ export default function CheckInModal({
   const advancePaid = isWalkIn ? 0 : (selectedArrival.advancePaid || 0)
   const balanceDue = Math.max(0, totalAmount - advancePaid)
 
-  // Available clean suites for upgrade/reassignment
-  const cleanSuites = rooms.filter((r) => r.status === 'AVAILABLE')
+  // Available clean suites in the SAME property branch for upgrade/reassignment
+  const activeLocationId = currentRoom?.locationId || selectedArrival?.locationId
+  const cleanSuites = rooms.filter(
+    (r) => r.status === 'AVAILABLE' && (!activeLocationId || r.locationId === activeLocationId)
+  )
 
   const handleProcess = (e) => {
     e.preventDefault()
@@ -426,8 +430,14 @@ export default function CheckInModal({
                   )}
                   <button
                     type="button"
-                    onClick={() => setRushRequested(true)}
-                    className="px-2.5 py-1.5 bg-amber-700 text-white text-[10px] uppercase font-bold tracking-wider rounded-[2px] cursor-pointer hover:bg-amber-800 transition-colors"
+                    disabled={rushRequested}
+                    onClick={() => {
+                      setRushRequested(true)
+                      if (onRequestRushCleaning) {
+                        onRequestRushCleaning(selectedRoomNumber, selectedArrival?.guest || 'Arriving Guest')
+                      }
+                    }}
+                    className="px-2.5 py-1.5 bg-amber-700 disabled:opacity-75 text-white text-[10px] uppercase font-bold tracking-wider rounded-[2px] cursor-pointer hover:bg-amber-800 transition-colors"
                   >
                     {rushRequested ? '✓ Priority Alert Sent to Housekeeping' : 'Request Rush Cleaning'}
                   </button>
