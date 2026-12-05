@@ -130,6 +130,7 @@ async function getDashboard(req, res) {
           time: inc.time || 'Just now',
           status: inc.status || 'PENDING',
           deliveredBy: inc.deliveredBy || '',
+          isDND: Boolean(b.inStaySettings?.isDND),
           createdAt: inc.createdAt || b.updatedAt,
         })
       }

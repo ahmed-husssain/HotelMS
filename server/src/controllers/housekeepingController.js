@@ -41,10 +41,24 @@ async function getDashboard(req, res) {
     // 4. Fetch live in-house & confirmed guest service requests + privacy (DND) flags
     const inHouseBookings = await Booking.find({ status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKOUT_REQUESTED'] } })
       .populate('room', 'locationId roomNumber')
+      .sort({ updatedAt: -1 })
     const guestRequests = []
     const roomDndMap = {}
+    const activeRoomKeys = new Set()
+
+    // Prioritize active in-house stays (CHECKED_IN / CHECKOUT_REQUESTED) over future CONFIRMED bookings
     for (const b of inHouseBookings) {
-      roomDndMap[b.roomNumber] = Boolean(b.inStaySettings?.isDND)
+      if (b.status === 'CHECKED_IN' || b.status === 'CHECKOUT_REQUESTED') {
+        if (!activeRoomKeys.has(b.roomNumber)) {
+          roomDndMap[b.roomNumber] = Boolean(b.inStaySettings?.isDND)
+          activeRoomKeys.add(b.roomNumber)
+        }
+      }
+    }
+    for (const b of inHouseBookings) {
+      if (!activeRoomKeys.has(b.roomNumber) && !Object.prototype.hasOwnProperty.call(roomDndMap, b.roomNumber)) {
+        roomDndMap[b.roomNumber] = Boolean(b.inStaySettings?.isDND)
+      }
       if (!Array.isArray(b.incidentals)) continue
       for (const inc of b.incidentals) {
         guestRequests.push({
@@ -60,6 +74,7 @@ async function getDashboard(req, res) {
           time: inc.time || 'Just now',
           status: inc.status || 'PENDING',
           deliveredBy: inc.deliveredBy || '',
+          isDND: Boolean(b.inStaySettings?.isDND),
           createdAt: inc.createdAt || b.updatedAt,
         })
       }

@@ -376,13 +376,30 @@ export function HotelDataProvider({ children }) {
       if (!isStaff) return
 
       try {
-        const res = await fetchStaffDashboard()
-        if (isMounted && res.success && res.data) {
+        const [staffOutcome, hkOutcome] = await Promise.allSettled([
+          fetchStaffDashboard(),
+          fetchHousekeepingDashboard(),
+        ])
+
+        const res = staffOutcome.status === 'fulfilled' ? staffOutcome.value : null
+        const hkRes = hkOutcome.status === 'fulfilled' ? hkOutcome.value : null
+        const dndMap = hkRes?.success && hkRes?.data?.roomDndMap && typeof hkRes.data.roomDndMap === 'object'
+          ? hkRes.data.roomDndMap
+          : null
+
+        if (isMounted && res?.success && res?.data) {
           if (res.data.rooms && res.data.rooms.length > 0) {
+            const mergedRooms = dndMap
+              ? res.data.rooms.map((r) =>
+                  Object.prototype.hasOwnProperty.call(dndMap, r.roomNumber)
+                    ? { ...r, isDND: Boolean(dndMap[r.roomNumber]) }
+                    : r
+                )
+              : res.data.rooms
+
             setRooms((prev) => {
-              // Check if any room status changed to trigger live notification
               if (!isInitial && Array.isArray(prev)) {
-                res.data.rooms.forEach((newRoom) => {
+                mergedRooms.forEach((newRoom) => {
                   const oldRoom = prev.find((r) => r.roomNumber === newRoom.roomNumber)
                   if (oldRoom && oldRoom.status !== newRoom.status) {
                     if (newRoom.status === 'AVAILABLE') {
@@ -397,7 +414,7 @@ export function HotelDataProvider({ children }) {
                   }
                 })
               }
-              return res.data.rooms
+              return mergedRooms
             })
           }
           if (res.data.arrivals && res.data.arrivals.length > 0) {
@@ -410,32 +427,24 @@ export function HotelDataProvider({ children }) {
               )
             )
           }
+        } else if (isMounted && dndMap) {
+          setRooms((prev) =>
+            prev.map((r) =>
+              Object.prototype.hasOwnProperty.call(dndMap, r.roomNumber)
+                ? { ...r, isDND: Boolean(dndMap[r.roomNumber]) }
+                : r
+            )
+          )
         }
-      } catch (err) {
-        if (isInitial) {
-          console.warn('[HotelDataContext] Fallback to cached hotel state:', err.message)
-        }
-      }
 
-      try {
-        const hkRes = await fetchHousekeepingDashboard()
-        if (isMounted && hkRes.success && hkRes.data) {
+        if (isMounted && hkRes?.success && hkRes?.data) {
           if (hkRes.data.inventory && hkRes.data.inventory.length > 0) {
             setInventory(hkRes.data.inventory)
           }
-          if (Array.isArray(hkRes.data.guestRequests)) {
+          if (Array.isArray(hkRes.data.guestRequests) && !(res?.success && Array.isArray(res?.data?.guestRequests))) {
             setGuestRequests(
               hkRes.data.guestRequests.map((r) =>
                 pendingDeliveryIdsRef.current.has(r.id) ? { ...r, status: 'DELIVERED' } : r
-              )
-            )
-          }
-          if (hkRes.data.roomDndMap && typeof hkRes.data.roomDndMap === 'object') {
-            setRooms((prev) =>
-              prev.map((r) =>
-                Object.prototype.hasOwnProperty.call(hkRes.data.roomDndMap, r.roomNumber)
-                  ? { ...r, isDND: Boolean(hkRes.data.roomDndMap[r.roomNumber]) }
-                  : r
               )
             )
           }
@@ -456,7 +465,7 @@ export function HotelDataProvider({ children }) {
         }
       } catch (err) {
         if (isInitial) {
-          console.warn('[HotelDataContext] Housekeeping sync fallback:', err.message)
+          console.warn('[HotelDataContext] Fallback to cached hotel state:', err.message)
         }
       }
 
@@ -692,12 +701,22 @@ export function HotelDataProvider({ children }) {
           )
         )
       } else if (type === 'DND_CHANGED') {
+        const nextDnd = Boolean(data.isDND)
+        const targetDigits = String(data.roomNumber || '').replace(/\D/g, '')
         setRooms((prev) =>
           prev.map((r) => {
             const isMatch =
               r.roomNumber === data.roomNumber ||
-              r.roomNumber.replace(/\D/g, '') === String(data.roomNumber).replace(/\D/g, '')
-            return isMatch ? { ...r, isDND: Boolean(data.isDND) } : r
+              (targetDigits && r.roomNumber.replace(/\D/g, '') === targetDigits)
+            return isMatch ? { ...r, isDND: nextDnd } : r
+          })
+        )
+        setGuestRequests((prev) =>
+          prev.map((req) => {
+            const isMatch =
+              req.roomNumber === data.roomNumber ||
+              (targetDigits && String(req.roomNumber || '').replace(/\D/g, '') === targetDigits)
+            return isMatch ? { ...req, isDND: nextDnd } : req
           })
         )
       }

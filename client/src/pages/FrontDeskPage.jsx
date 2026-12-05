@@ -457,16 +457,25 @@ export default function FrontDeskPage() {
               <div className="space-y-3">
                 {/* Mobile View: Vertical Cards */}
                 <div className="sm:hidden space-y-3">
-                  {filteredOrders.map((req) => (
+                  {filteredOrders.map((req) => {
+                    const isRoomDnd = Boolean(req.isDND || rooms.find((r) => r.roomNumber === req.roomNumber)?.isDND)
+                    return (
                     <div
                       key={req.id}
                       className="p-4 bg-[#FAF8F5] border border-slate-200 rounded-[2px] space-y-2.5 text-xs font-mono"
                     >
-                      <div className="flex justify-between items-start">
+                      <div className="flex justify-between items-start gap-2">
                         <div>
-                          <strong className="text-slate-900 font-bold block text-sm">
-                            {req.roomNumber}
-                          </strong>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <strong className="text-slate-900 font-bold block text-sm">
+                              {req.roomNumber}
+                            </strong>
+                            {isRoomDnd && (
+                              <span className="px-1.5 py-0.5 rounded-[2px] text-[9px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
+                                Privacy ON (DND)
+                              </span>
+                            )}
+                          </div>
                           <span className="text-slate-500 text-[11px]">{req.guestName}</span>
                         </div>
                         <span
@@ -500,7 +509,8 @@ export default function FrontDeskPage() {
                         )}
                       </div>
                     </div>
-                  ))}
+                    )
+                  })}
                 </div>
 
                 {/* Desktop View: Full Clean Ledger */}
@@ -518,9 +528,20 @@ export default function FrontDeskPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {filteredOrders.map((req) => (
+                      {filteredOrders.map((req) => {
+                        const isRoomDnd = Boolean(req.isDND || rooms.find((r) => r.roomNumber === req.roomNumber)?.isDND)
+                        return (
                         <tr key={req.id} className="hover:bg-slate-50/60 transition-colors">
-                          <td className="py-3 px-4 font-bold text-slate-900">{req.roomNumber}</td>
+                          <td className="py-3 px-4 font-bold text-slate-900">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span>{req.roomNumber}</span>
+                              {isRoomDnd && (
+                                <span className="px-1.5 py-0.5 rounded-[2px] text-[9px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
+                                  DND
+                                </span>
+                              )}
+                            </div>
+                          </td>
                           <td className="py-3 px-4 text-slate-700">{req.guestName}</td>
                           <td className="py-3 px-4 text-slate-900 font-medium">
                             <span className="block">{req.request || req.title}</span>
@@ -567,7 +588,8 @@ export default function FrontDeskPage() {
                             )}
                           </td>
                         </tr>
-                      ))}
+                        )
+                      })}
                     </tbody>
                   </table>
                 </div>

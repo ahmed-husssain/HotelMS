@@ -80,7 +80,7 @@ function getElapsedLabel(req) {
   return mins > 0 ? `${hrs}h ${mins}m ago` : `${hrs}h ago`
 }
 
-export default function GuestRequests({ requests = [], onMarkDelivered, defaultCity = 'all' }) {
+export default function GuestRequests({ requests = [], rooms = [], onMarkDelivered, defaultCity = 'all' }) {
   const [selectedCity, setSelectedCity] = useState(defaultCity === 'sindh-coast' ? 'sindh' : defaultCity)
   const [statusFilter, setStatusFilter] = useState('ALL') // 'ALL' | 'PENDING' | 'DELIVERED'
   const [timeSort, setTimeSort] = useState('OLDEST') // 'OLDEST' (FIFO) | 'NEWEST'
@@ -224,6 +224,7 @@ export default function GuestRequests({ requests = [], onMarkDelivered, defaultC
           <div className="md:hidden divide-y divide-slate-100 bg-white">
             {filteredRequests.map((req) => {
               const isPending = req.status === 'PENDING'
+              const isRoomDnd = Boolean(req.isDND || rooms.find((r) => r.roomNumber === req.roomNumber)?.isDND)
               return (
                 <div
                   key={req.id}
@@ -237,6 +238,11 @@ export default function GuestRequests({ requests = [], onMarkDelivered, defaultC
                       <span className="font-bold text-slate-900 text-sm tracking-tight shrink-0">
                         {req.roomNumber}
                       </span>
+                      {isRoomDnd && (
+                        <span className="px-1.5 py-0.5 rounded-[2px] text-[9px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
+                          Privacy ON (DND)
+                        </span>
+                      )}
                       <span className="text-slate-300 shrink-0">&bull;</span>
                       <span className="text-slate-700 font-medium truncate">
                         {req.guestName}
@@ -299,13 +305,22 @@ export default function GuestRequests({ requests = [], onMarkDelivered, defaultC
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-sans-clean text-xs">
-                {filteredRequests.map((req) => (
+                {filteredRequests.map((req) => {
+                  const isRoomDnd = Boolean(req.isDND || rooms.find((r) => r.roomNumber === req.roomNumber)?.isDND)
+                  return (
                   <tr key={req.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="py-3.5 px-5 font-mono font-bold text-slate-500 whitespace-nowrap">{req.id}</td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
-                      <span className="px-2 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono font-bold text-slate-900">
-                        {req.roomNumber}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="px-2 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono font-bold text-slate-900">
+                          {req.roomNumber}
+                        </span>
+                        {isRoomDnd && (
+                          <span className="px-1.5 py-0.5 rounded-[2px] text-[9px] font-mono font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
+                            DND
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="py-3.5 px-4 font-mono font-semibold text-slate-600 whitespace-nowrap">{getCityDisplay(req)}</td>
                     <td className="py-3.5 px-4 font-medium text-slate-800 whitespace-nowrap">{req.guestName}</td>
@@ -343,7 +358,8 @@ export default function GuestRequests({ requests = [], onMarkDelivered, defaultC
                       )}
                     </td>
                   </tr>
-                ))}
+                  )
+                })}
               </tbody>
             </table>
           </div>

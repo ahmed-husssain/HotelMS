@@ -265,6 +265,7 @@ export default function HousekeepingPage() {
         {activeTab === 'REQUESTS' && (
           <GuestRequests
             requests={guestRequests}
+            rooms={rooms}
             onMarkDelivered={markServiceDelivered}
             defaultCity={selectedLocation}
           />
