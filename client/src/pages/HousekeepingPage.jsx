@@ -59,6 +59,7 @@ export default function HousekeepingPage() {
 
   const handleOpenRoomTicket = (roomNumber) => {
     setPrefilledRoomNumber(roomNumber)
+    setActiveTab('MAINTENANCE')
     setIsNewTicketModalOpen(true)
   }
 
