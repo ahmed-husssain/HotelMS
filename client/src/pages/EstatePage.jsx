@@ -115,7 +115,7 @@ function CasaMomoParallaxImage({
           <div className="w-8 h-8 rounded-full border border-white/10 border-t-[#D8D2C2] animate-spin mb-3" />
           <div className="flex items-center gap-2">
             <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#D8D2C2]/85">
-              Loading Sanctuary Visual...
+              Loading Estate...
             </span>
           </div>
         </div>
@@ -299,7 +299,7 @@ export default function EstatePage() {
         {/* Grand Editorial Headline */}
         <div className="max-w-5xl mx-auto text-center space-y-4 my-auto py-6">
           <h1 className="font-serif-grand text-4xl sm:text-7xl lg:text-8xl font-light text-slate-900 tracking-tight leading-[1.12]">
-            An Oceanfront Sanctuary Built into the Coast.
+            An Oceanfront Retreat Built into the Coast.
           </h1>
         </div>
 
@@ -315,7 +315,7 @@ export default function EstatePage() {
                 <div className="w-8 h-8 rounded-full border border-white/10 border-t-[#D8D2C2] animate-spin mb-3" />
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#D8D2C2]/85">
-                    Loading Sanctuary Visual...
+                    Loading Estate...
                   </span>
                 </div>
               </div>

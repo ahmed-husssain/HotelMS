@@ -11,7 +11,7 @@ import React, { useState, useRef, useEffect, useId } from 'react'
  */
 
 const SORT_OPTIONS = [
-  { id: 'default', label: 'Curated (Default)' },
+  { id: 'default', label: 'Featured (Default)' },
   { id: 'price-asc', label: 'Price: Low to High' },
   { id: 'price-desc', label: 'Price: High to Low' },
   { id: 'capacity-desc', label: 'Highest Capacity' },

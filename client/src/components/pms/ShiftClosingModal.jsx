@@ -202,7 +202,7 @@ export default function ShiftClosingModal({
                 <span>Front Desk Shift Currently Closed</span>
               </div>
               <p className="text-slate-600 text-[11px] leading-relaxed">
-                The previous cashier session was balanced and certified by{' '}
+                The previous cashier session was balanced and verified by{' '}
                 <strong className="text-slate-900">{shiftSession?.staffName || 'Cashier'}</strong> at{' '}
                 <strong className="text-slate-900">{shiftSession?.closedAt || 'Handover'}</strong>.
               </p>
@@ -343,7 +343,7 @@ export default function ShiftClosingModal({
                     : 'bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] cursor-pointer shadow-md'
                 }`}
               >
-                {isClosed ? 'Shift Handover Certified!' : 'Certify & Close Shift →'}
+                {isClosed ? 'Shift Closed!' : 'Verify & Close Shift →'}
               </button>
             </div>
           </form>

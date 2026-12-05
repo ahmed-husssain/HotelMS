@@ -330,7 +330,7 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
                   <tr className="border-b border-slate-200/80">
                     <td className="py-3 px-3">
                       <span className="font-semibold text-slate-900 block text-xs">Suite {residence.roomNumber} Accommodation</span>
-                      <span className="text-[11px] text-slate-500">{residence.name} &bull; Oceanfront Sanctuary</span>
+                      <span className="text-[11px] text-slate-500">{residence.name} &bull; Oceanfront Suites</span>
                     </td>
                     <td className="py-3 px-3 text-center text-slate-600">{nights} Nights</td>
                     <td className="py-3 px-3 text-right text-slate-600 font-mono">{(nightlyRate || 0).toLocaleString()}</td>
@@ -383,7 +383,7 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
             <strong className="text-emerald-800 block mb-0.5">
               [ Confirmed Reservation ] &bull; 30% Advance Deposit Verified
             </strong>
-            Official Stayza Hospitality Reservation Folio. Please present this booking reference or valid CNIC/Passport upon arrival at the Front Desk.
+            Official Stayza Booking Receipt. Please present this booking reference or valid CNIC/Passport upon arrival at the Front Desk.
           </div>
         </div>
       </div>

@@ -67,7 +67,7 @@ export default function Navbar({ onOpenDrawer }) {
       desc: 'Architecture, Dining, Beach & Spa',
       preview: {
         tag: 'THE ESTATE',
-        title: 'Sindh Sanctuary',
+        title: 'Sindh Coast',
         subtitle: '42 secluded oceanfront acres featuring cliffside architecture, farm-to-table dining, and mineral thermal springs.',
         image: '/Images/estate/clifftop-sanctuary.webp',
       },

@@ -210,7 +210,7 @@ export default function RegisterPage() {
           </div>
 
           <div className="relative z-10 text-[10px] font-mono text-[#A8A29E] tracking-wider">
-            Private Suites &bull; Coastal Sanctuary
+            Private Suites &bull; Coastal Retreat
           </div>
         </aside>
 
@@ -219,7 +219,7 @@ export default function RegisterPage() {
           
           <div>
             <span className="md:hidden block text-[10px] font-mono uppercase tracking-widest text-slate-400 font-semibold mb-1">
-              New Guest Registration &bull; Sanctuary Suites
+              New Guest Registration &bull; Stayza Suites
             </span>
             <h1 className="font-serif-grand text-2xl sm:text-3xl md:text-4xl text-slate-900 font-bold tracking-tight">
               Create Account
@@ -466,7 +466,7 @@ export default function RegisterPage() {
           {/* Mobile Bottom Security Protocol Strip */}
           <div className="md:hidden pt-2 border-t border-slate-200/80 text-center">
             <span className="text-[9px] font-mono uppercase tracking-widest text-slate-400">
-              Sindh Hospitality Protocol &bull; 256-Bit SSL
+              Stayza Hospitality &bull; Secure Encrypted Login
             </span>
           </div>
 

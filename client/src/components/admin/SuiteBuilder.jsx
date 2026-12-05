@@ -5,7 +5,7 @@ const ALL_SUITE_AMENITIES = [
   '24/7 Dedicated Butler Service',
   'Acoustic Soundproofing',
   'Bang & Olufsen Acoustics',
-  'Bespoke Wine & Single Malt Library',
+  'Private Reserve Drinks Library',
   'Calacatta Marble Waterfall Chef Kitchen',
   'Cantilevered Sunset Daybed',
   'Chauffeured Airport Transfer Service',

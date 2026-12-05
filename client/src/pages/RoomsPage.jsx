@@ -22,21 +22,21 @@ const ARCHITECTURAL_COLLECTIONS = [
     id: 'all',
     label: 'All Properties',
     keys: '18 Suites',
-    subtitle: '18 Curated Sanctuaries Across Pakistan',
+    subtitle: '18 Private Suites Across Pakistan',
     matcher: () => true,
   },
   {
     id: 'sindh-coast',
     label: 'Sindh',
     keys: '5 Suites',
-    subtitle: 'Cliffside Ocean Sanctuary • Karachi, Sindh',
+    subtitle: 'Cliffside Ocean Suites • Karachi, Sindh',
     matcher: (r) => r.locationId === 'sindh-coast',
   },
   {
     id: 'hunza',
     label: 'Hunza',
     keys: '5 Suites',
-    subtitle: 'Karakoram Alpine Glacial Sanctuary • Gilgit-Baltistan',
+    subtitle: 'Karakoram Alpine Suites • Gilgit-Baltistan',
     matcher: (r) => r.locationId === 'hunza',
   },
   {
@@ -242,7 +242,7 @@ export default function RoomsPage() {
 
           {/* Grand Architectural Serif Title */}
           <h1 className="font-serif-grand text-3xl sm:text-5xl text-slate-900 font-light tracking-tight leading-tight">
-            Curated Sanctuaries &amp; Residences.
+            Private Suites &amp; Residences.
           </h1>
 
           {/* Quiet Luxury Destination Filter Tabs */}
@@ -257,8 +257,8 @@ export default function RoomsPage() {
                     onClick={() => setSelectedCollectionId(col.id)}
                     className={`relative py-2.5 transition-colors cursor-pointer whitespace-nowrap min-h-[44px] flex items-center gap-2 select-none ${
                       isActive
-                        ? 'text-slate-950 font-bold'
-                        : 'text-slate-500 hover:text-slate-950 font-normal'
+                        ? 'text-slate-950 font-extrabold'
+                        : 'text-slate-800 hover:text-slate-950 font-semibold'
                     }`}
                   >
                     <span className="text-[10px] text-slate-400 font-normal select-none">

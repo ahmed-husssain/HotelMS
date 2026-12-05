@@ -35,7 +35,7 @@ export default function NavMenu({
       : currentUser?.role === 'receptionist'
       ? 'Front Desk Operations'
       : currentUser?.role === 'housekeeping'
-      ? 'Housekeeping Dispatch'
+      ? 'Housekeeping'
       : `${currentUser?.role || 'Staff'} Staff`)
 
   let availableSuitesCount = null

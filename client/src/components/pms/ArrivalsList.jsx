@@ -66,7 +66,7 @@ export default function ArrivalsList({
       })
       setTimeout(() => setEmailStatus(null), 4000)
     } catch (err) {
-      setEmailStatus({ ref: bookingRef, success: false, message: err.message || 'Failed to dispatch email' })
+      setEmailStatus({ ref: bookingRef, success: false, message: err.message || 'Failed to send email' })
       setTimeout(() => setEmailStatus(null), 4000)
     } finally {
       setSendingEmailRef(null)
@@ -361,7 +361,7 @@ export default function ArrivalsList({
         <div className="p-4 sm:p-5 border-b border-slate-200/80 bg-[#FAF8F5]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="min-w-0 pr-2">
             <h3 className="font-serif-grand text-base font-bold text-slate-900">
-              Departing Today &bull; Residence Folio Settlement
+              Departing Today &bull; Final Bill Settlement
             </h3>
           </div>
           <span className="px-2.5 py-1 bg-white border border-slate-200/90 rounded-[2px] text-xs font-mono font-bold text-slate-700 whitespace-nowrap shrink-0 shadow-2xs self-start sm:self-auto">

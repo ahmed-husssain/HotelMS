@@ -312,7 +312,7 @@ export default function ActivityLog() {
               <th className="py-3 px-4 whitespace-nowrap">Performed By</th>
               <th className="py-3 px-4 whitespace-nowrap">Action Event</th>
               <th className="py-3 px-4 whitespace-nowrap">Category</th>
-              <th className="py-3 px-5 min-w-[280px]">Operational Details</th>
+              <th className="py-3 px-5 min-w-[280px]">Action Details</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">

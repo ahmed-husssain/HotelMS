@@ -286,7 +286,7 @@ export default function LoginPage() {
           
           <div>
             <span className="md:hidden block text-[10px] font-mono uppercase tracking-widest text-slate-400 font-semibold mb-1">
-              Residence Terminal &bull; Sindh
+              Guest &amp; Staff Login &bull; Sindh
             </span>
             <h1 className="font-serif-grand text-2xl sm:text-3xl md:text-4xl text-slate-900 font-bold tracking-tight">
               Sign In to Your Stay
@@ -426,7 +426,7 @@ export default function LoginPage() {
           {/* Mobile Bottom Security Protocol Strip */}
           <div className="md:hidden pt-2 border-t border-slate-200/80 text-center">
             <span className="text-[9px] font-mono uppercase tracking-widest text-slate-400">
-              Sindh Hospitality Protocol &bull; 256-Bit SSL
+              Stayza Hospitality &bull; Secure Encrypted Login
             </span>
           </div>
 

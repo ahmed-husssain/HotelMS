@@ -71,7 +71,7 @@ export default function Footer() {
           <div className="sm:hidden space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="font-mono text-[11px] tracking-[0.18em] uppercase font-bold text-[#121619]">
-                <span>Stayza Private Ledger</span>
+                <span>Stayza Guest Portal</span>
               </div>
               <span className="text-[9px] font-mono text-slate-400 uppercase tracking-wider">Quarterly Releases</span>
             </div>
@@ -160,7 +160,7 @@ export default function Footer() {
           <div className="pb-5 border-b border-[#E5DFD5]">
             <BrandLogo variant="full" theme="dark" size="sm" showSubtitle={true} to="/" />
             <p className="text-xs text-[#57534E] mt-3 leading-relaxed font-light">
-              Private cliffside residences and bespoke ocean hospitality above the Arabian Sea.
+              Private cliffside residences and warm coastal hospitality above the Arabian Sea.
             </p>
           </div>
 

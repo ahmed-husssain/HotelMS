@@ -281,7 +281,7 @@ export default function NewTicketModal({ isOpen, onClose, rooms = [], onSubmitTi
               type="submit"
               className="flex-1 sm:flex-initial px-5 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] text-xs font-mono uppercase font-bold tracking-wider rounded-[2px] transition-colors cursor-pointer text-center shadow-2xs"
             >
-              Dispatch Work Order →
+              Submit Repair Ticket →
             </button>
           </div>
         </form>

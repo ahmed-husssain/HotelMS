@@ -403,7 +403,7 @@ export default function CleaningQueue({
                         <div className="pt-3 border-t border-slate-100 space-y-2">
                           {isAvailable ? (
                             <div className="min-h-[44px] w-full bg-emerald-50 text-emerald-950 border border-emerald-200 text-xs font-mono font-bold uppercase tracking-wider rounded-[2px] flex items-center justify-center">
-                              Room Certified Clean &amp; Ready
+                              Room Marked Clean &amp; Ready
                             </div>
                           ) : (
                             <button

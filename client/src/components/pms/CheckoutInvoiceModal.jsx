@@ -81,7 +81,7 @@ export default function CheckoutInvoiceModal({
       setEmailStatus({ success: true, message: res.message || 'Official receipt emailed to guest ✓' })
       setTimeout(() => setEmailStatus(null), 5000)
     } catch (err) {
-      setEmailStatus({ success: false, message: err.message || 'Failed to dispatch email' })
+      setEmailStatus({ success: false, message: err.message || 'Failed to send email' })
     } finally {
       setIsSendingEmail(false)
     }
@@ -203,7 +203,7 @@ export default function CheckoutInvoiceModal({
           <div className="flex items-center justify-between border-b border-slate-200 pb-3">
             <div>
               <span className="text-[10px] font-mono tracking-widest text-emerald-900 font-extrabold uppercase block">
-                RESIDENCE FOLIO &amp; RECEIPT &bull; STAYZA RESORTS
+                FINAL BILL &amp; RECEIPT &bull; STAYZA RESORTS
               </span>
               <h3 className="font-serif-grand text-2xl text-slate-900 mt-0.5 font-bold">
                 Settlement &amp; Check-Out
@@ -308,7 +308,7 @@ export default function CheckoutInvoiceModal({
           </div>
         ) : (
           <div className="no-print p-3 bg-emerald-50 border border-emerald-200 rounded-[2px] text-xs font-mono text-emerald-900">
-            Folio is fully settled. No remaining balance due at front desk.
+            Bill is fully paid. No remaining balance due at front desk.
           </div>
         )}
 
@@ -348,7 +348,7 @@ export default function CheckoutInvoiceModal({
                   {isSendingEmail
                     ? 'Sending Email...'
                     : emailStatus?.success
-                    ? 'Email Dispatched ✓'
+                    ? 'Email Sent ✓'
                     : 'Email to Guest'}
                 </span>
               </button>

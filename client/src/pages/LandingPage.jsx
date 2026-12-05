@@ -84,7 +84,7 @@ export default function LandingPage() {
         <div className="pt-6 sm:pt-10 flex flex-col sm:flex-row items-center justify-between gap-4 p-6 sm:p-8 bg-white border border-slate-200/90 rounded-[2px] shadow-2xs">
           <div>
             <span className="text-[9px] font-mono tracking-[0.25em] text-emerald-900 uppercase font-bold block">
-              FULL ARCHITECTURAL COLLECTION
+              VIEW ALL SUITES
             </span>
             <p className="font-serif-grand text-xl sm:text-2xl text-slate-900 font-normal mt-0.5">
               Discover All 18 Suites &amp; Private Residences

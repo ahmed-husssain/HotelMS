@@ -575,7 +575,7 @@ export default function BookingPage() {
         <div className="hidden md:flex mb-8 border-b border-slate-200/80 pb-5 flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <span className="text-[11px] font-mono tracking-[0.2em] font-extrabold text-emerald-900 uppercase block mb-1">
-              {selectedResidence.locationName || 'Stayza Sanctuary'} &bull; SUITE {selectedResidence.roomNumber}
+              {selectedResidence.locationName || 'Stayza Suites'} &bull; SUITE {selectedResidence.roomNumber}
             </span>
             <h1 className="font-serif-grand text-2xl sm:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight">
               {selectedResidence.name}

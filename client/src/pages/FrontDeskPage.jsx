@@ -410,7 +410,7 @@ export default function FrontDeskPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
                 <span className="text-[10px] font-mono uppercase tracking-[0.2em] font-bold text-slate-400 block">
-                  IN-STAY DINING &amp; CONCIERGE DISPATCH
+                  GUEST SERVICE &amp; DINING ORDERS
                 </span>
                 <h3 className="font-serif-grand text-xl sm:text-2xl text-slate-900 mt-0.5">
                   Guest Room Service &amp; Orders Queue
@@ -611,7 +611,7 @@ export default function FrontDeskPage() {
           }
           showToast({
             type: 'info',
-            title: 'Rush Cleaning Dispatched',
+            title: 'Rush Cleaning Requested',
             message: `Priority cleaning alert sent to Housekeeping for ${roomNum}.`,
           })
         }}

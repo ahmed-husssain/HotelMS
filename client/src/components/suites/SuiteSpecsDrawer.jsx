@@ -69,7 +69,7 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
     lahore: 'Lahore',
     murree: 'Murree',
   }
-  const branchLabel = locMap[residence?.locationId] || residence?.locationName || 'Stayza Sanctuary'
+  const branchLabel = locMap[residence?.locationId] || residence?.locationName || 'Stayza Suites'
   const locationAddress = residence?.city || (residence?.locationId === 'hunza' ? 'Karimabad, Hunza, Gilgit-Baltistan' : 'Sindh, Pakistan')
 
   // Derive dynamic interior area directly from the single source of truth in residence.specs
@@ -134,7 +134,7 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
     '102': {
       interiorArea: '185 m² (1,991 sq ft)',
       terraceArea: '55 m² tide-line stone terrace',
-      ceilingHeight: '4.0m architectural travertine',
+      ceilingHeight: '4.0m travertine ceilings',
       plungePool: '12 m² tidal infinity plunge pool',
       orientation: 'Direct Sea-Level Ocean Edge',
       acoustics: 'STC 62 marine acoustic glazing',
@@ -159,7 +159,7 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
       orientation: 'Rakaposhi Peak & Valley Vista',
       acoustics: 'STC 62 alpine acoustic barrier',
       valetBay: 'Dedicated Bay #101',
-      maxOccupancy: '2 Guests • Mountain Sanctuary',
+      maxOccupancy: '2 Guests • Mountain View',
     },
     '202': {
       interiorArea: '230 m² (2,476 sq ft)',
@@ -391,7 +391,7 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
                 <span className="font-semibold text-slate-900 mt-0.5 block">
                   {residence.capacity?.children > 0
                     ? `Family friendly (${residence.capacity.adults} Adults + ${residence.capacity.children} Children)`
-                    : `${residence.capacity?.adults || 2} Adults (Couples Sanctuary)`}
+                    : `${residence.capacity?.adults || 2} Adults (Couples Suite)`}
                 </span>
               </div>
             </div>
@@ -413,7 +413,7 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
               </li>
               <li className="flex items-center gap-2">
                 <span className="text-slate-400 font-mono text-[10px]">&mdash;</span>
-                <span>Bang &amp; Olufsen bespoke acoustic audio</span>
+                <span>Bang &amp; Olufsen sound system</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="text-slate-400 font-mono text-[10px]">&mdash;</span>

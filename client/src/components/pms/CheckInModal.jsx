@@ -420,7 +420,7 @@ export default function CheckInModal({
                   <span>SUITE NOT READY: {selectedRoomNumber} is currently {currentRoom.status}</span>
                 </div>
                 <p className="text-[11px] text-red-700 leading-relaxed">
-                  Housekeeping has not certified this suite yet. You can alert Housekeeping for rush cleaning or quickly switch to an available clean suite.
+                  Housekeeping has not marked this suite clean yet. You can alert Housekeeping for rush cleaning or quickly switch to an available clean suite.
                 </p>
                 <div className="flex flex-wrap gap-2 pt-1">
                   {cleanSuites.length > 0 && (
@@ -560,7 +560,7 @@ export default function CheckInModal({
           </div>
 
           <div className="p-3 bg-emerald-50 border border-emerald-200/80 rounded-[2px] text-[11px] font-mono text-emerald-900">
-            In-Residence Suite Pass will be synchronized automatically to guest mobile portal.
+            Digital room key will update automatically on the guest portal.
           </div>
 
           {/* Actions */}

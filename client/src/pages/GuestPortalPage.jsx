@@ -1009,7 +1009,7 @@ export default function GuestPortalPage() {
       0,
       'Valet'
     )
-    toast.success('Valet team dispatched to bring your car from Bay #301.', 'Vehicle Requested')
+    toast.success('Valet is on the way to bring your car from Bay #301.', 'Vehicle Requested')
     setTimeout(() => setValetRequested(false), 8000)
   }
 
@@ -1514,7 +1514,7 @@ export default function GuestPortalPage() {
                                 guestTheme === 'dark' ? 'border-slate-800 divide-slate-800 bg-slate-900/50' : 'border-slate-200 divide-slate-200 bg-white'
                               }`}>
                                 <div className="p-2">
-                                  <span className="text-slate-400 block uppercase">Folio Ref</span>
+                                  <span className="text-slate-400 block uppercase">Booking Ref</span>
                                   <strong className={guestTheme === 'dark' ? 'text-slate-200' : 'text-slate-800'}>{stay.bookingRef}</strong>
                                 </div>
                                 <div className="p-2">
@@ -2019,7 +2019,7 @@ export default function GuestPortalPage() {
                 <span>{serviceFeedbackNotice}</span>
               </div>
               <span className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">
-                LIVE DISPATCH
+                ORDER SENT
               </span>
             </div>
           )}
@@ -2038,7 +2038,7 @@ export default function GuestPortalPage() {
           {/* Express Checkout Notice (Clean Minimal Luxury Bar) */}
           {expressCheckoutNotice && (
             <div className="px-4 py-3 bg-[#0E1201] text-[#FFF0CA] text-xs font-mono flex flex-wrap items-center justify-between gap-2 rounded-lg shadow-sm border border-slate-800 animate-fade-in">
-              <span>Express Check-out initiated. Butler &amp; Valet dispatched to {currentBooking.roomNumber || 'your suite'}.</span>
+              <span>Express Check-out requested. Butler &amp; Valet are on the way to {currentBooking.roomNumber || 'your suite'}.</span>
               <span className="px-2 py-0.5 bg-amber-400/15 border border-amber-400/30 text-amber-300 rounded text-[10px] uppercase tracking-widest font-bold">
                 Front Desk Notified
               </span>
@@ -2362,7 +2362,7 @@ export default function GuestPortalPage() {
                         onClick={handleRequestValet}
                         className="text-[10px] font-mono text-slate-900 uppercase font-bold hover:underline cursor-pointer"
                       >
-                        {valetRequested ? 'Dispatched ✓' : 'Call'}
+                        {valetRequested ? 'Requested ✓' : 'Call'}
                       </button>
                     </div>
                     <span className="font-mono text-xs font-bold text-slate-900 block">Bay #301</span>
@@ -2374,7 +2374,7 @@ export default function GuestPortalPage() {
                 <div className="bg-white border border-slate-200/90 rounded-xl p-3 shadow-xs flex items-center justify-between gap-2">
                   <div>
                     <span className="text-xs font-bold text-slate-900 block">Head Butler Tariq J.</span>
-                    <span className="text-[10px] text-slate-500 font-mono">In-Residence Concierge</span>
+                    <span className="text-[10px] text-slate-500 font-mono">Suite Services</span>
                   </div>
                   <button
                     type="button"
@@ -2407,7 +2407,7 @@ export default function GuestPortalPage() {
                     {/* Pass Header */}
                     <div className="flex items-center justify-between pb-4 border-b border-[#2F2C28]">
                       <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.25em] text-[#D8CEBE] uppercase font-semibold">
-                        STAYZA &bull; IN-RESIDENCE SUITE PASS
+                        STAYZA &bull; DIGITAL ROOM KEY
                       </span>
                       <div className="flex items-center gap-2 font-mono text-[10px] sm:text-[11px] text-[#A89E90] tracking-widest uppercase">
                         <span className="font-bold">IN RESIDENCE</span>
@@ -2461,9 +2461,9 @@ export default function GuestPortalPage() {
                         </span>
                       </div>
                       <div>
-                        <span className="text-[9px] text-[#8C8477] block tracking-wider uppercase font-medium">FOLIO REF</span>
+                        <span className="text-[9px] text-[#8C8477] block tracking-wider uppercase font-medium">BOOKING REF</span>
                         <span className="font-mono text-[#D8CEBE] font-medium block mt-0.5 truncate">
-                          FOLIO #{currentBooking.bookingRef || 'TH-301'}
+                          BILL #{currentBooking.bookingRef || 'TH-301'}
                         </span>
                       </div>
                     </div>
@@ -2615,7 +2615,7 @@ export default function GuestPortalPage() {
                           onClick={handleRequestValet}
                           className="text-[11px] font-mono text-slate-900 uppercase font-bold hover:underline cursor-pointer active:scale-95 transition-transform"
                         >
-                          {valetRequested ? 'Dispatched ✓' : 'Call Car'}
+                          {valetRequested ? 'Requested ✓' : 'Call Car'}
                         </button>
                       </div>
                       <div>
@@ -2629,7 +2629,7 @@ export default function GuestPortalPage() {
                   <div className="bg-white border border-slate-200/90 rounded-xl p-4 shadow-xs flex items-center justify-between gap-3">
                     <div>
                       <span className="text-xs font-bold text-slate-900 block">Head Butler On Duty</span>
-                      <span className="text-xs text-slate-500 font-mono">Tariq J. &bull; In-Residence Concierge</span>
+                      <span className="text-xs text-slate-500 font-mono">Tariq J. &bull; Suite Services</span>
                     </div>
                     <button
                       type="button"
@@ -2794,7 +2794,7 @@ export default function GuestPortalPage() {
                     IN-SUITE COASTAL DINING &bull; PRIVATE CHEF
                   </span>
                   <h2 className="font-serif-grand text-2xl sm:text-3xl text-slate-900 mt-0.5">
-                    Curated Coastal Menu
+                    Coastal Dining Menu
                   </h2>
                 </div>
               </div>
@@ -2810,7 +2810,7 @@ export default function GuestPortalPage() {
                       </span>
                     </div>
                     <span className="font-mono text-[10px] sm:text-[11px] text-slate-500">
-                      Dispatched to Executive Chef
+                      Sent to Kitchen
                     </span>
                   </div>
                   <div className="divide-y divide-slate-100">
@@ -2879,7 +2879,7 @@ export default function GuestPortalPage() {
                         <div className="absolute bottom-3 inset-x-3 sm:inset-x-4 flex items-end justify-between gap-3">
                           <div className="space-y-0.5 max-w-[70%]">
                             <span className="font-mono text-[9px] text-amber-300 uppercase tracking-[0.2em] font-bold block drop-shadow-sm">
-                              In-Residence Culinary
+                              In-Room Dining
                             </span>
                             <h3 className="font-serif-grand text-base sm:text-lg text-white font-bold tracking-tight line-clamp-1 drop-shadow-sm">
                               {item.title}
@@ -3031,7 +3031,7 @@ export default function GuestPortalPage() {
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200/80 pb-4">
                 <div>
                   <span className="text-[10px] font-mono tracking-[0.25em] font-bold text-slate-400 uppercase block">
-                    ESTATE CONCIERGE &bull; BESPOKE EXPERIENCES
+                    GUEST SERVICES &bull; PRIVATE EXPERIENCES
                   </span>
                   <h2 className="font-serif-grand text-2xl sm:text-3xl text-slate-900 mt-0.5">
                     Concierge &amp; Transfers
@@ -3367,8 +3367,8 @@ export default function GuestPortalPage() {
       {isUnlocked && (
         <footer className={`shrink-0 border-t py-2.5 px-4 sm:px-8 transition-colors ${guestTheme === 'dark' ? 'border-slate-800/60 bg-[#0B1120]' : 'border-slate-200/60 bg-[#FAF8F5]'}`}>
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-2 text-[10px] font-mono text-slate-500">
-            <span className="uppercase tracking-widest text-[9px] text-slate-400">STAYZA LUXURY RESIDENCES &bull; IN-RESIDENCE GUEST OS</span>
-            <span className="text-[10px] text-slate-400 font-mono">FOLIO #{currentBooking?.bookingRef || 'TH-301'} &bull; 24/7 BUTLER CONCIERGE ACTIVE</span>
+            <span className="uppercase tracking-widest text-[9px] text-slate-400">STAYZA SUITES &bull; GUEST PORTAL</span>
+            <span className="text-[10px] text-slate-400 font-mono">BOOKING #{currentBooking?.bookingRef || 'TH-301'} &bull; 24/7 GUEST SUPPORT</span>
           </div>
         </footer>
       )}
