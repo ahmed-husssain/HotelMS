@@ -80,10 +80,11 @@ function CarouselSlide({ photo, residenceName, isEager }) {
         alt={`${residenceName} - ${photo.title}`}
         width="900"
         height="562"
-        loading={isEager ? 'eager' : 'lazy'}
+        loading="eager"
         fetchPriority={isEager ? 'high' : 'auto'}
         decoding="async"
         onLoad={() => setIsLoaded(true)}
+        onError={() => setIsLoaded(true)}
         className={`relative z-[5] w-full h-full object-cover object-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.025] ${
           isLoaded ? 'opacity-100' : 'opacity-0'
         }`}
