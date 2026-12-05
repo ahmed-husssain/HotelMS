@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { fetchAdminAnalytics } from '../../services/api'
 import { LOCATIONS } from '../../data/locations'
+import { useHotelData } from '../../context/HotelDataContext'
 
 /**
  * LuxuryStay / Stayza HMS — Executive Analytics Report (PRD Module 6)
@@ -13,6 +14,7 @@ import { LOCATIONS } from '../../data/locations'
  * 5. Incidental Folio Upsell & Top Concierge Services (In-Stay Folios)
  */
 export default function AnalyticsReport({ rooms = [] }) {
+  const { arrivals = [] } = useHotelData()
   const [analytics, setAnalytics] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -451,7 +453,7 @@ export default function AnalyticsReport({ rooms = [] }) {
               {occupancy.occupancyRate}%
             </span>
             <span className="text-[10px] font-mono text-slate-500 block mt-1">
-              Capacity: {occupancy.totalRooms} Luxury Suites
+              Capacity: {occupancy.totalRooms} Suites &bull; {arrivals.filter((a) => selectedBranch === 'all' || (a.locationId || 'sindh-coast') === selectedBranch).length} Reserved Arrivals
             </span>
           </div>
 
