@@ -118,14 +118,17 @@ export default function FrontDeskPage() {
 
   // Modal Handlers
   const handleOpenCheckIn = (room) => {
-    // Match with first arrival or create mock
     const match = arrivals.find((a) => a.roomNumber === room.roomNumber) || {
-      id: `ARR-${Date.now().toString().slice(-3)}`,
-      guest: 'Walk-In Guest',
-      phone: '+92 300 0000000',
+      id: `WALKIN-${Date.now().toString().slice(-4)}`,
+      isWalkIn: true,
+      guest: '',
+      phone: '',
+      guestEmail: '',
+      identificationNumber: '',
       roomNumber: room.roomNumber,
-      advancePaid: Math.round(room.nightlyRate * 0.3),
-      totalValuation: room.nightlyRate,
+      advancePaid: 0,
+      totalValuation: room.nightlyRate || 0,
+      nightlyRate: room.nightlyRate || 0,
       nights: 1,
     }
     setSelectedArrival(match)

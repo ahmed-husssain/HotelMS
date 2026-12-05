@@ -16,6 +16,12 @@ export default function CheckInModal({
   const [isVisible, setIsVisible] = useState(false)
   const [rushRequested, setRushRequested] = useState(false)
   const [isSuiteDropdownOpen, setIsSuiteDropdownOpen] = useState(false)
+  const [walkInName, setWalkInName] = useState('')
+  const [walkInPhone, setWalkInPhone] = useState('')
+  const [walkInEmail, setWalkInEmail] = useState('')
+  const [walkInCnic, setWalkInCnic] = useState('')
+  const [walkInNights, setWalkInNights] = useState(1)
+  const [walkInError, setWalkInError] = useState('')
   const suiteDropdownRef = useRef(null)
 
   // Close suite dropdown on click outside
@@ -39,6 +45,12 @@ export default function CheckInModal({
       setPaymentMethod('CASH')
       setRushRequested(false)
       setIsSuiteDropdownOpen(false)
+      setWalkInName('')
+      setWalkInPhone('')
+      setWalkInEmail('')
+      setWalkInCnic('')
+      setWalkInNights(selectedArrival.nights || 1)
+      setWalkInError('')
     }
   }, [selectedArrival])
 
@@ -84,9 +96,14 @@ export default function CheckInModal({
   const isOccupied = currentRoom && currentRoom.status === 'OCCUPIED'
   const isBlocked = isDirty || isMaintenance || isOccupied
 
+  const isWalkIn = Boolean(selectedArrival?.isWalkIn)
+
   // Pricing & Balance calculations
-  const totalAmount = selectedArrival.totalValuation || (selectedArrival.advancePaid ? Math.round(selectedArrival.advancePaid / 0.3) : 0)
-  const advancePaid = selectedArrival.advancePaid || 0
+  const walkInNightly = currentRoom?.nightlyRate || selectedArrival.nightlyRate || selectedArrival.totalValuation || 0
+  const totalAmount = isWalkIn
+    ? walkInNightly * Math.max(1, Number(walkInNights) || 1)
+    : (selectedArrival.totalValuation || (selectedArrival.advancePaid ? Math.round(selectedArrival.advancePaid / 0.3) : 0))
+  const advancePaid = isWalkIn ? 0 : (selectedArrival.advancePaid || 0)
   const balanceDue = Math.max(0, totalAmount - advancePaid)
 
   // Available clean suites for upgrade/reassignment
@@ -95,6 +112,22 @@ export default function CheckInModal({
   const handleProcess = (e) => {
     e.preventDefault()
     if (isBlocked) return
+    setWalkInError('')
+
+    if (isWalkIn) {
+      if (!walkInName.trim() || walkInName.trim().length < 2) {
+        setWalkInError('Guest full name is required.')
+        return
+      }
+      if (!walkInPhone.trim() || walkInPhone.trim().length < 7) {
+        setWalkInError('Valid contact number is required.')
+        return
+      }
+      if (!walkInCnic.trim() || walkInCnic.trim().length < 5) {
+        setWalkInError('National ID / CNIC is required for walk-in check-in.')
+        return
+      }
+    }
 
     setIsCalibrating(true)
     setTimeout(() => {
@@ -102,6 +135,15 @@ export default function CheckInModal({
       onConfirmCheckIn(selectedArrival.id, selectedRoomNumber, {
         paymentMethod: settleBalanceNow ? paymentMethod : null,
         settleBalanceNow,
+        ...(isWalkIn
+          ? {
+              guestName: walkInName.trim(),
+              guestPhone: walkInPhone.trim(),
+              guestEmail: walkInEmail.trim() || 'walkin@stayza.com',
+              identificationNumber: walkInCnic.trim(),
+              nights: Math.max(1, Number(walkInNights) || 1),
+            }
+          : {}),
       })
       onClose()
     }, 600)
@@ -133,10 +175,10 @@ export default function CheckInModal({
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
           <div>
             <span className="text-[10px] font-mono tracking-widest text-emerald-900 font-extrabold uppercase">
-              FRONT DESK &bull; GUEST CHECK-IN
+              {isWalkIn ? 'FRONT DESK • WALK-IN CHECK-IN' : 'FRONT DESK • GUEST CHECK-IN'}
             </span>
             <h3 className="font-serif-grand text-2xl text-slate-900 mt-0.5">
-              Check-In {selectedArrival.guest}
+              {isWalkIn ? `Walk-In Check-In • ${selectedRoomNumber}` : `Check-In ${selectedArrival.guest}`}
             </h3>
           </div>
           <button
@@ -149,31 +191,98 @@ export default function CheckInModal({
           </button>
         </div>
 
-        {/* Guest Summary Card */}
-        <div className="p-4 bg-white border border-slate-200/80 rounded-[2px] text-xs font-mono space-y-2">
-          <div className="flex justify-between">
-            <span className="text-slate-500">Contact Number:</span>
-            <span className="text-slate-900 font-bold">{selectedArrival.phone}</span>
+        {/* Walk-In Guest Form OR Online Reservation Summary Card */}
+        {isWalkIn ? (
+          <div className="p-4 bg-white border border-slate-200/80 rounded-[2px] text-xs font-mono space-y-3">
+            {walkInError && (
+              <div className="p-2.5 bg-red-50 border border-red-200 text-red-900 text-[11px] rounded-[2px]">
+                {walkInError}
+              </div>
+            )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-[10px] uppercase text-slate-500 font-bold block mb-1">Guest Full Name *</label>
+                <input
+                  type="text"
+                  value={walkInName}
+                  onChange={(e) => setWalkInName(e.target.value)}
+                  placeholder="e.g. Bilal Ahmed"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] uppercase text-slate-500 font-bold block mb-1">Contact Number *</label>
+                <input
+                  type="tel"
+                  value={walkInPhone}
+                  onChange={(e) => setWalkInPhone(e.target.value)}
+                  placeholder="+92 300 0000000"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] uppercase text-slate-500 font-bold block mb-1">National ID / CNIC *</label>
+                <input
+                  type="text"
+                  value={walkInCnic}
+                  onChange={(e) => setWalkInCnic(e.target.value)}
+                  placeholder="42101-1234567-1"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] uppercase text-slate-500 font-bold block mb-1">Stay Nights *</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="30"
+                  value={walkInNights}
+                  onChange={(e) => setWalkInNights(Math.max(1, Number(e.target.value) || 1))}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="text-[10px] uppercase text-slate-500 font-bold block mb-1">Guest Email (Optional)</label>
+              <input
+                type="email"
+                value={walkInEmail}
+                onChange={(e) => setWalkInEmail(e.target.value)}
+                placeholder="guest@example.com"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
+              />
+            </div>
+            <div className="flex justify-between border-t border-slate-100 pt-2.5 text-slate-900 font-bold">
+              <span>Full Walk-In Tariff ({walkInNights} {walkInNights === 1 ? 'Night' : 'Nights'}):</span>
+              <span className="text-amber-950">PKR {totalAmount.toLocaleString()}</span>
+            </div>
           </div>
-          <div className="flex justify-between">
-            <span className="text-slate-500">National ID / CNIC:</span>
-            <span className="text-slate-900 font-bold">
-              {selectedArrival.identificationNumber || selectedArrival.guestDetails?.identificationNumber || 'Verified Online'}
-            </span>
+        ) : (
+          <div className="p-4 bg-white border border-slate-200/80 rounded-[2px] text-xs font-mono space-y-2">
+            <div className="flex justify-between">
+              <span className="text-slate-500">Contact Number:</span>
+              <span className="text-slate-900 font-bold">{selectedArrival.phone}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-500">National ID / CNIC:</span>
+              <span className="text-slate-900 font-bold">
+                {selectedArrival.identificationNumber || selectedArrival.guestDetails?.identificationNumber || 'Verified Online'}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-500">Duration:</span>
+              <span className="text-slate-700">{selectedArrival.nights || 1} {selectedArrival.nights === 1 ? 'Night' : 'Nights'}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-500">Online Deposit (30% Safepay):</span>
+              <span className="font-bold text-emerald-900">PKR {advancePaid.toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between border-t border-slate-100 pt-2 text-slate-900 font-bold">
+              <span>Remaining 70% Balance Due:</span>
+              <span className="text-amber-950">PKR {balanceDue.toLocaleString()}</span>
+            </div>
           </div>
-          <div className="flex justify-between">
-            <span className="text-slate-500">Duration:</span>
-            <span className="text-slate-700">{selectedArrival.nights || 1} {selectedArrival.nights === 1 ? 'Night' : 'Nights'}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-slate-500">Online Deposit (30% Safepay):</span>
-            <span className="font-bold text-emerald-900">PKR {advancePaid.toLocaleString()}</span>
-          </div>
-          <div className="flex justify-between border-t border-slate-100 pt-2 text-slate-900 font-bold">
-            <span>Remaining 70% Balance Due:</span>
-            <span className="text-amber-950">PKR {balanceDue.toLocaleString()}</span>
-          </div>
-        </div>
+        )}
 
         <form onSubmit={handleProcess} className="space-y-5">
           {/* 1. ROOM ASSIGNMENT & DIRTY ROOM GUARD (Custom Luxury Dropdown - Zero Overflow) */}
