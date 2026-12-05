@@ -1136,16 +1136,13 @@ export function HotelDataProvider({ children }) {
     // 1. Optimistic UI update for Room
     setRooms((prev) =>
       prev.map((r) => {
-        const isMatch =
-          r.roomNumber === roomNumber ||
-          r.roomNumber.replace(/\D/g, '') === String(roomNumber).replace(/\D/g, '')
+        const isMatch = r.roomNumber === roomNumber
         if (isMatch) {
           const updatedTasks = { ...r.cleaningTasks, [taskKey]: isComplete }
-          const allDone = Object.values(updatedTasks).every(Boolean)
           return {
             ...r,
             cleaningTasks: updatedTasks,
-            status: allDone ? 'INSPECTED' : 'CLEANING',
+            status: 'CLEANING',
           }
         }
         return r
