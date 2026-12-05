@@ -640,7 +640,9 @@ async function getShiftSummary(req, res) {
     const deskPayments = await Payment.find({
       paidAt: { $gte: today },
       transactionType: { $in: ['BALANCE_70', 'EXTRA_SERVICE'] },
-    }).populate('bookingId')
+    })
+      .populate('bookingId')
+      .sort({ paidAt: -1 })
 
     const cashCollected = deskPayments
       .filter((p) => p.paymentMethod === 'CASH_AT_DESK')

@@ -347,9 +347,11 @@ export function HotelDataProvider({ children }) {
   }, [shiftSession])
 
   const addDeskPayment = (paymentData) => {
+    const now = new Date()
     const record = {
       id: paymentData.id || `PAY-${Date.now().toString().slice(-4)}`,
-      time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+      createdAt: paymentData.createdAt || now.toISOString(),
+      time: now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
       ...paymentData,
       amount: Number(paymentData.amount) || 0,
     }
@@ -461,23 +463,22 @@ export function HotelDataProvider({ children }) {
       try {
         const shiftRes = await fetchShiftSummary()
         if (isMounted && shiftRes.success && shiftRes.data) {
-          if (Array.isArray(shiftRes.data.payments) && shiftRes.data.payments.length > 0) {
-            setDeskPayments((prev) => {
-              const existingIds = new Set(prev.map((p) => p.id || p._id))
-              const newRemote = shiftRes.data.payments
-                .filter((p) => !existingIds.has(p._id) && !existingIds.has(p.id))
-                .map((p) => ({
-                  id: p._id || p.id,
-                  time: new Date(p.paidAt || Date.now()).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
-                  type: p.transactionType || 'DESK_PAYMENT',
-                  method: p.paymentMethod === 'CARD_POS' || p.paymentMethod === 'CARD_AT_DESK' ? 'CARD_POS' : 'CASH',
-                  amount: p.amount,
-                  roomNumber: p.bookingId?.roomNumber || 'Front Desk',
-                  guest: p.bookingId?.guestDetails?.name || 'Guest',
-                  notes: p.notes,
-                }))
-              return newRemote.length > 0 ? [...newRemote, ...prev] : prev
+          if (Array.isArray(shiftRes.data.payments)) {
+            const remotePayments = shiftRes.data.payments.map((p) => {
+              const paidDate = p.paidAt || p.createdAt || new Date().toISOString()
+              return {
+                id: p._id || p.id,
+                createdAt: paidDate,
+                time: new Date(paidDate).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+                type: p.transactionType || 'DESK_PAYMENT',
+                method: p.paymentMethod === 'CARD_POS' || p.paymentMethod === 'CARD_AT_DESK' ? 'CARD_POS' : 'CASH',
+                amount: p.amount,
+                roomNumber: p.bookingId?.roomNumber || 'Front Desk',
+                guest: p.bookingId?.guestDetails?.name || 'Guest',
+                notes: p.notes,
+              }
             })
+            setDeskPayments(remotePayments)
           }
         }
       } catch (err) {
