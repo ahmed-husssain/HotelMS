@@ -299,7 +299,9 @@ export function HotelDataProvider({ children }) {
   const [deskPayments, setDeskPayments] = useState(() => {
     try {
       const saved = localStorage.getItem('stayza_hotel_desk_payments')
-      return saved ? JSON.parse(saved) : []
+      if (!saved) return []
+      const parsed = JSON.parse(saved)
+      return Array.isArray(parsed) ? parsed.filter((p) => p.id !== 'PAY-1001' && p.id !== 'PAY-1002') : []
     } catch {
       return []
     }
