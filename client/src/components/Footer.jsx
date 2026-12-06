@@ -195,8 +195,8 @@ export default function Footer() {
               <div className="space-y-2.5 text-[#57534E] text-[11px] leading-snug">
                 <Link to="/estate#spa" className="block hover:text-slate-900 transition-colors">Cedar Spa</Link>
                 <Link to="/estate#dining" className="block hover:text-slate-900 transition-colors">Harvest Pavilion</Link>
-                <Link to="/estate" className="block hover:text-slate-900 transition-colors">Private Valet</Link>
-                <Link to="/estate" className="block hover:text-slate-900 transition-colors">Boat Charters</Link>
+                <Link to="/estate#valet" className="block hover:text-slate-900 transition-colors">Private Valet</Link>
+                <Link to="/estate#charters" className="block hover:text-slate-900 transition-colors">Boat Charters</Link>
               </div>
             </div>
           </div>
@@ -317,13 +317,13 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/estate" className="inline-flex items-center min-h-[28px] py-1 text-[#44403C] hover:text-amber-800 transition-colors">
-                  Underground Valet &amp; Helipad
+                <Link to="/estate#valet" className="inline-flex items-center min-h-[28px] py-1 text-[#44403C] hover:text-amber-800 transition-colors">
+                  Private Valet
                 </Link>
               </li>
               <li>
-                <Link to="/estate" className="inline-flex items-center min-h-[28px] py-1 text-[#44403C] hover:text-amber-800 transition-colors">
-                  Private Arabian Boat Charters
+                <Link to="/estate#charters" className="inline-flex items-center min-h-[28px] py-1 text-[#44403C] hover:text-amber-800 transition-colors">
+                  Boat Charters
                 </Link>
               </li>
             </ul>
