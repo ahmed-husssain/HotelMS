@@ -1030,7 +1030,7 @@ export default function GuestPortalPage() {
     <div
       data-guest-theme={guestTheme}
       className={`font-sans-clean antialiased flex flex-col justify-between transition-colors duration-300 ${
-        !isUnlocked ? 'min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden' : 'min-h-screen overflow-x-hidden'
+        !isUnlocked && !currentUser ? 'h-[100dvh] overflow-hidden' : 'min-h-[100dvh] overflow-x-hidden'
       } ${
         guestTheme === 'dark'
           ? 'stayza-guest-dark bg-[#0B1120] text-slate-100 selection:bg-emerald-900 selection:text-emerald-100'
@@ -2015,9 +2015,9 @@ export default function GuestPortalPage() {
         </main>
       ) : !isUnlocked && currentUser ? (
         <main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-3 sm:py-4 w-full flex flex-col justify-center">
-          <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
+          <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
             {/* Personalized Welcome Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-400 block">
                   Stayza Guest Account
@@ -2034,7 +2034,7 @@ export default function GuestPortalPage() {
               </span>
             </div>
 
-            {/* Apple-Style Segmented Tab Bar — 100% viewport fit, zero double-ring, zero scrollbar */}
+            {/* Apple-Style Segmented Tab Bar */}
             <div className="flex justify-center sm:justify-start">
               <div className="grid grid-cols-4 w-full sm:w-auto bg-slate-100/80 p-1 rounded-full border border-slate-200/80 gap-0.5">
                 {[
@@ -2060,194 +2060,199 @@ export default function GuestPortalPage() {
               </div>
             </div>
 
-            {/* Tab 1: My Stays */}
-            {newGuestTab === 'stays' && (
-              <div className="space-y-3.5">
-                <div className="p-4 sm:p-5 bg-[#FAF8F5] border border-slate-200/80 rounded-xl text-center space-y-2.5">
+            {/* Consistent Fixed-Height Tab Body (Zero Shrink / Zero Jump Across All 4 Tabs) */}
+            <div className="min-h-[295px] sm:h-[295px] flex flex-col justify-center">
+              {/* Tab 1: My Stays */}
+              {newGuestTab === 'stays' && (
+                <div className="space-y-2.5">
+                  <div className="p-4 bg-[#FAF8F5] border border-slate-200/80 rounded-xl text-center space-y-2">
+                    <div className="w-8 h-8 mx-auto rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow-2xs">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                      </svg>
+                    </div>
+                    <p className="font-serif-grand text-lg font-bold text-slate-900">
+                      You haven&apos;t booked a suite yet
+                    </p>
+                    <p className="text-xs text-slate-500 max-w-md mx-auto leading-snug">
+                      Once you reserve a suite, your booking details, digital room key, and check-in pass will appear here.
+                    </p>
+                    <div className="pt-0.5">
+                      <Link
+                        to="/rooms"
+                        className="inline-flex items-center justify-center px-5 py-2 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-mono text-xs font-bold uppercase tracking-widest rounded-full transition-transform duration-100 ease-out active:scale-[0.98] min-h-[44px]"
+                      >
+                        Browse &amp; Book a Suite &rarr;
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Compact Lookup with reserved error slot */}
+                  <form onSubmit={handleLookupSubmit} className="px-3.5 py-2.5 border border-slate-200 rounded-xl bg-white space-y-1.5">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                      <span className="font-mono text-[10px] uppercase tracking-wider font-bold text-slate-600 shrink-0">
+                        Have a Booking Code?
+                      </span>
+                      <input
+                        type="text"
+                        value={bookingCode}
+                        onChange={(e) => setBookingCode(e.target.value)}
+                        placeholder="e.g. TH-301-4575"
+                        className="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg font-mono text-xs text-slate-900 focus:outline-none focus:border-slate-900 min-h-[44px]"
+                      />
+                      <button
+                        type="submit"
+                        className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-mono text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer transition-transform duration-100 ease-out active:scale-[0.98] min-h-[44px] shrink-0"
+                      >
+                        Find Booking
+                      </button>
+                    </div>
+                    <p className="min-h-[14px] text-[11px] text-rose-600 font-mono leading-none">
+                      {searchError || ''}
+                    </p>
+                  </form>
+                </div>
+              )}
+
+              {/* Tab 2: Orders */}
+              {newGuestTab === 'orders' && (
+                <div className="p-6 bg-[#FAF8F5] border border-slate-200/80 rounded-xl text-center space-y-2.5 h-full flex flex-col items-center justify-center">
                   <div className="w-10 h-10 mx-auto rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow-2xs">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
                     </svg>
                   </div>
-                  <p className="font-serif-grand text-lg sm:text-xl font-bold text-slate-900">
-                    You haven&apos;t booked a suite yet
+                  <p className="font-serif-grand text-lg font-bold text-slate-900">
+                    No Service Orders Yet
                   </p>
                   <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                    Once you reserve a suite, your booking details, digital room key, and check-in pass will appear here automatically.
+                    In-room dining, spa, and valet orders unlock once you book a suite and check in at the Front Desk.
                   </p>
-                  <div className="pt-1">
-                    <Link
-                      to="/rooms"
-                      className="inline-flex items-center justify-center px-5 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-mono text-xs font-bold uppercase tracking-widest rounded-full transition-transform duration-100 ease-out active:scale-[0.98] min-h-[44px]"
-                    >
-                      Browse &amp; Book a Suite &rarr;
-                    </Link>
-                  </div>
                 </div>
+              )}
 
-                {/* Optional Lookup with reserved error slot (zero layout jump) */}
-                <form onSubmit={handleLookupSubmit} className="p-3.5 sm:p-4 border border-slate-200 rounded-xl space-y-2 bg-white">
-                  <p className="font-mono text-[10px] uppercase tracking-wider font-bold text-slate-600">
-                    Already have a Booking Reference?
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="text"
-                      value={bookingCode}
-                      onChange={(e) => setBookingCode(e.target.value)}
-                      placeholder="Enter Booking Code (e.g. TH-301-4575)"
-                      className="flex-1 px-3.5 py-2 border border-slate-300 rounded-lg font-mono text-xs text-slate-900 focus:outline-none focus:border-slate-900 min-h-[44px]"
-                    />
-                    <button
-                      type="submit"
-                      className="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-mono text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer transition-transform duration-100 ease-out active:scale-[0.98] min-h-[44px]"
-                    >
-                      Find Booking
-                    </button>
+              {/* Tab 3: Account */}
+              {newGuestTab === 'account' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
+                  <div className="p-4 bg-[#FAF8F5]/80 border border-slate-200/80 rounded-xl">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Full Name</span>
+                    <strong className="text-slate-900 text-sm block mt-1">{currentUser.name || 'Guest'}</strong>
                   </div>
-                  <p className="min-h-[16px] text-[11px] text-rose-600 font-mono">
-                    {searchError || ''}
-                  </p>
-                </form>
-              </div>
-            )}
+                  <div className="p-4 bg-[#FAF8F5]/80 border border-slate-200/80 rounded-xl">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Email Address</span>
+                    <strong className="text-slate-900 text-sm block mt-1 break-all">{currentUser.email}</strong>
+                  </div>
+                  <div className="p-4 bg-[#FAF8F5]/80 border border-slate-200/80 rounded-xl">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Phone Number</span>
+                    <strong className="text-slate-900 text-sm block mt-1">{currentUser.phone || 'Not provided'}</strong>
+                  </div>
+                  <div className="p-4 bg-[#FAF8F5]/80 border border-slate-200/80 rounded-xl flex items-center justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Booking Status</span>
+                      <strong className="text-slate-800 text-sm block mt-1">No Suite Booked Yet</strong>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-slate-200/70 text-slate-700 text-[10px] font-bold uppercase tracking-wider shrink-0">
+                      Unassigned
+                    </span>
+                  </div>
+                </div>
+              )}
 
-            {/* Tab 2: Orders */}
-            {newGuestTab === 'orders' && (
-              <div className="p-6 bg-[#FAF8F5] border border-slate-200/80 rounded-xl text-center space-y-2.5">
-                <div className="w-10 h-10 mx-auto rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow-2xs">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
-                  </svg>
-                </div>
-                <p className="font-serif-grand text-lg font-bold text-slate-900">
-                  No Service Orders Yet
-                </p>
-                <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                  In-room dining, spa, and valet orders unlock once you book a suite and check in at the Front Desk.
-                </p>
-              </div>
-            )}
-
-            {/* Tab 3: Account */}
-            {newGuestTab === 'account' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
-                <div className="p-3.5 bg-[#FAF8F5]/80 border border-slate-200/80 rounded-xl">
-                  <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Full Name</span>
-                  <strong className="text-slate-900 text-sm block mt-1">{currentUser.name || 'Guest'}</strong>
-                </div>
-                <div className="p-3.5 bg-[#FAF8F5]/80 border border-slate-200/80 rounded-xl">
-                  <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Email Address</span>
-                  <strong className="text-slate-900 text-sm block mt-1 break-all">{currentUser.email}</strong>
-                </div>
-                <div className="p-3.5 bg-[#FAF8F5]/80 border border-slate-200/80 rounded-xl">
-                  <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Phone Number</span>
-                  <strong className="text-slate-900 text-sm block mt-1">{currentUser.phone || 'Not provided'}</strong>
-                </div>
-                <div className="p-3.5 bg-[#FAF8F5]/80 border border-slate-200/80 rounded-xl flex items-center justify-between gap-2">
-                  <div>
-                    <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Booking Status</span>
-                    <strong className="text-slate-800 text-sm block mt-1">No Suite Booked Yet</strong>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-full bg-slate-200/70 text-slate-700 text-[10px] font-bold uppercase tracking-wider shrink-0">
-                    Unassigned
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Tab 4: Password */}
-            {newGuestTab === 'password' && (() => {
-              const passMismatch = confirmPassword && newPassword !== confirmPassword
-              const passTooShort = newPassword && newPassword.length < 6
-              const inlinePassErr = passTooShort
-                ? 'New password must be at least 6 characters.'
-                : passMismatch
-                ? 'Passwords do not match.'
-                : ''
-              return (
-              <form
-                onSubmit={handlePasswordSubmit}
-                className="max-w-md mx-auto bg-[#FAF8F5]/70 border border-slate-200/80 rounded-xl p-4 sm:p-5 space-y-2.5 font-mono text-xs"
-              >
-                <div>
-                  <label className="text-[10px] uppercase tracking-wider text-slate-500 block mb-1">
-                    Current Password
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showCurrentPass ? 'text' : 'password'}
-                      value={currentPassword}
-                      onChange={(e) => setCurrentPassword(e.target.value)}
-                      required
-                      className="w-full px-3.5 py-2 pr-14 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 min-h-[44px]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowCurrentPass((v) => !v)}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 px-2.5 min-h-[40px] min-w-[44px] text-[10px] font-bold uppercase text-slate-500 hover:text-slate-900 cursor-pointer"
-                    >
-                      {showCurrentPass ? 'Hide' : 'Show'}
-                    </button>
-                  </div>
-                </div>
-                <div>
-                  <label className="text-[10px] uppercase tracking-wider text-slate-500 block mb-1">
-                    New Password (min 6 characters)
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showNewPass ? 'text' : 'password'}
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      required
-                      minLength={6}
-                      className="w-full px-3.5 py-2 pr-14 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 min-h-[44px]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowNewPass((v) => !v)}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 px-2.5 min-h-[40px] min-w-[44px] text-[10px] font-bold uppercase text-slate-500 hover:text-slate-900 cursor-pointer"
-                    >
-                      {showNewPass ? 'Hide' : 'Show'}
-                    </button>
-                  </div>
-                </div>
-                <div>
-                  <label className="text-[10px] uppercase tracking-wider text-slate-500 block mb-1">
-                    Confirm New Password
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showConfirmPass ? 'text' : 'password'}
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      required
-                      minLength={6}
-                      className="w-full px-3.5 py-2 pr-14 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 min-h-[44px]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPass((v) => !v)}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 px-2.5 min-h-[40px] min-w-[44px] text-[10px] font-bold uppercase text-slate-500 hover:text-slate-900 cursor-pointer"
-                    >
-                      {showConfirmPass ? 'Hide' : 'Show'}
-                    </button>
-                  </div>
-                </div>
-                <p className="min-h-[16px] text-[11px] text-rose-600">
-                  {inlinePassErr}
-                </p>
-                <button
-                  type="submit"
-                  disabled={isUpdatingPassword || Boolean(inlinePassErr)}
-                  className="w-full px-5 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-bold uppercase tracking-wider rounded-lg cursor-pointer disabled:opacity-50 min-h-[44px] transition-transform duration-100 ease-out active:scale-[0.98]"
+              {/* Tab 4: Password (Compact 2-Row Layout matching fixed height) */}
+              {newGuestTab === 'password' && (() => {
+                const passMismatch = confirmPassword && newPassword !== confirmPassword
+                const passTooShort = newPassword && newPassword.length < 6
+                const inlinePassErr = passTooShort
+                  ? 'New password must be at least 6 characters.'
+                  : passMismatch
+                  ? 'Passwords do not match.'
+                  : ''
+                return (
+                <form
+                  onSubmit={handlePasswordSubmit}
+                  className="bg-[#FAF8F5]/70 border border-slate-200/80 rounded-xl p-4 sm:p-5 space-y-2.5 font-mono text-xs"
                 >
-                  {isUpdatingPassword ? 'Updating...' : 'Update Password'}
-                </button>
-              </form>
-              )
-            })()}
+                  <div>
+                    <label className="text-[10px] uppercase tracking-wider text-slate-500 block mb-1">
+                      Current Password
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showCurrentPass ? 'text' : 'password'}
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        required
+                        className="w-full px-3.5 py-2 pr-14 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 min-h-[44px]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowCurrentPass((v) => !v)}
+                        className="absolute right-1 top-1/2 -translate-y-1/2 px-2.5 min-h-[40px] min-w-[44px] text-[10px] font-bold uppercase text-slate-500 hover:text-slate-900 cursor-pointer"
+                      >
+                        {showCurrentPass ? 'Hide' : 'Show'}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="text-[10px] uppercase tracking-wider text-slate-500 block mb-1">
+                        New Password (min 6)
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showNewPass ? 'text' : 'password'}
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          required
+                          minLength={6}
+                          className="w-full px-3.5 py-2 pr-14 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 min-h-[44px]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowNewPass((v) => !v)}
+                          className="absolute right-1 top-1/2 -translate-y-1/2 px-2.5 min-h-[40px] min-w-[44px] text-[10px] font-bold uppercase text-slate-500 hover:text-slate-900 cursor-pointer"
+                        >
+                          {showNewPass ? 'Hide' : 'Show'}
+                        </button>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-[10px] uppercase tracking-wider text-slate-500 block mb-1">
+                        Confirm New Password
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showConfirmPass ? 'text' : 'password'}
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                          required
+                          minLength={6}
+                          className="w-full px-3.5 py-2 pr-14 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 min-h-[44px]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowConfirmPass((v) => !v)}
+                          className="absolute right-1 top-1/2 -translate-y-1/2 px-2.5 min-h-[40px] min-w-[44px] text-[10px] font-bold uppercase text-slate-500 hover:text-slate-900 cursor-pointer"
+                        >
+                          {showConfirmPass ? 'Hide' : 'Show'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="min-h-[14px] text-[11px] text-rose-600 leading-none">
+                    {inlinePassErr}
+                  </p>
+                  <button
+                    type="submit"
+                    disabled={isUpdatingPassword || Boolean(inlinePassErr)}
+                    className="w-full px-5 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-bold uppercase tracking-wider rounded-lg cursor-pointer disabled:opacity-50 min-h-[44px] transition-transform duration-100 ease-out active:scale-[0.98]"
+                  >
+                    {isUpdatingPassword ? 'Updating...' : 'Update Password'}
+                  </button>
+                </form>
+                )
+              })()}
+            </div>
           </div>
         </main>
       ) : (
