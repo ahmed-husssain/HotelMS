@@ -2024,8 +2024,8 @@ export default function GuestPortalPage() {
               </span>
             </div>
 
-            {/* 4 Dedicated Tabs for Signed-Up Guest Without Active Booking */}
-            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1">
+            {/* 4 Dedicated Segmented Tabs — 100% viewport fit, zero scrollbar */}
+            <div className="grid grid-cols-4 sm:inline-flex w-full sm:w-auto bg-slate-100/90 p-1 rounded-full border border-slate-200/80 gap-1">
               {[
                 { id: 'stays', label: 'My Stays' },
                 { id: 'orders', label: 'Orders' },
@@ -2036,10 +2036,10 @@ export default function GuestPortalPage() {
                   key={t.id}
                   type="button"
                   onClick={() => setNewGuestTab(t.id)}
-                  className={`px-4 py-2.5 rounded-full font-mono text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer shrink-0 min-h-[44px] ${
+                  className={`px-2 sm:px-5 py-2 rounded-full font-mono text-[10px] sm:text-xs font-semibold uppercase tracking-wider transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer min-h-[44px] flex items-center justify-center truncate focus:outline-none ${
                     newGuestTab === t.id
                       ? 'bg-[#0E1201] text-[#FFF0CA] shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {t.label}
@@ -2050,7 +2050,12 @@ export default function GuestPortalPage() {
             {/* Tab 1: My Stays */}
             {newGuestTab === 'stays' && (
               <div className="space-y-6 pt-2">
-                <div className="p-6 bg-[#FAF8F5] border border-slate-200/80 rounded-xl text-center space-y-3">
+                <div className="p-6 sm:p-8 bg-[#FAF8F5] border border-slate-200/80 rounded-xl text-center space-y-3">
+                  <div className="w-11 h-11 mx-auto rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow-2xs">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                    </svg>
+                  </div>
                   <p className="font-serif-grand text-xl font-bold text-slate-900">
                     You haven&apos;t booked a suite yet
                   </p>
@@ -2172,7 +2177,7 @@ export default function GuestPortalPage() {
                 <button
                   type="submit"
                   disabled={isUpdatingPassword}
-                  className="px-5 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-bold uppercase tracking-wider rounded-lg cursor-pointer disabled:opacity-50 min-h-[44px]"
+                  className="w-full px-5 py-3 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-bold uppercase tracking-wider rounded-lg cursor-pointer disabled:opacity-50 min-h-[44px] transition-transform duration-100 ease-out active:scale-[0.98]"
                 >
                   {isUpdatingPassword ? 'Updating...' : 'Update Password'}
                 </button>
