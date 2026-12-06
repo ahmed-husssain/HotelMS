@@ -193,10 +193,10 @@ export default function Footer() {
                 The Estate
               </span>
               <div className="space-y-2.5 text-[#57534E] text-[11px] leading-snug">
-                <Link to="/estate#spa" className="block hover:text-slate-900 transition-colors">Cedar Spa</Link>
-                <Link to="/estate#dining" className="block hover:text-slate-900 transition-colors">Harvest Pavilion</Link>
-                <Link to="/estate#valet" className="block hover:text-slate-900 transition-colors">Private Valet</Link>
-                <Link to="/estate#charters" className="block hover:text-slate-900 transition-colors">Boat Charters</Link>
+                <Link to="/estate#spa" className="block hover:text-slate-900 transition-colors">Spa</Link>
+                <Link to="/estate#dining" className="block hover:text-slate-900 transition-colors">Dining</Link>
+                <Link to="/estate#valet" className="block hover:text-slate-900 transition-colors">Valet</Link>
+                <Link to="/estate#charters" className="block hover:text-slate-900 transition-colors">Boat Tours</Link>
               </div>
             </div>
           </div>
@@ -212,12 +212,12 @@ export default function Footer() {
               </a>
             </div>
             <div>
-              <a href="mailto:concierge@stayza.com" className="text-slate-600 hover:text-slate-900 transition-colors text-[11px]">
-                concierge@stayza.com
+              <a href="mailto:hello@stayza.com" className="text-slate-600 hover:text-slate-900 transition-colors text-[11px]">
+                hello@stayza.com
               </a>
             </div>
             <p className="text-[10px] text-slate-400 font-sans-clean pt-1 leading-normal">
-              Hawkesbay Bluff, Coastal Highway, Karachi, Sindh, Pakistan
+              Karachi, Sindh, Pakistan
             </p>
           </div>
 
@@ -246,11 +246,11 @@ export default function Footer() {
               <a href="tel:+922138900000" className="inline-flex items-center min-h-[28px] py-1 font-semibold text-[#121619] hover:text-amber-800 transition-colors">
                 +92 21 3890 0000
               </a>
-              <a href="mailto:concierge@stayza.com" className="inline-flex items-center min-h-[28px] py-1 text-[11px] text-[#44403C] hover:text-[#121619] transition-colors">
-                concierge@stayza.com
+              <a href="mailto:hello@stayza.com" className="inline-flex items-center min-h-[28px] py-1 text-[11px] text-[#44403C] hover:text-[#121619] transition-colors">
+                hello@stayza.com
               </a>
               <span className="text-[11px] text-[#78716C] leading-normal pt-1 font-sans-clean">
-                Hawkesbay Bluff, Coastal Highway, Karachi, Sindh, Pakistan
+                Karachi, Sindh, Pakistan
               </span>
             </div>
           </div>
@@ -308,22 +308,22 @@ export default function Footer() {
             <ul className="space-y-1 text-xs">
               <li>
                 <Link to="/estate#spa" className="inline-flex items-center min-h-[28px] py-1 text-[#44403C] hover:text-amber-800 transition-colors">
-                  Cedar Spa &amp; Saltwater Baths
+                  Spa
                 </Link>
               </li>
               <li>
                 <Link to="/estate#dining" className="inline-flex items-center min-h-[28px] py-1 text-[#44403C] hover:text-amber-800 transition-colors">
-                  The Harvest Coastal Pavilion
+                  Dining
                 </Link>
               </li>
               <li>
                 <Link to="/estate#valet" className="inline-flex items-center min-h-[28px] py-1 text-[#44403C] hover:text-amber-800 transition-colors">
-                  Private Valet
+                  Valet
                 </Link>
               </li>
               <li>
                 <Link to="/estate#charters" className="inline-flex items-center min-h-[28px] py-1 text-[#44403C] hover:text-amber-800 transition-colors">
-                  Boat Charters
+                  Boat Tours
                 </Link>
               </li>
             </ul>
