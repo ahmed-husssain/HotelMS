@@ -110,9 +110,8 @@ export default function Estate3DGallery() {
     scene.add(galleryGroup)
 
     const loader = new THREE.TextureLoader()
-    const planeGeo = new THREE.PlaneGeometry(5.2, 3.3, 32, 24)
-    const radius = 6.2
-    const spreadAngle = 0.62 // radians between each chapter plane
+    const planeGeo = new THREE.PlaneGeometry(5.0, 3.2, 32, 24)
+    const spacingX = 6.2
 
     const meshes = CHAPTERS.map((ch, idx) => {
       const texture = loader.load(ch.img)
@@ -123,19 +122,17 @@ export default function Estate3DGallery() {
         uniforms: {
           uTexture: { value: texture },
           uVelocity: { value: 0 },
-          uCurve: { value: 0.24 },
-          uFocus: { value: idx === 0 ? 1.0 : 0.35 },
+          uCurve: { value: 0.22 },
+          uFocus: { value: idx === 0 ? 1.0 : 0.4 },
         },
         vertexShader: VERTEX_SHADER,
         fragmentShader: FRAGMENT_SHADER,
       })
 
       const mesh = new THREE.Mesh(planeGeo, mat)
-      const theta = idx * spreadAngle
-      mesh.position.set(Math.sin(theta) * radius, 0, Math.cos(theta) * radius - radius)
-      mesh.rotation.y = theta
+      mesh.position.set(idx * spacingX, 0, 0)
       galleryGroup.add(mesh)
-      return { mesh, mat, theta, texture }
+      return { mesh, mat, texture }
     })
 
     let targetProgress = 0
@@ -178,23 +175,23 @@ export default function Estate3DGallery() {
       currentProgress += (targetProgress - currentProgress) * 0.065
       const velocity = Math.max(-1, Math.min(1, (targetProgress - prev) * 14))
 
-      const maxAngle = (CHAPTERS.length - 1) * spreadAngle
       const activeFloat = currentProgress * (CHAPTERS.length - 1)
 
-      // Rotate the entire 3D arc around the center so active plane faces camera
-      galleryGroup.rotation.y = -currentProgress * maxAngle
-      // Slight vertical float for depth
-      galleryGroup.position.y = Math.sin(currentProgress * Math.PI) * 0.12
+      // Smoothly glide 3D gallery track horizontally so active plane stays centered
+      galleryGroup.position.x = -activeFloat * spacingX
 
       // Subtle mouse parallax on camera
-      camera.position.x += (pointerX * 0.35 - camera.position.x) * 0.06
-      camera.position.y += (-pointerY * 0.22 - camera.position.y) * 0.06
+      camera.position.x += (pointerX * 0.45 - camera.position.x) * 0.06
+      camera.position.y += (-pointerY * 0.25 - camera.position.y) * 0.06
       camera.lookAt(0, 0, 0)
 
-      // Update per-plane shader uniforms
-      meshes.forEach(({ mat }, idx) => {
-        const dist = Math.abs(idx - activeFloat)
-        const focus = Math.max(0.25, 1.0 - dist * 0.65)
+      // Depth arc + tilt per plane so adjacent planes recede cleanly without overlapping
+      meshes.forEach(({ mesh, mat }, idx) => {
+        const offset = idx - activeFloat
+        const dist = Math.abs(offset)
+        mesh.position.z = -dist * 1.15
+        mesh.rotation.y = -offset * 0.22
+        const focus = Math.max(0.35, 1.0 - dist * 0.55)
         mat.uniforms.uFocus.value = focus
         mat.uniforms.uVelocity.value = velocity
       })
