@@ -141,9 +141,9 @@ export default function DateRangePicker({
         </div>
       </button>
 
-      {/* Minimal Responsive Calendar Popover */}
+      {/* Minimal Responsive Inline Calendar (never covers Quick Duration or Guests below) */}
       {isOpen && (
-        <div className="mt-2 w-full sm:w-[340px] bg-white border border-slate-200 rounded-xl shadow-xl p-4 z-40 sm:absolute sm:left-0">
+        <div className="mt-2 w-full bg-white border border-slate-200 rounded-xl shadow-sm p-4">
           {/* Month Navigation */}
           <div className="flex items-center justify-between mb-3">
             <button
@@ -180,8 +180,8 @@ export default function DateRangePicker({
             ))}
           </div>
 
-          {/* Calendar Grid */}
-          <div className="grid grid-cols-7 gap-1">
+          {/* Calendar Grid — connected range strip */}
+          <div className="grid grid-cols-7 gap-y-1 gap-x-0">
             {calendarDays.map((ymd, idx) => {
               if (!ymd) return <div key={`empty-${idx}`} />
 
@@ -193,15 +193,19 @@ export default function DateRangePicker({
               const isEnd = checkOutDate === ymd
               const isInRange = checkInDate && checkOutDate && ymd > checkInDate && ymd < checkOutDate
 
-              let cellStyle = 'text-slate-800 hover:bg-slate-100'
+              let cellStyle = 'rounded-lg text-slate-800 hover:bg-slate-100'
               if (booked) {
-                cellStyle = 'text-slate-300 line-through bg-slate-50 cursor-not-allowed'
+                cellStyle = 'rounded-lg text-slate-300 line-through bg-slate-50 cursor-not-allowed'
               } else if (isPast) {
-                cellStyle = 'text-slate-300 cursor-not-allowed'
-              } else if (isStart || isEnd) {
-                cellStyle = 'bg-slate-900 text-white font-bold'
+                cellStyle = 'rounded-lg text-slate-300 cursor-not-allowed'
+              } else if (isStart && isEnd) {
+                cellStyle = 'rounded-lg bg-slate-900 text-white font-bold'
+              } else if (isStart) {
+                cellStyle = `${checkOutDate ? 'rounded-l-lg rounded-r-none' : 'rounded-lg'} bg-slate-900 text-white font-bold`
+              } else if (isEnd) {
+                cellStyle = 'rounded-r-lg rounded-l-none bg-slate-900 text-white font-bold'
               } else if (isInRange) {
-                cellStyle = 'bg-slate-100 text-slate-900 font-medium'
+                cellStyle = 'rounded-none bg-slate-100 text-slate-900 font-medium'
               }
 
               return (
@@ -211,7 +215,7 @@ export default function DateRangePicker({
                   disabled={disabled}
                   onClick={() => handleDayClick(ymd)}
                   title={booked ? 'Booked' : ymd}
-                  className={`h-10 sm:h-9 rounded-lg text-xs font-mono transition-colors flex items-center justify-center ${cellStyle} ${
+                  className={`h-10 sm:h-9 text-xs font-mono transition-colors flex items-center justify-center ${cellStyle} ${
                     !disabled ? 'cursor-pointer' : ''
                   }`}
                 >
