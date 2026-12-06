@@ -339,7 +339,7 @@ export default function GuestList() {
                   <div className="px-4 py-3">
                     <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Government ID / CNIC</span>
                     <strong className="text-slate-900 text-sm block mt-0.5">
-                      {selectedGuest.cnic || '42101-*******-1'}
+                      {selectedGuest.cnic || 'Not Provided'}
                     </strong>
                   </div>
                 </div>
@@ -348,20 +348,22 @@ export default function GuestList() {
                   <div className="px-4 py-3">
                     <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Check-In</span>
                     <span className="text-slate-800 font-semibold block mt-0.5">
-                      {formatStayDate(selectedGuest.checkInDate, '24 Nov 2026')}
+                      {formatStayDate(selectedGuest.checkInDate, '—')}
                     </span>
                   </div>
                   <div className="px-4 py-3">
                     <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Check-Out</span>
                     <span className="text-slate-800 font-semibold block mt-0.5">
-                      {formatStayDate(selectedGuest.checkOutDate, '28 Nov 2026')} ({selectedGuest.numberOfNights || 4} {(selectedGuest.numberOfNights || 4) === 1 ? 'Night' : 'Nights'})
+                      {selectedGuest.checkOutDate
+                        ? `${formatStayDate(selectedGuest.checkOutDate, '—')} (${selectedGuest.numberOfNights || 1} ${(selectedGuest.numberOfNights || 1) === 1 ? 'Night' : 'Nights'})`
+                        : '—'}
                     </span>
                   </div>
                 </div>
 
                 {/* Financial Split */}
                 {(() => {
-                  const total = Number(selectedGuest.totalStayAmount ?? 248600)
+                  const total = Number(selectedGuest.totalStayAmount ?? 0)
                   const paid = Number(selectedGuest.advancePaid ?? Math.round(total * 0.3))
                   const due = selectedGuest.balanceDue && Number(selectedGuest.balanceDue) > 0
                     ? Number(selectedGuest.balanceDue)

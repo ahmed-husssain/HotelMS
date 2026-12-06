@@ -74,8 +74,9 @@ export default function ActivityLog() {
       }
     }
     if (ts && ts.includes(',')) return ts
-    if (ts && ts.includes('PKT')) return `24 Nov 2026, ${ts}`
-    return ts || '24 Nov 2026, 14:00 PKT'
+    const todayStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+    if (ts && ts.includes('PKT')) return `${todayStr}, ${ts}`
+    return ts || `${todayStr}, 12:00 PKT`
   }
 
   // Helper to sanitize dirty booking references (e.g. TH-301-4575?order_id=TH-301-4575 -> TH-301-4575)

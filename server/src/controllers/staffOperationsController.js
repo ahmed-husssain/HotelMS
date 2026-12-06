@@ -203,8 +203,14 @@ async function checkInGuest(req, res) {
         })
       }
 
+      const walkInRef = `TH-${targetRoom.roomNumber.replace(/\D/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`
+      const safeWalkInEmail =
+        req.body.guestEmail && req.body.guestEmail.trim() && req.body.guestEmail.trim().toLowerCase() !== 'walkin@stayza.com'
+          ? req.body.guestEmail.trim().toLowerCase()
+          : `walkin-${walkInRef.toLowerCase()}@stayza.com`
+
       booking = await Booking.create({
-        bookingReference: `TH-${targetRoom.roomNumber.replace(/\D/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`,
+        bookingReference: walkInRef,
         room: targetRoom._id,
         roomNumber: targetRoom.roomNumber,
         checkInDate: new Date(),
@@ -212,7 +218,7 @@ async function checkInGuest(req, res) {
         numberOfNights: 1,
         guestDetails: {
           name: req.body.guestName || 'Walk-In Guest',
-          email: req.body.guestEmail || 'walkin@stayza.com',
+          email: safeWalkInEmail,
           phone: req.body.guestPhone || '+92 300 0000000',
         },
         pricingSnapshot: {

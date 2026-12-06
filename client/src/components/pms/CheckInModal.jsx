@@ -143,7 +143,7 @@ export default function CheckInModal({
           ? {
               guestName: walkInName.trim(),
               guestPhone: walkInPhone.trim(),
-              guestEmail: walkInEmail.trim() || 'walkin@stayza.com',
+              guestEmail: walkInEmail.trim() || `walkin-${Date.now().toString().slice(-5)}@stayza.com`,
               identificationNumber: walkInCnic.trim(),
               nights: Math.max(1, Number(walkInNights) || 1),
             }
