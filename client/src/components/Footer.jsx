@@ -172,15 +172,15 @@ export default function Footer() {
                 Residences
               </span>
               <div className="space-y-2.5">
-                <Link to="/reserve?room=301" className="block group">
+                <Link to="/reserve?room=SC-301" className="block group">
                   <span className="font-medium text-slate-900 block leading-tight group-hover:text-amber-800 transition-colors">Suite 301</span>
                   <span className="text-[10px] font-mono text-slate-500 block">PKR 110k / nt</span>
                 </Link>
-                <Link to="/reserve?room=204" className="block group">
+                <Link to="/reserve?room=SC-204" className="block group">
                   <span className="font-medium text-slate-900 block leading-tight group-hover:text-amber-800 transition-colors">Villa 204</span>
                   <span className="text-[10px] font-mono text-slate-500 block">PKR 75k / nt</span>
                 </Link>
-                <Link to="/reserve?room=102" className="block group">
+                <Link to="/reserve?room=SC-102" className="block group">
                   <span className="font-medium text-slate-900 block leading-tight group-hover:text-amber-800 transition-colors">Pavilion 102</span>
                   <span className="text-[10px] font-mono text-slate-500 block">PKR 95k / nt</span>
                 </Link>
@@ -262,7 +262,7 @@ export default function Footer() {
             </span>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link to="/reserve?room=301" className="block group transition-transform duration-200 hover:translate-x-1 py-1">
+                <Link to="/reserve?room=SC-301" className="block group transition-transform duration-200 hover:translate-x-1 py-1">
                   <div className="flex items-baseline justify-between">
                     <span className="font-medium text-[#121619] group-hover:text-amber-800 transition-colors">
                       Suite 301 &bull; Penthouse
@@ -274,7 +274,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/reserve?room=204" className="block group transition-transform duration-200 hover:translate-x-1 py-1">
+                <Link to="/reserve?room=SC-204" className="block group transition-transform duration-200 hover:translate-x-1 py-1">
                   <div className="flex items-baseline justify-between">
                     <span className="font-medium text-[#121619] group-hover:text-amber-800 transition-colors">
                       Villa 204 &bull; Courtyard
@@ -286,7 +286,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/reserve?room=102" className="block group transition-transform duration-200 hover:translate-x-1 py-1">
+                <Link to="/reserve?room=SC-102" className="block group transition-transform duration-200 hover:translate-x-1 py-1">
                   <div className="flex items-baseline justify-between">
                     <span className="font-medium text-[#121619] group-hover:text-amber-800 transition-colors">
                       Pavilion 102 &bull; Ocean
@@ -369,30 +369,22 @@ export default function Footer() {
                   <span className="font-mono text-xs text-[#57534E] group-hover:translate-x-1 transition-transform">&rarr;</span>
                 </div>
               </Link>
+
+              <div className="pt-3 mt-2 border-t border-[#E5DFD5]/80 flex items-center justify-between text-[11px] font-mono text-[#44403C]">
+                <span className="font-semibold text-[#121619]">{estateTime || '17:28:00 PKT'}</span>
+                <button
+                  type="button"
+                  onClick={scrollToTop}
+                  className="inline-flex items-center text-[#121619] hover:text-amber-800 font-bold uppercase tracking-wider cursor-pointer gap-1 transition-colors active:scale-95"
+                  aria-label="Scroll back to top"
+                >
+                  <span>Top</span>
+                  <span>&uarr;</span>
+                </button>
+              </div>
             </div>
           </div>
 
-        </div>
-
-        {/* ============================================================== */}
-        {/* CORE BASELINE: TIME (LEFT) & TOP BUTTON (RIGHT) */}
-        {/* ============================================================== */}
-        <div className="pt-6 mt-6 border-t border-[#E5DFD5] flex items-center justify-between text-xs font-mono text-[#44403C]">
-          <div className="flex items-center gap-3">
-            <span className="font-semibold text-[#121619]">
-              <span>{estateTime || '17:28:00 PKT'}</span>
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="touch-target inline-flex items-center text-[#121619] hover:text-amber-800 font-bold uppercase tracking-wider cursor-pointer gap-1 transition-colors active:scale-95 text-xs"
-            aria-label="Back to top of page"
-          >
-            <span>Top</span>
-            <span className="text-xs">&uarr;</span>
-          </button>
         </div>
 
       </div>
