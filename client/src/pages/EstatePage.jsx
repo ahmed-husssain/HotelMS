@@ -1,11 +1,9 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-
-const EstateVillaCanvas = lazy(() => import('../components/EstateVillaCanvas'))
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -205,16 +203,6 @@ function CasaMomoWordReveal({ text, className = '' }) {
 export default function EstatePage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
-  )
-
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)')
-    const onChange = () => setIsDesktop(mq.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
 
   useEffect(() => {
     if (!location.hash) return
@@ -271,6 +259,39 @@ export default function EstatePage() {
     }, 200)
 
     const ctx = gsap.context(() => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      // Awwwards-style chapter heading & media curtain reveals (zero heavy assets)
+      if (!reducedMotion) {
+        gsap.utils.toArray('section h2').forEach((heading) => {
+          gsap.fromTo(
+            heading,
+            { y: 26, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.75,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: heading, start: 'top 86%', once: true },
+            }
+          )
+        })
+
+        gsap.utils.toArray('section .shadow-xl').forEach((frame) => {
+          gsap.fromTo(
+            frame,
+            { clipPath: 'inset(10% 0% 0% 0%)', scale: 1.03 },
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              scale: 1,
+              duration: 0.9,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: frame, start: 'top 85%', once: true },
+            }
+          )
+        })
+      }
+
       // Outer frame expands from contained 88% width to full width
       if (heroFrameRef.current) {
         gsap.fromTo(
@@ -367,15 +388,6 @@ export default function EstatePage() {
             />
             {/* Subtle Gradient Shadow */}
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent pointer-events-none" />
-
-            {/* Desktop-Only Lazy Three.js 3D Villa/Pavilion (0 KB on Mobile) */}
-            {isDesktop && (
-              <div className="hidden lg:block absolute inset-0 z-10">
-                <Suspense fallback={null}>
-                  <EstateVillaCanvas />
-                </Suspense>
-              </div>
-            )}
 
             {/* Bottom Caption Pill */}
             <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-xs font-mono text-[#FAF8F5] pointer-events-none">
