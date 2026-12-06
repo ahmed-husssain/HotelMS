@@ -322,6 +322,20 @@ async function confirmBooking(req, res) {
       })
     }
 
+    // Final atomic availability re-check before confirming to prevent race-condition double-bookings
+    const isStillAvailable = await checkRoomAvailability(
+      booking.room,
+      booking.checkInDate,
+      booking.checkOutDate,
+      booking._id
+    )
+    if (!isStillAvailable) {
+      return res.status(409).json({
+        success: false,
+        message: `Conflict: ${booking.roomNumber || 'This suite'} is no longer available for these dates.`,
+      })
+    }
+
     // 1. Transition booking to CONFIRMED and release hold lock
     const advancePaid = booking.pricingSnapshot.advanceAmount
     booking.status = 'CONFIRMED'

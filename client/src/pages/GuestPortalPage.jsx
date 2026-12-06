@@ -361,6 +361,7 @@ export default function GuestPortalPage() {
 
   // Navigation & View State
   const [activeTab, setActiveTab] = useState('suite') // 'suite' | 'dining' | 'spa' | 'concierge' | 'folio'
+  const [newGuestTab, setNewGuestTab] = useState('stays') // 'stays' | 'orders' | 'account' | 'password'
   const [isInvoiceOpen, setIsInvoiceOpen] = useState(false)
 
   // Guest Portal Scoped Theme State (Light = Warm Daylight, Dark = Midnight Lounge)
@@ -1036,7 +1037,7 @@ export default function GuestPortalPage() {
     <div
       data-guest-theme={guestTheme}
       className={`font-sans-clean antialiased flex flex-col justify-between transition-colors duration-300 ${
-        !isUnlocked ? 'h-[100dvh] overflow-hidden' : 'min-h-screen overflow-x-hidden'
+        !isUnlocked && !currentUser ? 'h-[100dvh] overflow-hidden' : 'min-h-screen overflow-x-hidden'
       } ${
         guestTheme === 'dark'
           ? 'stayza-guest-dark bg-[#0B1120] text-slate-100 selection:bg-emerald-900 selection:text-emerald-100'
@@ -1999,7 +2000,7 @@ export default function GuestPortalPage() {
       {/* ============================================================== */}
       {/* 2. GATEWAY OR ACTIVE MULTI-OPTION GUEST HUB                     */}
       {/* ============================================================== */}
-      {!isUnlocked ? (
+      {!isUnlocked && !currentUser ? (
         <BookingLookup
           currentUser={currentUser}
           bookingCode={bookingCode}
@@ -2010,6 +2011,183 @@ export default function GuestPortalPage() {
           onSubmit={handleLookupSubmit}
           onLoadDemo={handleLoadDemo}
         />
+      ) : !isUnlocked && currentUser ? (
+        <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-8 py-8 sm:py-12 w-full space-y-6">
+          {/* Personalized Welcome Header */}
+          <div className="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+              <div>
+                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-400 block">
+                  Stayza Guest Account
+                </span>
+                <h1 className="font-serif-grand text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                  Welcome, {currentUser.name || 'Guest'}
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                  {currentUser.email}
+                </p>
+              </div>
+              <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 font-mono text-[10px] uppercase tracking-wider font-semibold text-slate-700 self-start sm:self-auto">
+                No Active Suite Assigned
+              </span>
+            </div>
+
+            {/* 4 Dedicated Tabs for Signed-Up Guest Without Active Booking */}
+            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1">
+              {[
+                { id: 'stays', label: 'My Stays' },
+                { id: 'orders', label: 'Orders' },
+                { id: 'account', label: 'Account' },
+                { id: 'password', label: 'Password' },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setNewGuestTab(t.id)}
+                  className={`px-4 py-2.5 rounded-full font-mono text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer shrink-0 min-h-[44px] ${
+                    newGuestTab === t.id
+                      ? 'bg-[#0E1201] text-[#FFF0CA] shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Tab 1: My Stays */}
+            {newGuestTab === 'stays' && (
+              <div className="space-y-6 pt-2">
+                <div className="p-6 bg-[#FAF8F5] border border-slate-200/80 rounded-xl text-center space-y-3">
+                  <p className="font-serif-grand text-xl font-bold text-slate-900">
+                    You haven&apos;t booked a suite yet
+                  </p>
+                  <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+                    Once you reserve a suite, your booking details, digital room key, and check-in pass will appear here automatically.
+                  </p>
+                  <div className="pt-2">
+                    <Link
+                      to="/rooms"
+                      className="inline-flex items-center justify-center px-6 py-3 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-mono text-xs font-bold uppercase tracking-widest rounded-full transition-colors min-h-[44px]"
+                    >
+                      Browse &amp; Book a Suite &rarr;
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Optional Lookup if Guest Booked Using a Different Email */}
+                <form onSubmit={handleLookupSubmit} className="p-4 sm:p-5 border border-slate-200 rounded-xl space-y-3 bg-white">
+                  <p className="font-mono text-[11px] uppercase tracking-wider font-bold text-slate-700">
+                    Already have a Booking Reference?
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-2.5">
+                    <input
+                      type="text"
+                      value={bookingCode}
+                      onChange={(e) => setBookingCode(e.target.value)}
+                      placeholder="Enter Booking Code (e.g. TH-301-4575)"
+                      className="flex-1 px-3.5 py-2.5 border border-slate-300 rounded-lg font-mono text-xs text-slate-900 focus:outline-none focus:border-slate-900 min-h-[44px]"
+                    />
+                    <button
+                      type="submit"
+                      className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-mono text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer min-h-[44px]"
+                    >
+                      Find Booking
+                    </button>
+                  </div>
+                  {searchError && (
+                    <p className="text-xs text-rose-600 font-mono">{searchError}</p>
+                  )}
+                </form>
+              </div>
+            )}
+
+            {/* Tab 2: Orders */}
+            {newGuestTab === 'orders' && (
+              <div className="p-6 bg-[#FAF8F5] border border-slate-200/80 rounded-xl text-center space-y-2.5">
+                <p className="font-serif-grand text-lg font-bold text-slate-900">
+                  No Service Orders Yet
+                </p>
+                <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+                  In-room dining, spa, and valet orders unlock once you book a suite and check in at the Front Desk.
+                </p>
+              </div>
+            )}
+
+            {/* Tab 3: Account */}
+            {newGuestTab === 'account' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 font-mono text-xs">
+                <div className="p-4 bg-[#FAF8F5] border border-slate-200/80 rounded-xl">
+                  <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Full Name</span>
+                  <strong className="text-slate-900 text-sm block mt-1">{currentUser.name || 'Guest'}</strong>
+                </div>
+                <div className="p-4 bg-[#FAF8F5] border border-slate-200/80 rounded-xl">
+                  <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Email Address</span>
+                  <strong className="text-slate-900 text-sm block mt-1">{currentUser.email}</strong>
+                </div>
+                <div className="p-4 bg-[#FAF8F5] border border-slate-200/80 rounded-xl">
+                  <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Phone Number</span>
+                  <strong className="text-slate-900 text-sm block mt-1">{currentUser.phone || 'Not provided'}</strong>
+                </div>
+                <div className="p-4 bg-[#FAF8F5] border border-slate-200/80 rounded-xl">
+                  <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Booking Status</span>
+                  <strong className="text-slate-700 text-sm block mt-1">No Suite Booked Yet</strong>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 4: Password */}
+            {newGuestTab === 'password' && (
+              <form onSubmit={handlePasswordSubmit} className="space-y-3 font-mono text-xs max-w-md pt-1">
+                <div>
+                  <label className="text-[10px] uppercase tracking-wider text-slate-500 block mb-1">
+                    Current Password
+                  </label>
+                  <input
+                    type="password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    required
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 min-h-[44px]"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] uppercase tracking-wider text-slate-500 block mb-1">
+                    New Password (min 6 characters)
+                  </label>
+                  <input
+                    type={showNewPass ? 'text' : 'password'}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    required
+                    minLength={6}
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 min-h-[44px]"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] uppercase tracking-wider text-slate-500 block mb-1">
+                    Confirm New Password
+                  </label>
+                  <input
+                    type={showConfirmPass ? 'text' : 'password'}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                    minLength={6}
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 min-h-[44px]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isUpdatingPassword}
+                  className="px-5 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-bold uppercase tracking-wider rounded-lg cursor-pointer disabled:opacity-50 min-h-[44px]"
+                >
+                  {isUpdatingPassword ? 'Updating...' : 'Update Password'}
+                </button>
+              </form>
+            )}
+          </div>
+        </main>
       ) : (
         <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 w-full space-y-6">
           {/* Live Service Notification Toast */}

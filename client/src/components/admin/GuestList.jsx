@@ -224,12 +224,16 @@ export default function GuestList() {
                     {g.tier || 'STANDARD GUEST'}
                   </span>
                 </td>
-                <td className="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">{g.totalStays || 1} Stays</td>
+                <td className="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">
+                  {g.totalStays ?? 0} {(g.totalStays ?? 0) === 1 ? 'Stay' : 'Stays'}
+                </td>
                 <td className="py-3.5 px-4 text-emerald-900 font-bold whitespace-nowrap">
                   PKR {(g.lifetimeSpend || 0).toLocaleString()}
                 </td>
                 <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
-                  <div className="font-semibold">{g.suiteNumber || 'Suite 301'}</div>
+                  <div className={`font-semibold ${!g.suiteNumber ? 'text-slate-400 italic font-normal' : ''}`}>
+                    {g.suiteNumber || 'No Suite Booked'}
+                  </div>
                   {g.activeReservationCode && (
                     <div className="text-[10px] text-slate-400 font-mono">
                       Ref: {g.activeReservationCode.split('?')[0].split('&')[0]}
@@ -329,7 +333,7 @@ export default function GuestList() {
                   <div className="px-4 py-3">
                     <span className="text-[10px] text-slate-400 block uppercase tracking-wider">Assigned Suite</span>
                     <strong className="text-slate-900 text-sm font-sans-clean block mt-0.5">
-                      {selectedGuest.suiteNumber || 'Suite 301 • The Horizon Penthouse'}
+                      {selectedGuest.suiteNumber || 'No Suite Booked Yet'}
                     </strong>
                   </div>
                   <div className="px-4 py-3">

@@ -544,20 +544,21 @@ async function getGuestDirectory(req, res) {
       else if (lifetimeSpend > 800000) tier = 'VIP GOLD'
       else if (totalStays >= 2) tier = 'RETURNING RESIDENT'
 
-      // Latest or currently active booking
+      // Latest active or confirmed booking only (never treat unpaid holds or cancelled/expired stays as assigned suites)
       const activeBooking =
-        guestBookings.find((b) => ['CONFIRMED', 'CHECKED_IN'].includes(b.status)) ||
-        guestBookings[guestBookings.length - 1]
+        guestBookings.find((b) => ['CHECKED_IN', 'CHECKOUT_REQUESTED'].includes(b.status)) ||
+        guestBookings.find((b) => b.status === 'CONFIRMED') ||
+        null
 
       const cleanRef = activeBooking?.bookingReference
         ? activeBooking.bookingReference.split('?')[0].split('&')[0]
-        : user?.activeReservationCode || ''
+        : ''
 
       // Real CNIC from booking identificationNumber or cnic fallback
       const realCnic =
         activeBooking?.guestDetails?.identificationNumber ||
         activeBooking?.guestDetails?.cnic ||
-        '42101-*******-1'
+        'Not Provided'
 
       return {
         id: user?._id || activeBooking?._id || `gst-${Date.now()}`,
@@ -565,14 +566,14 @@ async function getGuestDirectory(req, res) {
         email,
         phone: user?.phone || activeBooking?.guestDetails?.phone || '+92 300 0000000',
         tier,
-        totalStays: totalStays || (activeBooking ? 1 : 0),
+        totalStays,
         lifetimeSpend,
         activeReservationCode: cleanRef,
-        suiteNumber: activeBooking?.roomNumber || 'Suite 301',
+        suiteNumber: activeBooking?.roomNumber || null,
         checkInDate: activeBooking?.checkInDate || null,
         checkOutDate: activeBooking?.checkOutDate || null,
-        numberOfNights: activeBooking?.numberOfNights || 1,
-        bookingStatus: activeBooking?.status || 'CONFIRMED',
+        numberOfNights: activeBooking?.numberOfNights || 0,
+        bookingStatus: activeBooking?.status || 'NO_BOOKING',
         advancePaid: activeBooking?.pricingSnapshot?.advancePaid || activeBooking?.pricingSnapshot?.advanceAmount || 0,
         balanceDue: activeBooking?.pricingSnapshot?.balanceDue || 0,
         totalStayAmount: activeBooking?.pricingSnapshot?.totalAmount || 0,

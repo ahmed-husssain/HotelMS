@@ -58,14 +58,18 @@ async function checkRoomAvailability(roomId, checkInDate, checkOutDate, excludeB
     return false
   }
 
-  // 3. Build atomic overlap query (Optimistic Payment-First Concurrency)
+  // 3. Build atomic overlap query (Pessimistic 5-Min Hold + Confirmed Concurrency)
   // Condition: Existing Booking Starts before Request Departure AND Ends after Request Arrival
-  // Only confirmed/checked-in bookings mark a room as occupied; unpaid holds do not lock rooms.
+  // Blocks confirmed/checked-in stays AND unexpired AWAITING_PAYMENT holds.
+  const now = new Date()
   const query = {
     room: room._id,
     checkInDate: { $lt: checkOut },
     checkOutDate: { $gt: checkIn },
-    status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKOUT_REQUESTED'] },
+    $or: [
+      { status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKOUT_REQUESTED'] } },
+      { status: 'AWAITING_PAYMENT', holdExpiresAt: { $gt: now } },
+    ],
   }
 
   if (excludeBookingId) {
@@ -88,11 +92,15 @@ async function findAvailableRooms(checkInDate, checkOutDate, minGuests = 1) {
   const checkIn = new Date(checkInDate)
   const checkOut = new Date(checkOutDate)
 
-  // 1. Find all active confirmed bookings overlapping with desired dates
+  // 1. Find all active confirmed bookings or unexpired holds overlapping with desired dates
+  const now = new Date()
   const overlappingBookings = await Booking.find({
     checkInDate: { $lt: checkOut },
     checkOutDate: { $gt: checkIn },
-    status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKOUT_REQUESTED'] },
+    $or: [
+      { status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKOUT_REQUESTED'] } },
+      { status: 'AWAITING_PAYMENT', holdExpiresAt: { $gt: now } },
+    ],
   }).select('room')
 
   const bookedRoomIds = overlappingBookings.map((b) => b.room)

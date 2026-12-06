@@ -276,16 +276,41 @@ async function checkInGuest(req, res) {
         return res.status(404).json({ success: false, message: 'Assigned suite not found' })
       }
 
-      // Guard: Cannot check in to a dirty or maintenance room
-      if (['DIRTY', 'CLEANING', 'MAINTENANCE'].includes(targetRoom.status)) {
-        return res.status(400).json({
+      // Guard: Cannot check in to an occupied, dirty, or maintenance room
+      if (['OCCUPIED', 'DIRTY', 'CLEANING', 'MAINTENANCE'].includes(targetRoom.status)) {
+        return res.status(409).json({
           success: false,
           message: `Cannot check in: ${targetRoom.roomNumber} is currently ${targetRoom.status}. Please assign an available clean suite.`,
         })
       }
 
-      // Reassign room if different from booked
+      // Guard: Verify no other active CHECKED_IN / CHECKOUT_REQUESTED stay occupies this room
+      const activeOccupant = await Booking.findOne({
+        room: targetRoom._id,
+        status: { $in: ['CHECKED_IN', 'CHECKOUT_REQUESTED'] },
+        _id: { $ne: booking._id },
+      }).select('bookingReference guestDetails.name')
+      if (activeOccupant) {
+        return res.status(409).json({
+          success: false,
+          message: `Conflict: ${targetRoom.roomNumber} is already occupied by ${activeOccupant.guestDetails?.name || activeOccupant.bookingReference}.`,
+        })
+      }
+
+      // Reassign room if different from booked (verify no overlapping confirmed booking)
       if (String(targetRoom._id) !== String(booking.room?._id || booking.room)) {
+        const isTargetFree = await checkRoomAvailability(
+          targetRoom._id,
+          booking.checkInDate,
+          booking.checkOutDate,
+          booking._id
+        )
+        if (!isTargetFree) {
+          return res.status(409).json({
+            success: false,
+            message: `Conflict: ${targetRoom.roomNumber} already has an overlapping confirmed reservation for these dates.`,
+          })
+        }
         const oldRoom = await Room.findById(booking.room)
         if (oldRoom && oldRoom.status === 'OCCUPIED') {
           oldRoom.status = 'AVAILABLE'
