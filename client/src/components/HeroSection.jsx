@@ -170,7 +170,7 @@ export default function HeroSection({ onQuickReserve, onExplore }) {
           </div>
         </button>
 
-        <span className="text-[9px] font-mono text-white/80 sm:text-slate-500 drop-shadow-xs sm:drop-shadow-none uppercase tracking-widest mt-2.5 block select-none">
+        <span className="text-[10px] sm:text-[11px] font-mono font-bold text-white sm:text-slate-900 drop-shadow-xs sm:drop-shadow-none uppercase tracking-widest mt-2.5 block select-none">
           Private Ocean Suites &bull; Luxury Villas
         </span>
       </div>
