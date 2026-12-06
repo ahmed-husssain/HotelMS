@@ -141,9 +141,38 @@ export default function DateRangePicker({
         </div>
       </button>
 
-      {/* Minimal Responsive Inline Calendar (never covers Quick Duration or Guests below) */}
+      {/* Clean Centered Modal (Desktop) / Bottom Sheet (Mobile) — Zero Layout Shift */}
       {isOpen && (
-        <div className="mt-2 w-full bg-white border border-slate-200 rounded-xl shadow-sm p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Select Stay Dates"
+          onClick={() => setIsOpen(false)}
+          className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full sm:max-w-[380px] bg-white border border-slate-200 rounded-t-2xl sm:rounded-xl shadow-2xl p-5 space-y-4"
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 block">
+                  Stayza Reservations
+                </span>
+                <h3 className="text-sm font-mono font-bold text-slate-900">
+                  Select Stay Dates
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-900 text-lg cursor-pointer"
+                aria-label="Close calendar"
+              >
+                &times;
+              </button>
+            </div>
           {/* Month Navigation */}
           <div className="flex items-center justify-between mb-3">
             <button
@@ -235,6 +264,7 @@ export default function DateRangePicker({
             <span className="flex items-center gap-1.5">
               <span className="line-through text-slate-400">12</span> Booked
             </span>
+          </div>
           </div>
         </div>
       )}
