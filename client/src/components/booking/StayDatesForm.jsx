@@ -1,4 +1,5 @@
 import React from 'react'
+import DateRangePicker from './DateRangePicker'
 
 /**
  * StayDatesForm — Interactive Calendar Date Selection & Occupancy
@@ -71,39 +72,18 @@ export default function StayDatesForm({
         </div>
       </div>
 
-      {/* Date Pickers Grid */}
+      {/* Unified Date Range Picker */}
       <div className="space-y-1.5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 max-w-full">
-        <div className="min-w-0">
-          <label className="text-[11px] font-mono text-slate-500 uppercase tracking-wider font-semibold block mb-1.5">
-            Check-In Date
-          </label>
-          <input
-            type="date"
-            required
-            min={todayStr}
-            max={maxDateStr}
-            value={checkInDate}
-            onChange={(e) => setCheckInDate(e.target.value)}
-            className="w-full max-w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-medium text-slate-900 focus:bg-white focus:border-slate-900 focus:ring-1 focus:ring-slate-900 focus:outline-none transition-all touch-target cursor-pointer"
-          />
-        </div>
-
-        <div className="min-w-0">
-          <label className="text-[11px] font-mono text-slate-500 uppercase tracking-wider font-semibold block mb-1.5">
-            Check-Out Date
-          </label>
-          <input
-            type="date"
-            required
-            min={checkInDate || todayStr}
-            max={maxDateStr}
-            value={checkOutDate}
-            onChange={(e) => setCheckOutDate(e.target.value)}
-            className="w-full max-w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-medium text-slate-900 focus:bg-white focus:border-slate-900 focus:ring-1 focus:ring-slate-900 focus:outline-none transition-all touch-target cursor-pointer"
-          />
-        </div>
-        </div>
+        <DateRangePicker
+          checkInDate={checkInDate}
+          setCheckInDate={setCheckInDate}
+          checkOutDate={checkOutDate}
+          setCheckOutDate={setCheckOutDate}
+          minDate={todayStr}
+          maxDate={maxDateStr}
+          bookedRanges={selectedSuite?.bookedRanges || []}
+          nights={nights}
+        />
         <span className="text-[11px] font-mono text-rose-600 block min-h-[16px] leading-4">
           {nights > 7 ? 'Maximum stay is 7 nights per online reservation. Please choose a shorter stay.' : ''}
         </span>
