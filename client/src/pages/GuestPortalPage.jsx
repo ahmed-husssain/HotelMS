@@ -2025,7 +2025,7 @@ export default function GuestPortalPage() {
             </div>
 
             {/* 4 Dedicated Segmented Tabs — 100% viewport fit, zero scrollbar */}
-            <div className="grid grid-cols-4 sm:inline-flex w-full sm:w-auto bg-slate-100/90 p-1 rounded-full border border-slate-200/80 gap-1">
+            <div className="grid grid-cols-4 w-full bg-slate-100/90 p-1 rounded-full border border-slate-200/80 gap-1">
               {[
                 { id: 'stays', label: 'My Stays' },
                 { id: 'orders', label: 'Orders' },
