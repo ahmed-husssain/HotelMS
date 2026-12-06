@@ -67,6 +67,7 @@ async function getDashboard(req, res) {
         nightlyRate: room.baseNightlyRate,
         status: room.status,
         floor: room.floor,
+        dimensions: room.dimensions || '150 m²',
         guest: activeBooking ? activeBooking.guestDetails?.name : null,
         phone: activeBooking ? activeBooking.guestDetails?.phone : null,
         guestEmail: activeBooking ? (activeBooking.guestDetails?.email || activeBooking.guest?.email || null) : null,
