@@ -379,7 +379,6 @@ export default function BookingPage() {
       {/* Header with Title and close button */}
       <div className="px-4 py-3 bg-slate-50/90 backdrop-blur-xs font-mono text-[10px] text-slate-500 uppercase tracking-widest font-bold flex justify-between items-center shrink-0 border-b border-slate-100">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           <span>Select Suite ({RESIDENCES.length} Available)</span>
         </div>
         <button
@@ -437,7 +436,7 @@ export default function BookingPage() {
                 setIsSuitePickerOpen(false)
               }}
               className={`w-full text-left px-3.5 py-3 flex items-center justify-between text-xs transition-colors cursor-pointer gap-3 ${
-                isSelected ? 'bg-slate-900 text-white' : 'hover:bg-slate-50 text-slate-800'
+                isSelected ? 'bg-[#FAF8F5] border-l-2 border-l-slate-900 text-slate-900' : 'hover:bg-slate-50 text-slate-800'
               }`}
             >
               <img
@@ -451,31 +450,29 @@ export default function BookingPage() {
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className={`font-mono font-bold uppercase text-[11px] ${isSelected ? 'text-amber-400' : 'text-slate-900'}`}>
+                  <span className="font-mono font-bold uppercase text-[11px] text-slate-900">
                     Suite {res.roomNumber}
                   </span>
-                  <span className={`text-[10px] ${isSelected ? 'text-slate-300' : 'text-slate-400'}`}>
+                  <span className="text-[10px] text-slate-400">
                     &bull; {res.city}
                   </span>
                 </div>
-                <span className={`text-[12px] block truncate font-medium mt-0.5 ${isSelected ? 'text-white' : 'text-slate-900'}`}>
+                <span className="text-[12px] block truncate font-medium mt-0.5 text-slate-900">
                   {res.name}
                 </span>
                 <div className="flex items-center justify-between mt-1 gap-2">
-                  <span className={`text-[10px] font-mono font-semibold ${isSelected ? 'text-emerald-300' : 'text-emerald-700'}`}>
+                  <span className="text-[10px] font-mono font-semibold text-emerald-700">
                     PKR {res.nightlyRate?.toLocaleString()} / night
                   </span>
                   {cap && (
-                    <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded ${
-                      isSelected ? 'bg-white/10 text-slate-300' : 'bg-slate-100 text-slate-500'
-                    }`}>
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
                       Up to {cap.total} Guests
                     </span>
                   )}
                 </div>
               </div>
               {isSelected && (
-                <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0 border border-emerald-500/40">
+                <div className="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs shrink-0">
                   ✓
                 </div>
               )}
