@@ -1,4 +1,5 @@
 const mongoose = require('mongoose')
+const jwt = require('jsonwebtoken')
 const Room = require('../models/Room')
 const Booking = require('../models/Booking')
 const Payment = require('../models/Payment')
@@ -412,18 +413,61 @@ async function lookupBooking(req, res) {
   try {
     const { ref, email } = req.query
 
-    if (!ref && !email) {
+    // Optionally decode Bearer token if caller is authenticated
+    let authUser = null
+    const authHeader = req.headers.authorization || ''
+    if (authHeader.startsWith('Bearer ')) {
+      try {
+        const secret = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? null : 'luxurystay_dev_jwt_secret_2026')
+        if (secret) {
+          const decoded = jwt.verify(authHeader.split(' ')[1], secret)
+          authUser = await User.findById(decoded.id).select('email role')
+        }
+      } catch {
+        authUser = null
+      }
+    }
+
+    const isStaff = authUser && ['receptionist', 'housekeeping', 'admin'].includes(authUser.role)
+    const cleanRef = ref ? String(ref).trim().toUpperCase() : ''
+    const cleanEmail = email ? String(email).toLowerCase().trim() : ''
+
+    if (!cleanRef && !cleanEmail) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide either a booking reference (ref) or email address',
+        message: 'Please provide both your booking reference and email address.',
       })
     }
 
+    // Security Guard: Unauthenticated callers MUST provide BOTH ref AND email matching the same booking.
+    // Authenticated guests can only query their own email's bookings (never another guest's ref).
+    if (!isStaff) {
+      if (!authUser && (!cleanRef || !cleanEmail)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please provide both your booking reference and registered email address.',
+        })
+      }
+      if (authUser && cleanEmail && cleanEmail !== authUser.email.toLowerCase().trim()) {
+        return res.status(403).json({
+          success: false,
+          message: 'You can only access reservations registered to your own email address.',
+        })
+      }
+    }
+
     const query = {}
-    if (ref) {
-      query.bookingReference = ref.trim().toUpperCase()
-    } else if (email) {
-      query['guestDetails.email'] = email.toLowerCase().trim()
+    if (cleanRef) {
+      query.bookingReference = cleanRef
+    }
+    if (!isStaff) {
+      // Enforce ownership by matching guest email (from authenticated user or verified query)
+      const ownerEmail = authUser ? authUser.email.toLowerCase().trim() : cleanEmail
+      query['guestDetails.email'] = ownerEmail
+    } else if (cleanEmail) {
+      query['guestDetails.email'] = cleanEmail
+    }
+    if (!cleanRef) {
       query.status = { $in: ['CHECKED_IN', 'CHECKOUT_REQUESTED', 'CONFIRMED'] }
     }
 

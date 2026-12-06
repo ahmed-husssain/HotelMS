@@ -483,7 +483,11 @@ export default function GuestPortalPage() {
     async function loadLiveStay() {
       setIsLoadingStay(true)
       try {
-        const query = activeRef ? { ref: activeRef } : { email: userEmail }
+        const query = activeRef && userEmail
+          ? { ref: activeRef, email: userEmail }
+          : activeRef
+          ? { ref: activeRef }
+          : { email: userEmail }
         const res = await lookupStay(query)
         if (isMounted && res.success && res.data) {
           const b = res.data
@@ -687,15 +691,19 @@ export default function GuestPortalPage() {
     setSearchError('')
 
     const cleanCode = bookingCode.trim().toUpperCase()
-    const cleanEmail = guestEmailInput.trim().toLowerCase()
+    const cleanEmail = (currentUser?.email || guestEmailInput || '').trim().toLowerCase()
 
-    if (!cleanCode && !cleanEmail) {
-      setSearchError('Reservation code not found.')
+    if (!cleanCode || !cleanEmail) {
+      setSearchError(
+        currentUser
+          ? 'Please enter your booking reference code.'
+          : 'Please enter both your booking code and email address.'
+      )
       return
     }
 
     try {
-      const res = await lookupStay(cleanCode ? { ref: cleanCode } : { email: cleanEmail })
+      const res = await lookupStay({ ref: cleanCode, email: cleanEmail })
       if (res.success && res.data) {
         const b = res.data
         const rawRoomNumber = b.roomNumber || b.room?.roomNumber || 'SC-301'
@@ -736,11 +744,11 @@ export default function GuestPortalPage() {
       // Fallback: Check local confirmed arrivals registry
     }
 
-    // Check confirmed local arrivals registry (HotelDataContext)
+    // Check confirmed local arrivals registry (strictly verify both ref AND email match)
     const localArrival = (arrivals || []).find((a) => {
       const matchRef = cleanCode && a.bookingRef?.toUpperCase() === cleanCode
       const matchEmail = cleanEmail && (a.guestEmail?.toLowerCase() === cleanEmail || a.email?.toLowerCase() === cleanEmail)
-      return matchRef || matchEmail
+      return matchRef && matchEmail
     })
 
     if (localArrival) {
