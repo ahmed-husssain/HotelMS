@@ -135,17 +135,23 @@ export default function Estate3DGallery() {
       return { mesh, mat, texture }
     })
 
-    let targetProgress = 0
-    let currentProgress = 0
+    let targetIndex = 0
+    let currentFloat = 0
+    let targetScrollTilt = 0
+    let currentScrollTilt = 0
     let pointerX = 0
     let pointerY = 0
-    let lastReportedIdx = 0
 
     const updateScrollProgress = () => {
       const rect = section.getBoundingClientRect()
-      const totalScrollable = Math.max(1, section.offsetHeight - window.innerHeight)
-      const scrolled = Math.min(totalScrollable, Math.max(0, -rect.top))
-      targetProgress = scrolled / totalScrollable
+      const vh = window.innerHeight || 1
+      // -1 when below viewport, 0 when centered, +1 when scrolled past
+      const centerProgress = (vh * 0.5 - (rect.top + rect.height * 0.5)) / vh
+      targetScrollTilt = Math.max(-1, Math.min(1, centerProgress))
+    }
+
+    const onSelectChapter = (e) => {
+      targetIndex = e.detail
     }
 
     const onPointerMove = (e) => {
@@ -163,6 +169,7 @@ export default function Estate3DGallery() {
     }
 
     window.addEventListener('scroll', updateScrollProgress, { passive: true })
+    window.addEventListener('estate-3d-select', onSelectChapter)
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('resize', onResize)
     updateScrollProgress()
@@ -171,23 +178,24 @@ export default function Estate3DGallery() {
     const animate = () => {
       rafId = requestAnimationFrame(animate)
 
-      const prev = currentProgress
-      currentProgress += (targetProgress - currentProgress) * 0.065
-      const velocity = Math.max(-1, Math.min(1, (targetProgress - prev) * 14))
+      const prevFloat = currentFloat
+      currentFloat += (targetIndex - currentFloat) * 0.08
+      currentScrollTilt += (targetScrollTilt - currentScrollTilt) * 0.08
+      const velocity = Math.max(-1, Math.min(1, (targetIndex - prevFloat) * 1.4))
 
-      const activeFloat = currentProgress * (CHAPTERS.length - 1)
+      // Smoothly glide 3D gallery track horizontally + scroll-driven 3D camera tilt
+      galleryGroup.position.x = -currentFloat * spacingX
+      galleryGroup.rotation.x = currentScrollTilt * 0.14
 
-      // Smoothly glide 3D gallery track horizontally so active plane stays centered
-      galleryGroup.position.x = -activeFloat * spacingX
-
-      // Subtle mouse parallax on camera
+      // Subtle mouse parallax + scroll zoom
       camera.position.x += (pointerX * 0.45 - camera.position.x) * 0.06
-      camera.position.y += (-pointerY * 0.25 - camera.position.y) * 0.06
+      camera.position.y += (-pointerY * 0.25 + currentScrollTilt * 0.5 - camera.position.y) * 0.06
+      camera.position.z += (8.2 - Math.abs(currentScrollTilt) * 0.6 - camera.position.z) * 0.06
       camera.lookAt(0, 0, 0)
 
-      // Depth arc + tilt per plane so adjacent planes recede cleanly without overlapping
+      // Depth arc + tilt per plane
       meshes.forEach(({ mesh, mat }, idx) => {
-        const offset = idx - activeFloat
+        const offset = idx - currentFloat
         const dist = Math.abs(offset)
         mesh.position.z = -dist * 1.15
         mesh.rotation.y = -offset * 0.22
@@ -195,12 +203,6 @@ export default function Estate3DGallery() {
         mat.uniforms.uFocus.value = focus
         mat.uniforms.uVelocity.value = velocity
       })
-
-      const roundedIdx = Math.min(CHAPTERS.length - 1, Math.max(0, Math.round(activeFloat)))
-      if (roundedIdx !== lastReportedIdx) {
-        lastReportedIdx = roundedIdx
-        setActiveIndex(roundedIdx)
-      }
 
       renderer.render(scene, camera)
     }
@@ -210,6 +212,7 @@ export default function Estate3DGallery() {
     return () => {
       cancelAnimationFrame(rafId)
       window.removeEventListener('scroll', updateScrollProgress)
+      window.removeEventListener('estate-3d-select', onSelectChapter)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('resize', onResize)
       planeGeo.dispose()
@@ -225,12 +228,9 @@ export default function Estate3DGallery() {
   }, [])
 
   const jumpToChapter = (idx) => {
-    const section = sectionRef.current
-    if (!section) return
-    const totalScrollable = Math.max(1, section.offsetHeight - window.innerHeight)
-    const sectionTop = section.getBoundingClientRect().top + window.scrollY
-    const targetY = sectionTop + (idx / (CHAPTERS.length - 1)) * totalScrollable
-    window.scrollTo({ top: targetY, behavior: 'smooth' })
+    const safeIdx = (idx + CHAPTERS.length) % CHAPTERS.length
+    setActiveIndex(safeIdx)
+    window.dispatchEvent(new CustomEvent('estate-3d-select', { detail: safeIdx }))
   }
 
   const active = CHAPTERS[activeIndex] || CHAPTERS[0]
@@ -239,10 +239,9 @@ export default function Estate3DGallery() {
     <section
       ref={sectionRef}
       aria-label="3D Estate Spatial Tour"
-      className="relative h-[280vh] bg-[#0E1201] text-[#FAF8F5] border-y border-slate-800/80"
+      className="relative h-[82vh] min-h-[580px] max-h-[760px] bg-[#0E1201] text-[#FAF8F5] border-y border-slate-800/80 overflow-hidden"
     >
-      {/* Sticky Full-Viewport 3D Stage */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between">
+      <div className="relative h-full w-full flex flex-col justify-between">
         {/* Subtle Warm Atmospheric Radial Glow */}
         <div
           className="absolute inset-0 pointer-events-none"
@@ -256,9 +255,9 @@ export default function Estate3DGallery() {
         <div ref={canvasMountRef} className="absolute inset-0 z-10" />
 
         {/* Top HUD */}
-        <div className="relative z-20 px-8 lg:px-16 pt-24 flex items-center justify-between pointer-events-none">
+        <div className="relative z-20 px-8 lg:px-16 pt-10 flex items-center justify-between pointer-events-none">
           <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#D8D2C2]/75">
-            3D Spatial Tour &bull; Scroll to Explore
+            3D Spatial Tour &bull; Interactive Showcase
           </span>
           <span className="font-mono text-[11px] tracking-widest text-amber-300/90 font-semibold">
             {active.num} / 0{CHAPTERS.length}
@@ -279,8 +278,16 @@ export default function Estate3DGallery() {
             </p>
           </div>
 
-          {/* Clickable Chapter Pills */}
+          {/* Clickable Chapter Pills + Prev/Next */}
           <div className="flex items-center gap-2 pointer-events-auto">
+            <button
+              type="button"
+              onClick={() => jumpToChapter(activeIndex - 1)}
+              className="px-3 py-2 rounded-full font-mono text-xs bg-white/5 text-[#D8D2C2] border border-white/15 hover:bg-white/15 cursor-pointer"
+              aria-label="Previous chapter"
+            >
+              &larr;
+            </button>
             {CHAPTERS.map((ch, idx) => (
               <button
                 key={ch.num}
@@ -295,6 +302,14 @@ export default function Estate3DGallery() {
                 {ch.num}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => jumpToChapter(activeIndex + 1)}
+              className="px-3 py-2 rounded-full font-mono text-xs bg-white/5 text-[#D8D2C2] border border-white/15 hover:bg-white/15 cursor-pointer"
+              aria-label="Next chapter"
+            >
+              &rarr;
+            </button>
           </div>
         </div>
       </div>
