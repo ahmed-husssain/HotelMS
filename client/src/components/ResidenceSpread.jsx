@@ -320,26 +320,26 @@ export default function ResidenceSpread({ residence, index, onReserve, onOpenSpe
           <span className="font-semibold text-emerald-900">{residence.capacityLabel || `${residence.maxGuests || 2} Guests`}</span>
         </div>
 
-        {/* Desktop 4-Metric Editorial Grid (>= sm) with Integrated Capacity */}
-        <div className="hidden sm:grid sm:grid-cols-4 gap-2.5 sm:gap-3 pt-1">
+        {/* Desktop 4-Metric Editorial Grid (>= sm) with Integrated Capacity (Same Box Size, Zero Ellipsis) */}
+        <div className="hidden sm:grid sm:grid-cols-4 gap-2 sm:gap-2.5 pt-1">
           {residence.specs.slice(0, 3).map((item, idx) => (
             <div
               key={idx}
-              className="p-3 bg-white border border-slate-200/80 rounded-[2px] flex flex-col justify-between hover:border-slate-400 hover:-translate-y-0.5 transition-all duration-200 shadow-2xs"
+              className="p-2.5 bg-white border border-slate-200/80 rounded-[2px] flex flex-col justify-between hover:border-slate-400 hover:-translate-y-0.5 transition-all duration-200 shadow-2xs min-w-0"
             >
-              <span className="text-[10px] tracking-[0.25em] font-bold text-slate-500 uppercase">
+              <span className="text-[9px] tracking-[0.2em] font-bold text-slate-500 uppercase">
                 {item.label}
               </span>
-              <span className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight mt-1 truncate">
+              <span className="text-[11px] sm:text-xs font-bold text-slate-900 tracking-tight leading-tight mt-1 break-words">
                 {item.value}
               </span>
             </div>
           ))}
-          <div className="p-3 bg-emerald-50/40 border border-emerald-200/70 rounded-[2px] flex flex-col justify-between hover:border-emerald-400 hover:-translate-y-0.5 transition-all duration-200 shadow-2xs">
-            <span className="text-[10px] tracking-[0.25em] font-bold text-emerald-800 uppercase">
+          <div className="p-2.5 bg-emerald-50/40 border border-emerald-200/70 rounded-[2px] flex flex-col justify-between hover:border-emerald-400 hover:-translate-y-0.5 transition-all duration-200 shadow-2xs min-w-0">
+            <span className="text-[9px] tracking-[0.2em] font-bold text-emerald-800 uppercase">
               CAPACITY
             </span>
-            <span className="text-xs sm:text-sm font-bold text-emerald-950 tracking-tight mt-1 truncate">
+            <span className="text-[11px] sm:text-xs font-bold text-emerald-950 tracking-tight leading-tight mt-1 break-words">
               {residence.capacityLabel || `Up to ${residence.maxGuests || 2} Guests`}
             </span>
           </div>

@@ -136,16 +136,16 @@ export default function Navbar({ onOpenDrawer }) {
       >
         {/* Left Flank: Primary Links */}
         <div className="pointer-events-auto flex items-center h-10 shrink-0">
-          <nav className="hidden lg:flex items-center gap-7 text-xs font-mono uppercase tracking-wider text-slate-700">
+          <nav className="hidden lg:flex items-center gap-5 text-[13px] font-mono font-semibold uppercase tracking-wider text-slate-950">
             <Link
               to="/suites"
-              className="group relative h-10 flex items-center text-slate-700 hover:text-slate-950 transition-colors select-none"
+              className="group relative h-10 px-3 flex items-center text-slate-950 hover:text-black transition-colors select-none rounded-full bg-[#FAF8F5]/70 backdrop-blur-xs border border-slate-200/70"
             >
               <StaggeredWaveText text="Rooms & Suites" />
             </Link>
             <Link
               to="/estate"
-              className="group relative h-10 flex items-center text-slate-700 hover:text-slate-950 transition-colors select-none"
+              className="group relative h-10 px-3 flex items-center text-slate-950 hover:text-black transition-colors select-none rounded-full bg-[#FAF8F5]/70 backdrop-blur-xs border border-slate-200/70"
             >
               <StaggeredWaveText text="The Estate" />
             </Link>
@@ -208,7 +208,7 @@ export default function Navbar({ onOpenDrawer }) {
           ) : (
             <Link
               to="/login"
-              className="hidden lg:flex group relative h-10 items-center text-xs font-mono uppercase tracking-wider text-slate-700 hover:text-slate-950 transition-colors select-none mr-1"
+              className="hidden lg:flex group relative h-10 px-3.5 items-center text-[13px] font-mono font-semibold uppercase tracking-wider text-slate-950 hover:text-black transition-colors select-none mr-1 rounded-full bg-[#FAF8F5]/70 backdrop-blur-xs border border-slate-200/70"
             >
               <StaggeredWaveText text="Sign In" />
             </Link>

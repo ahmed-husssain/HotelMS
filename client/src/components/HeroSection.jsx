@@ -126,11 +126,11 @@ export default function HeroSection({ onQuickReserve, onExplore }) {
       {/* Hero Editorial Header */}
       <div ref={titleRef} className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-20 w-full text-center my-auto sm:my-0">
         <h1 className="font-serif-grand text-4xl sm:text-6xl md:text-7xl font-bold tracking-[0.02em] text-white sm:text-slate-900 drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:drop-shadow-none leading-[1.08] max-w-4xl mx-auto">
-          Where Architecture Meets Silence.
+          Pakistan&apos;s Finest Private Suites.
         </h1>
 
         <p className="mt-3 sm:mt-4 text-[11px] sm:text-sm tracking-[0.14em] sm:tracking-[0.25em] text-[#FFF0CA] sm:text-slate-800 drop-shadow-md sm:drop-shadow-none uppercase font-medium max-w-xs sm:max-w-none mx-auto leading-relaxed">
-          Luxury Suites & Villas &bull; Ocean Views &bull; Complete Privacy
+          Karachi &bull; Murree &bull; Lahore &bull; Hunza
         </p>
       </div>
 
