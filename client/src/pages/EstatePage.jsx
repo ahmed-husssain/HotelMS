@@ -1,9 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+
+const EstateVillaCanvas = lazy(() => import('../components/EstateVillaCanvas'))
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -203,6 +205,16 @@ function CasaMomoWordReveal({ text, className = '' }) {
 export default function EstatePage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const onChange = () => setIsDesktop(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   useEffect(() => {
     if (!location.hash) return
@@ -355,6 +367,15 @@ export default function EstatePage() {
             />
             {/* Subtle Gradient Shadow */}
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent pointer-events-none" />
+
+            {/* Desktop-Only Lazy Three.js 3D Villa/Pavilion (0 KB on Mobile) */}
+            {isDesktop && (
+              <div className="hidden lg:block absolute inset-0 z-10">
+                <Suspense fallback={null}>
+                  <EstateVillaCanvas />
+                </Suspense>
+              </div>
+            )}
 
             {/* Bottom Caption Pill */}
             <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-xs font-mono text-[#FAF8F5] pointer-events-none">
