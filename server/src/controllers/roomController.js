@@ -1,4 +1,5 @@
 const Room = require('../models/Room')
+const Booking = require('../models/Booking')
 const ActivityLog = require('../models/ActivityLog')
 const { findAvailableRooms, getRoomBookedRanges } = require('../services/availabilityService')
 
@@ -258,9 +259,52 @@ async function updateCleaningTask(req, res) {
   }
 }
 
+// @desc    Get upcoming booked date ranges for all suites (no PII)
+// @route   GET /api/rooms/booked-ranges
+// @access  Public
+async function getAllBookedRanges(req, res) {
+  try {
+    const now = new Date()
+    const startOfToday = new Date(now)
+    startOfToday.setHours(0, 0, 0, 0)
+
+    const activeBookings = await Booking.find({
+      checkOutDate: { $gte: startOfToday },
+      $or: [
+        { status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKOUT_REQUESTED'] } },
+        { status: 'AWAITING_PAYMENT', holdExpiresAt: { $gt: now } },
+      ],
+    })
+      .select('roomNumber checkInDate checkOutDate')
+      .sort({ checkInDate: 1 })
+
+    const rangesByRoom = {}
+    for (const b of activeBookings) {
+      if (!b.roomNumber) continue
+      if (!rangesByRoom[b.roomNumber]) rangesByRoom[b.roomNumber] = []
+      rangesByRoom[b.roomNumber].push({
+        checkInDate: b.checkInDate,
+        checkOutDate: b.checkOutDate,
+      })
+    }
+
+    res.status(200).json({
+      success: true,
+      data: rangesByRoom,
+    })
+  } catch (error) {
+    console.error('[RoomController.getAllBookedRanges] Error:', error.message)
+    res.status(500).json({
+      success: false,
+      message: 'Failed to retrieve booked date ranges',
+    })
+  }
+}
+
 module.exports = {
   getAllRooms,
   getRoomById,
+  getAllBookedRanges,
   updateRoomStatus,
   updateCleaningTask,
 }

@@ -3,6 +3,7 @@ const router = express.Router()
 const {
   getAllRooms,
   getRoomById,
+  getAllBookedRanges,
   updateRoomStatus,
   updateCleaningTask,
 } = require('../controllers/roomController')
@@ -13,6 +14,7 @@ const { authorize } = require('../middleware/rbac')
  * Room Routes — Public Guest & Staff Catalog + Live Operations
  */
 router.get('/', getAllRooms)
+router.get('/booked-ranges', getAllBookedRanges)
 router.get('/:id', getRoomById)
 
 // Operational Turnover Routes (Protected for Staff & Management)

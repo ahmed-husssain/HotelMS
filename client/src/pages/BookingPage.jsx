@@ -16,6 +16,7 @@ import {
   cancelPaymentSession,
   fetchRoomQuote,
   fetchRoomDetails,
+  fetchAllBookedRanges,
 } from '../services/api'
 
 export default function BookingPage() {
@@ -81,6 +82,23 @@ export default function BookingPage() {
   const [isAvailable, setIsAvailable] = useState(true)
   const [isCheckingAvailability, setIsCheckingAvailability] = useState(false)
   const [bookedRanges, setBookedRanges] = useState([])
+  const [allBookedRanges, setAllBookedRanges] = useState({})
+  const [scheduleModalRoom, setScheduleModalRoom] = useState(null)
+
+  // Load booked date ranges across all 18 suites once on mount (zero PII)
+  useEffect(() => {
+    let isCurrent = true
+    fetchAllBookedRanges()
+      .then((res) => {
+        if (isCurrent && res?.success && res?.data) {
+          setAllBookedRanges(res.data)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      isCurrent = false
+    }
+  }, [])
 
   // Load upcoming booked ranges for the active suite across all 7 residences
   useEffect(() => {
@@ -427,16 +445,36 @@ export default function BookingPage() {
           const isSelected = res.roomNumber === selectedResidence.roomNumber
           const thumb = res.detailImage || res.gallery?.[0]?.url
           const cap = SUITE_CAPACITIES[res.roomNumber]
+          const roomRanges = allBookedRanges[res.roomNumber] || []
+          const selStart = stayDates.checkInDate ? new Date(`${stayDates.checkInDate}T00:00:00`) : null
+          const selEnd = stayDates.checkOutDate ? new Date(`${stayDates.checkOutDate}T00:00:00`) : null
+          const clashesSelected = Boolean(
+            selStart &&
+              selEnd &&
+              roomRanges.some((r) => {
+                const rStart = new Date(r.checkInDate)
+                const rEnd = new Date(r.checkOutDate)
+                return rStart < selEnd && rEnd > selStart
+              })
+          )
           return (
-            <button
+            <div
               key={res.id}
-              type="button"
+              role="button"
+              tabIndex={0}
               onClick={() => {
                 setSearchParams({ room: res.roomNumber })
                 setIsSuitePickerOpen(false)
               }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setSearchParams({ room: res.roomNumber })
+                  setIsSuitePickerOpen(false)
+                }
+              }}
               className={`w-full text-left px-3.5 py-3 flex items-center justify-between text-xs transition-colors cursor-pointer gap-3 ${
-                isSelected ? 'bg-[#FAF8F5] border-l-2 border-l-slate-900 text-slate-900' : 'hover:bg-slate-50 text-slate-800'
+                isSelected ? 'bg-slate-200/75 border-l-4 border-l-slate-900 text-slate-900' : 'hover:bg-slate-50 text-slate-800'
               }`}
             >
               <img
@@ -456,19 +494,46 @@ export default function BookingPage() {
                   <span className="text-[10px] text-slate-400">
                     &bull; {res.city}
                   </span>
+                  {clashesSelected ? (
+                    <span className="px-1.5 py-0.5 rounded-[3px] text-[9px] font-mono font-bold uppercase bg-rose-50 text-rose-700 border border-rose-200">
+                      Booked for Your Dates
+                    </span>
+                  ) : roomRanges.length === 0 ? (
+                    <span className="px-1.5 py-0.5 rounded-[3px] text-[9px] font-mono font-semibold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                      Available
+                    </span>
+                  ) : null}
                 </div>
                 <span className="text-[12px] block truncate font-medium mt-0.5 text-slate-900">
                   {res.name}
                 </span>
-                <div className="flex items-center justify-between mt-1 gap-2">
+                <div className="flex items-center justify-between mt-1 gap-2 flex-wrap">
                   <span className="text-[10px] font-mono font-semibold text-emerald-700">
                     PKR {res.nightlyRate?.toLocaleString()} / night
                   </span>
-                  {cap && (
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
-                      Up to {cap.total} Guests
-                    </span>
-                  )}
+                  <div className="flex items-center gap-1.5">
+                    {roomRanges.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setScheduleModalRoom({
+                            roomNumber: res.roomNumber,
+                            name: res.name,
+                            ranges: roomRanges,
+                          })
+                        }}
+                        className="text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 cursor-pointer transition-colors"
+                      >
+                        Booked Dates ({roomRanges.length})
+                      </button>
+                    )}
+                    {cap && (
+                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                        Up to {cap.total} Guests
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
               {isSelected && (
@@ -476,7 +541,7 @@ export default function BookingPage() {
                   ✓
                 </div>
               )}
-            </button>
+            </div>
           )
         })}
       </div>
@@ -711,6 +776,73 @@ export default function BookingPage() {
           )}
         </button>
       </div>
+
+      {/* Booked Dates Schedule Mini-Modal (Zero Clutter, Zero PII) */}
+      {scheduleModalRoom && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setScheduleModalRoom(null)}
+        >
+          <div
+            className="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <span className="font-mono text-[10px] uppercase tracking-widest text-amber-800 font-bold block">
+                  Reserved Schedule &bull; Suite {scheduleModalRoom.roomNumber}
+                </span>
+                <h3 className="font-serif-grand text-lg font-bold text-slate-900 mt-0.5">
+                  {scheduleModalRoom.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setScheduleModalRoom(null)}
+                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono text-xs font-bold flex items-center justify-center cursor-pointer shrink-0"
+                aria-label="Close booked dates modal"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+              {scheduleModalRoom.ranges.map((r, idx) => {
+                const start = new Date(r.checkInDate)
+                const end = new Date(r.checkOutDate)
+                const nightsCount = Math.max(1, Math.round((end - start) / 86400000))
+                const fmt = (d) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+                return (
+                  <div
+                    key={idx}
+                    className="p-3 bg-[#FAF8F5] border border-slate-200/80 rounded-xl flex items-center justify-between gap-2 font-mono text-xs"
+                  >
+                    <div>
+                      <strong className="text-slate-900 block">
+                        {fmt(start)} &ndash; {fmt(end)}
+                      </strong>
+                      <span className="text-[10px] text-slate-500">
+                        {nightsCount} {nightsCount === 1 ? 'Night' : 'Nights'}
+                      </span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold uppercase tracking-wider shrink-0">
+                      Booked
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setScheduleModalRoom(null)}
+              className="w-full py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-mono text-xs font-bold uppercase tracking-wider rounded-xl cursor-pointer min-h-[44px]"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

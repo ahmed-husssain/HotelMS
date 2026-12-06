@@ -97,6 +97,10 @@ export async function fetchRoomDetails(roomId) {
   return request(`/rooms/${encodeURIComponent(roomId)}`)
 }
 
+export async function fetchAllBookedRanges() {
+  return request('/rooms/booked-ranges')
+}
+
 export async function createCheckoutHold(payload) {
   return request('/bookings/hold', {
     method: 'POST',
