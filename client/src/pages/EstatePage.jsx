@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Navbar from '../components/Navbar'
@@ -202,6 +202,25 @@ function CasaMomoWordReveal({ text, className = '' }) {
  */
 export default function EstatePage() {
   const navigate = useNavigate()
+  const location = useLocation()
+
+  useEffect(() => {
+    if (!location.hash) return
+    const hashMap = {
+      '#spa': 'wellness',
+      '#wellness': 'wellness',
+      '#dining': 'dining',
+      '#valet': 'arrival',
+      '#arrival': 'arrival',
+      '#charters': 'arrival',
+    }
+    const targetId = hashMap[location.hash] || location.hash.slice(1)
+    const timer = setTimeout(() => {
+      const el = document.getElementById(targetId)
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 120)
+    return () => clearTimeout(timer)
+  }, [location.hash])
   const heroContainerRef = useRef(null)
   const heroFrameRef = useRef(null)
   const heroImgRef = useRef(null)
