@@ -446,8 +446,8 @@ export default function BookingPage() {
           const thumb = res.detailImage || res.gallery?.[0]?.url
           const cap = SUITE_CAPACITIES[res.roomNumber]
           const roomRanges = allBookedRanges[res.roomNumber] || []
-          const selStart = stayDates.checkInDate ? new Date(`${stayDates.checkInDate}T00:00:00`) : null
-          const selEnd = stayDates.checkOutDate ? new Date(`${stayDates.checkOutDate}T00:00:00`) : null
+          const selStart = checkInDate ? new Date(`${checkInDate}T00:00:00`) : null
+          const selEnd = checkOutDate ? new Date(`${checkOutDate}T00:00:00`) : null
           const clashesSelected = Boolean(
             selStart &&
               selEnd &&
