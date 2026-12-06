@@ -1,9 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+
+const Estate3DGallery = lazy(() => import('../components/Estate3DGallery'))
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -203,6 +205,16 @@ function CasaMomoWordReveal({ text, className = '' }) {
 export default function EstatePage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const onChange = () => setIsDesktop(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   useEffect(() => {
     if (!location.hash) return
@@ -401,6 +413,15 @@ export default function EstatePage() {
           </div>
         </div>
       </section>
+
+      {/* ========================================================= */}
+      {/* DESKTOP 3D SPATIAL GALLERY (0 KB ON MOBILE)               */}
+      {/* ========================================================= */}
+      {isDesktop && (
+        <Suspense fallback={null}>
+          <Estate3DGallery />
+        </Suspense>
+      )}
 
 
       {/* ========================================================= */}
