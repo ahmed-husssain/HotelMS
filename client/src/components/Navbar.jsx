@@ -199,7 +199,7 @@ export default function Navbar({ onOpenDrawer }) {
                 type="button"
                 onClick={logout}
                 aria-label="Sign out of staff account"
-                className="text-[10px] text-slate-400 hover:text-red-700 transition-colors uppercase cursor-pointer"
+                className="text-[13px] font-semibold text-slate-950 hover:text-red-700 transition-colors uppercase tracking-wider cursor-pointer"
                 title="Sign Out"
               >
                 Sign Out
