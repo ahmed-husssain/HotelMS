@@ -42,10 +42,12 @@ const AdminPage = safeLazy(() => import('./pages/AdminPage'))
 const NotFoundPage = safeLazy(() => import('./pages/NotFoundPage'))
 
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    }
     try {
       sessionStorage.removeItem(`stayza_chunk_retry_${pathname}`)
     } catch {

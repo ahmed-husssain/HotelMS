@@ -217,8 +217,8 @@ export default function EstatePage() {
     const targetId = hashMap[location.hash] || location.hash.slice(1)
     const timer = setTimeout(() => {
       const el = document.getElementById(targetId)
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }, 120)
+      if (el) window.scrollTo({ top: Math.max(0, el.offsetTop - 24), behavior: 'smooth' })
+    }, 350)
     return () => clearTimeout(timer)
   }, [location.hash])
   const heroContainerRef = useRef(null)
@@ -373,7 +373,7 @@ export default function EstatePage() {
       {/* ========================================================= */}
       {/* CHAPTER 01: THE GROUNDS (WORD REVEAL + INSET PARALLAX)    */}
       {/* ========================================================= */}
-      <section className="py-24 sm:py-36 px-5 sm:px-12 lg:px-20 border-t border-slate-200/80">
+      <section className="py-14 sm:py-20 px-5 sm:px-12 lg:px-20 border-t border-slate-200/80">
         <div className="max-w-7xl mx-auto space-y-20">
           
           {/* Casa Momo Scroll-Scrubbed Text Manifesto */}
@@ -443,7 +443,7 @@ export default function EstatePage() {
       {/* ========================================================= */}
       {/* CHAPTER 02: LIVING SPACES (7 RESIDENCES WITH PARALLAX)    */}
       {/* ========================================================= */}
-      <section className="py-24 sm:py-36 px-5 sm:px-12 lg:px-20 bg-white border-t border-slate-200/80">
+      <section className="py-14 sm:py-20 px-5 sm:px-12 lg:px-20 bg-white border-t border-slate-200/80">
         <div className="max-w-7xl mx-auto space-y-16">
           
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-slate-200 pb-6">
@@ -542,7 +542,7 @@ export default function EstatePage() {
       {/* ========================================================= */}
       {/* CHAPTER 03: COASTAL DINING (CASA MOMO SCALE-GROW BREAK)   */}
       {/* ========================================================= */}
-      <section id="dining" className="py-24 sm:py-36 px-5 sm:px-12 lg:px-20 border-t border-slate-200/80">
+      <section id="dining" className="py-14 sm:py-20 px-5 sm:px-12 lg:px-20 border-t border-slate-200/80">
         <div className="max-w-7xl mx-auto space-y-16">
           
           <div className="max-w-3xl space-y-4">
@@ -599,7 +599,7 @@ export default function EstatePage() {
       {/* ========================================================= */}
       {/* CHAPTER 04: GEOTHERMAL MINERAL SPRINGS (INSET PARALLAX)   */}
       {/* ========================================================= */}
-      <section id="wellness" className="py-24 sm:py-36 px-5 sm:px-12 lg:px-20 bg-white border-t border-slate-200/80">
+      <section id="wellness" className="py-14 sm:py-20 px-5 sm:px-12 lg:px-20 bg-white border-t border-slate-200/80">
         <div className="max-w-7xl mx-auto space-y-16">
           
           <div className="max-w-3xl space-y-4">
@@ -653,7 +653,7 @@ export default function EstatePage() {
       {/* ========================================================= */}
       {/* CHAPTER 05: ARRIVAL SANCTUARY & PRIVACY                   */}
       {/* ========================================================= */}
-      <section id="arrival" className="py-24 sm:py-36 px-5 sm:px-12 lg:px-20 border-t border-slate-200/80">
+      <section id="arrival" className="py-14 sm:py-20 px-5 sm:px-12 lg:px-20 border-t border-slate-200/80">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           
           <div className="lg:col-span-6 space-y-6">
