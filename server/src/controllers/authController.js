@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken')
 const User = require('../models/User')
 const ActivityLog = require('../models/ActivityLog')
 const { sendPasswordResetOtpEmail } = require('../services/emailService')
+const { validateEmailDomain } = require('../utils/emailValidation')
 
 const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? null : 'luxurystay_dev_jwt_secret_2026')
 
@@ -37,6 +38,10 @@ async function login(req, res) {
     }
 
     const cleanEmail = email.toLowerCase().trim()
+    const emailErr = validateEmailDomain(cleanEmail)
+    if (emailErr) {
+      return res.status(400).json({ success: false, message: emailErr })
+    }
 
     // 2. Fetch user explicitly selecting the password hash
     const user = await User.findOne({ email: cleanEmail }).select('+password')
@@ -132,6 +137,10 @@ async function register(req, res) {
     }
 
     const cleanEmail = email.toLowerCase().trim()
+    const emailErr = validateEmailDomain(cleanEmail)
+    if (emailErr) {
+      return res.status(400).json({ success: false, message: emailErr })
+    }
 
     // 2. Prevent duplicate registrations
     const existingUser = await User.findOne({ email: cleanEmail })
@@ -449,10 +458,11 @@ async function resetPasswordWithOtp(req, res) {
 async function forgotPassword(req, res) {
   try {
     const cleanEmail = String(req.body?.email || '').trim().toLowerCase()
-    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    const emailErr = validateEmailDomain(cleanEmail)
+    if (emailErr) {
       return res.status(400).json({
         success: false,
-        message: 'Please enter a valid email address.',
+        message: emailErr,
       })
     }
 

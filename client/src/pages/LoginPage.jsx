@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import BrandLogo from '../components/BrandLogo'
 import { useAuth } from '../context/AuthContext'
 import { requestForgotPasswordOtp, resetForgotPassword } from '../services/api'
+import { validateEmailDomain } from '../utils/emailValidation'
 
 /**
  * UNIFIED SIGN IN PAGE (/login)
@@ -77,8 +78,9 @@ export default function LoginPage() {
   const handleRequestForgotOtp = async (e) => {
     if (e) e.preventDefault()
     const clean = forgotEmail.trim().toLowerCase()
-    if (!clean || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
-      setForgotError('Please enter a valid email address.')
+    const emailErr = validateEmailDomain(clean)
+    if (emailErr) {
+      setForgotError(emailErr)
       return
     }
     setForgotError('')
@@ -129,11 +131,7 @@ export default function LoginPage() {
   const validateField = (field, value) => {
     switch (field) {
       case 'email':
-        if (!value.trim()) return 'Email address is required.'
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) {
-          return 'Please enter a valid email address.'
-        }
-        return ''
+        return validateEmailDomain(value) || ''
       case 'password':
         if (!value) return 'Password is required.'
         return ''

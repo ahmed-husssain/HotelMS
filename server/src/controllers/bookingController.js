@@ -8,6 +8,7 @@ const { calculatePricing } = require('../services/pricingService')
 const { checkRoomAvailability } = require('../services/availabilityService')
 const { generateInvoicePDF } = require('../services/invoiceService')
 const { sendBookingConfirmationEmail } = require('../services/emailService')
+const { validateEmailDomain } = require('../utils/emailValidation')
 
 /**
  * LuxuryStay Hospitality — Guest Booking & In-Stay Controller
@@ -113,6 +114,10 @@ async function createHold(req, res) {
     }
 
     const normalizedEmail = guestDetails.email.toLowerCase().trim()
+    const emailErr = validateEmailDomain(normalizedEmail)
+    if (emailErr) {
+      return res.status(400).json({ success: false, message: emailErr })
+    }
 
     // 1. Check for an active unconfirmed hold by the SAME guest (Hold Renewal)
     const existingHold = await Booking.findOne({

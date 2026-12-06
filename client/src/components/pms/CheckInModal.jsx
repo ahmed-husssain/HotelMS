@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react'
+import { validateEmailDomain } from '../../utils/emailValidation'
 
 export default function CheckInModal({
   isOpen,
@@ -130,6 +131,13 @@ export default function CheckInModal({
       if (!walkInCnic.trim() || walkInCnic.trim().length !== 13) {
         setWalkInError('National ID / CNIC must be exactly 13 digits.')
         return
+      }
+      if (walkInEmail.trim()) {
+        const emailErr = validateEmailDomain(walkInEmail)
+        if (emailErr) {
+          setWalkInError(emailErr)
+          return
+        }
       }
     }
 

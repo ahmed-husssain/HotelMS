@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import BrandLogo from '../components/BrandLogo'
 import { useAuth } from '../context/AuthContext'
+import { validateEmailDomain } from '../utils/emailValidation'
 
 /**
  * GUEST REGISTRATION PAGE (/register)
@@ -41,11 +42,7 @@ export default function RegisterPage() {
         if (value.trim().length < 2) return 'Please enter your full name.'
         return ''
       case 'email':
-        if (!value.trim()) return 'Email address is required.'
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) {
-          return 'Please enter a valid email address (e.g. name@domain.com).'
-        }
-        return ''
+        return validateEmailDomain(value) || ''
       case 'phone':
         if (!value.trim()) return 'Contact phone number is required.'
         const phoneDigits = value.replace(/\D/g, '')

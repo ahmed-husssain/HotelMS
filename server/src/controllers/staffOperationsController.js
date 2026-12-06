@@ -5,6 +5,7 @@ const Payment = require('../models/Payment')
 const ActivityLog = require('../models/ActivityLog')
 const { sendBookingConfirmationEmail, sendCheckoutInvoiceEmail } = require('../services/emailService')
 const { checkRoomAvailability } = require('../services/availabilityService')
+const { validateEmailDomain } = require('../utils/emailValidation')
 
 /**
  * Stayza Hospitality — Staff & Front Desk Operations Controller
@@ -205,9 +206,16 @@ async function checkInGuest(req, res) {
       }
 
       const walkInRef = `TH-${targetRoom.roomNumber.replace(/\D/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`
+      const rawWalkInEmail = req.body.guestEmail && req.body.guestEmail.trim().toLowerCase()
+      if (rawWalkInEmail && rawWalkInEmail !== 'walkin@stayza.com') {
+        const emailErr = validateEmailDomain(rawWalkInEmail)
+        if (emailErr) {
+          return res.status(400).json({ success: false, message: emailErr })
+        }
+      }
       const safeWalkInEmail =
-        req.body.guestEmail && req.body.guestEmail.trim() && req.body.guestEmail.trim().toLowerCase() !== 'walkin@stayza.com'
-          ? req.body.guestEmail.trim().toLowerCase()
+        rawWalkInEmail && rawWalkInEmail !== 'walkin@stayza.com'
+          ? rawWalkInEmail
           : `walkin-${walkInRef.toLowerCase()}@stayza.com`
 
       const walkInTotal = targetRoom.baseNightlyRate * walkInNights

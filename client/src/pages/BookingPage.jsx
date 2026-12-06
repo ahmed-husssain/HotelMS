@@ -4,6 +4,7 @@ import BrandLogo from '../components/BrandLogo'
 import { RESIDENCES, SUITE_CAPACITIES } from '../data/residences'
 import { useAuth } from '../context/AuthContext'
 import { useHotelData } from '../context/HotelDataContext'
+import { validateEmailDomain } from '../utils/emailValidation'
 import StayDatesForm from '../components/booking/StayDatesForm'
 import GuestInfoForm from '../components/booking/GuestInfoForm'
 import ExtraServices, { CONCIERGE_ADDONS } from '../components/booking/ExtraServices'
@@ -195,9 +196,9 @@ export default function BookingPage() {
       errors.identificationNumber = `13-digit CNIC required (${cnicDigits.length}/13 entered)`
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-    if (!guestDossier.email || !emailRegex.test(guestDossier.email.trim())) {
-      errors.email = 'Please provide a valid email address'
+    const emailErr = validateEmailDomain(guestDossier.email)
+    if (emailErr) {
+      errors.email = emailErr
     }
 
     const phoneDigits = (guestDossier.phone || '').replace(/\D/g, '')

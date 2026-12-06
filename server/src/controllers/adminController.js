@@ -5,6 +5,7 @@ const Booking = require('../models/Booking')
 const Payment = require('../models/Payment')
 const ActivityLog = require('../models/ActivityLog')
 const { LOCATIONS } = require('../config/locations')
+const { validateEmailDomain } = require('../utils/emailValidation')
 
 /**
  * Stayza HMS — Admin & Executive Analytics Controller
@@ -279,6 +280,10 @@ async function createStaffAccount(req, res) {
     }
 
     const cleanEmail = email.trim().toLowerCase()
+    const emailErr = validateEmailDomain(cleanEmail)
+    if (emailErr) {
+      return res.status(400).json({ success: false, message: emailErr })
+    }
     const existing = await User.findOne({ email: cleanEmail })
     if (existing) {
       return res.status(400).json({

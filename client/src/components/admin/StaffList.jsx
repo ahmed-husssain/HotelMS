@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useToast } from '../../context/ToastContext'
 import { useAuth } from '../../context/AuthContext'
+import { validateEmailDomain } from '../../utils/emailValidation'
 
 const ROLE_OPTIONS = [
   { value: 'receptionist', label: 'Front Desk Receptionist' },
@@ -160,8 +161,9 @@ export default function StaffList({
       setErrorMsg('Full Name is required (at least 2 characters).')
       return
     }
-    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setErrorMsg('Please enter a valid work email address.')
+    const emailErr = validateEmailDomain(cleanEmail)
+    if (emailErr) {
+      setErrorMsg(emailErr)
       return
     }
     if (!password || password.length < 6) {
