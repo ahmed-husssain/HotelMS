@@ -32,6 +32,7 @@ export default function DateRangePicker({
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const [selectingPhase, setSelectingPhase] = useState('start') // 'start' | 'end'
+  const [modalError, setModalError] = useState('')
   const containerRef = useRef(null)
 
   const initialMonth = useMemo(() => {
@@ -93,17 +94,27 @@ export default function DateRangePicker({
     if (isDateBooked(ymd)) return
 
     if (selectingPhase === 'start' || !checkInDate || ymd <= checkInDate) {
+      setModalError('')
       setCheckInDate(ymd)
       setCheckOutDate('')
       setSelectingPhase('end')
     } else {
+      const diffNights = Math.round((new Date(ymd) - new Date(checkInDate)) / (1000 * 60 * 60 * 24))
+      if (diffNights > 7) {
+        setModalError(
+          `You selected ${diffNights} nights. Maximum stay is 7 nights per online reservation.`
+        )
+        return
+      }
       if (hasBookedInRange(checkInDate, ymd)) {
         // Restart from clicked date if range crosses a booked block
+        setModalError('Selected range includes booked dates. Please pick another check-in date.')
         setCheckInDate(ymd)
         setCheckOutDate('')
         setSelectingPhase('end')
         return
       }
+      setModalError('')
       setCheckOutDate(ymd)
       setSelectingPhase('start')
       setIsOpen(false)
@@ -253,6 +264,13 @@ export default function DateRangePicker({
               )
             })}
           </div>
+
+          {/* In-Modal Error Banner (stays open on > 7 nights) */}
+          {modalError && (
+            <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-lg text-[11px] font-mono text-rose-800 leading-relaxed">
+              {modalError}
+            </div>
+          )}
 
           {/* Minimal Legend */}
           <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[10px] font-mono text-slate-500">
