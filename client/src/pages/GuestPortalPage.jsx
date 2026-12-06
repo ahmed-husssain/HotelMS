@@ -772,14 +772,7 @@ export default function GuestPortalPage() {
       return
     }
 
-    // Designated official demo stay
-    if (cleanCode === 'ST-301-9041' || cleanCode === 'TH-301-9041' || cleanEmail === 'tariq.khan@luxury.pk') {
-      setCurrentBooking(DEMO_BOOKING)
-      setIsUnlocked(true)
-      return
-    }
-
-    // Strictly reject any unverified code
+    // Strictly reject any unverified code (zero hardcoded demo fallback)
     setIsUnlocked(false)
     setSearchError('Reservation code not found.')
   }
@@ -823,9 +816,8 @@ export default function GuestPortalPage() {
         return
       }
     } catch {
-      // Fallback to static if offline
-      setCurrentBooking(DEMO_BOOKING)
-      setIsUnlocked(true)
+      setIsUnlocked(false)
+      setSearchError('Unable to find a live reservation right now. Please enter your booking code.')
     } finally {
       setIsLoadingStay(false)
     }

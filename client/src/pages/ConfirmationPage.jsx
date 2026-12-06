@@ -9,23 +9,40 @@ export default function ConfirmationPage() {
   const { currentUser } = useAuth()
   const [isInvoiceOpen, setIsInvoiceOpen] = useState(false)
   const [copied, setCopied] = useState(false)
-  const rawBooking = location.state?.booking || {
-    bookingRef: 'ST-301-9041',
-    residence: {
-      name: 'The Horizon Penthouse',
-      roomNumber: '301',
-      tier: 'PRESIDENTIAL SUITE',
-      nightlyRate: 110000,
-    },
-    nights: 4,
-    total: 440000,
-    advance: 132000,
-    balance: 308000,
-    safepayRef: 'SPF-829104',
+  const rawBooking = location.state?.booking || null
+
+  if (!rawBooking) {
+    return (
+      <div className="min-h-screen min-h-dvh bg-[#FAF8F5] text-slate-900 font-sans-clean flex flex-col items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-6 text-center space-y-4 shadow-sm">
+          <BrandLogo variant="full" theme="dark" size="sm" />
+          <h1 className="font-serif-grand text-xl font-bold text-slate-900">
+            No Reservation Details Found
+          </h1>
+          <p className="text-xs text-slate-500">
+            Please open your Guest Portal or browse available suites to make a new reservation.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-2.5 pt-2 justify-center">
+            <Link
+              to="/my-stay"
+              className="px-5 py-2.5 bg-[#0E1201] text-[#FFF0CA] font-mono text-xs font-bold uppercase tracking-wider rounded-lg min-h-[44px] flex items-center justify-center"
+            >
+              Go to Guest Portal
+            </Link>
+            <Link
+              to="/rooms"
+              className="px-5 py-2.5 bg-slate-100 text-slate-800 font-mono text-xs font-bold uppercase tracking-wider rounded-lg min-h-[44px] flex items-center justify-center"
+            >
+              Browse Suites
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   // Sanitize booking reference to prevent query string artifacts from payment gateways
-  const displayBookingRef = (rawBooking.bookingRef || 'ST-301-9041').split('?')[0].split('&')[0].trim()
+  const displayBookingRef = (rawBooking.bookingRef || '').split('?')[0].split('&')[0].trim()
   const booking = {
     ...rawBooking,
     bookingRef: displayBookingRef,

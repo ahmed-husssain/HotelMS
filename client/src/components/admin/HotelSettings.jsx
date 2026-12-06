@@ -307,7 +307,7 @@ export default function HotelSettings({
             type="submit"
             className="px-6 py-3 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-bold uppercase tracking-wider rounded-[2px] transition-colors cursor-pointer"
           >
-            Save Policy &amp; Tax Settings →
+            Save Policy Settings →
           </button>
         </div>
       </form>

@@ -61,8 +61,8 @@ const INITIAL_ROOMS = RESIDENCES.map((res) => {
     status: isOccupied ? 'OCCUPIED' : isDirty ? 'DIRTY' : 'AVAILABLE',
     guest: isOccupied ? 'Dr. Tariq Khan' : null,
     phone: isOccupied ? '+92 300 8921455' : null,
-    checkIn: isOccupied ? '24 Nov 2026' : null,
-    checkOut: isOccupied ? '28 Nov 2026' : null,
+    checkIn: isOccupied ? new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : null,
+    checkOut: isOccupied ? new Date(Date.now() + 4 * 86400000).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : null,
     nights: isOccupied ? 4 : 0,
     advancePaid: isOccupied ? 132000 : 0,
     balanceDue: isOccupied ? 308000 : 0,
@@ -150,33 +150,8 @@ const INITIAL_MAINTENANCE_TICKETS = [
   },
 ]
 
-// Central Audit Logs
-const INITIAL_AUDIT_LOGS = [
-  {
-    id: 'LOG-701',
-    timestamp: '24 Nov 2026, 14:22 PKT',
-    actor: 'Sara Ahmed (Front Desk)',
-    action: 'CHECKIN_COMPLETED',
-    category: 'PMS',
-    details: 'Checked in Dr. Tariq Khan to Suite 301. Calibrated RFID Keycard #KF-8921.',
-  },
-  {
-    id: 'LOG-702',
-    timestamp: '24 Nov 2026, 13:05 PKT',
-    actor: 'Bilal Farooq (Housekeeping)',
-    action: 'ROOM_CLEANING_CERTIFIED',
-    category: 'HOUSEKEEPING',
-    details: 'Completed 4-point turnover on Suite 303. Certified room AVAILABLE.',
-  },
-  {
-    id: 'LOG-703',
-    timestamp: '24 Nov 2026, 11:15 PKT',
-    actor: 'Karim Mansoor (General Manager)',
-    action: 'RATE_ADJUSTMENT',
-    category: 'SETTINGS',
-    details: 'Adjusted Suite 301 base tariff to PKR 110,000 for upcoming weekend demand surge.',
-  },
-]
+// Central Audit Logs (Strictly DB-backed)
+const INITIAL_AUDIT_LOGS = []
 
 const HotelDataContext = createContext(null)
 

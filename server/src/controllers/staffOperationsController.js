@@ -194,7 +194,8 @@ async function checkInGuest(req, res) {
       }
 
       // Guard: Prevent overlapping walk-in assignment if a confirmed/in-house booking already exists
-      const walkInCheckOut = new Date(Date.now() + 24 * 60 * 60 * 1000)
+      const walkInNights = Math.min(7, Math.max(1, Number(req.body.nights) || 1))
+      const walkInCheckOut = new Date(Date.now() + walkInNights * 24 * 60 * 60 * 1000)
       const isRoomFree = await checkRoomAvailability(targetRoom._id, new Date(), walkInCheckOut)
       if (!isRoomFree) {
         return res.status(409).json({
@@ -209,13 +210,17 @@ async function checkInGuest(req, res) {
           ? req.body.guestEmail.trim().toLowerCase()
           : `walkin-${walkInRef.toLowerCase()}@stayza.com`
 
+      const walkInTotal = targetRoom.baseNightlyRate * walkInNights
+      const walkInAdvance = Math.round(walkInTotal * 0.3)
+      const walkInBalance = walkInTotal - walkInAdvance
+
       booking = await Booking.create({
         bookingReference: walkInRef,
         room: targetRoom._id,
         roomNumber: targetRoom.roomNumber,
         checkInDate: new Date(),
-        checkOutDate: new Date(Date.now() + 24 * 60 * 60 * 1000),
-        numberOfNights: 1,
+        checkOutDate: walkInCheckOut,
+        numberOfNights: walkInNights,
         guestDetails: {
           name: req.body.guestName || 'Walk-In Guest',
           email: safeWalkInEmail,
@@ -223,14 +228,14 @@ async function checkInGuest(req, res) {
         },
         pricingSnapshot: {
           nightlyRate: targetRoom.baseNightlyRate,
-          subtotal: targetRoom.baseNightlyRate,
+          subtotal: walkInTotal,
           taxPercent: 0,
           taxAmount: 0,
-          totalAmount: targetRoom.baseNightlyRate,
+          totalAmount: walkInTotal,
           advancePercent: 30,
-          advanceAmount: Math.round(targetRoom.baseNightlyRate * 0.3),
-          advancePaid: Math.round(targetRoom.baseNightlyRate * 0.3),
-          balanceDue: Math.round(targetRoom.baseNightlyRate * 0.7),
+          advanceAmount: walkInAdvance,
+          advancePaid: walkInAdvance,
+          balanceDue: walkInBalance,
           currency: 'PKR',
         },
         status: 'CHECKED_IN',
