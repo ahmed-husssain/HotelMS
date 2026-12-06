@@ -444,6 +444,11 @@ export default function AnalyticsReport({ rooms = [] }) {
         </div>
 
         {/* METRIC 2: Live Occupancy Rate */}
+        {(() => {
+          const confirmedBranchCount = arrivals.filter(
+            (a) => selectedBranch === 'all' || (a.locationId || 'sindh-coast') === selectedBranch
+          ).length
+          return (
         <div className="p-6 bg-white border border-slate-200/90 rounded-[2px] shadow-xs flex flex-col justify-between space-y-4">
           <div>
             <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold block">
@@ -451,15 +456,21 @@ export default function AnalyticsReport({ rooms = [] }) {
             </span>
             <span className="font-mono font-bold text-2xl lg:text-3xl text-slate-900 mt-2 block tracking-tight">
               {occupancy.occupancyRate}%
+              <span className="text-xs font-mono font-semibold text-slate-400 ml-1.5 uppercase tracking-wider">
+                In-House
+              </span>
             </span>
             <span className="text-[10px] font-mono text-slate-500 block mt-1">
-              Capacity: {occupancy.totalRooms} Suites &bull; {arrivals.filter((a) => selectedBranch === 'all' || (a.locationId || 'sindh-coast') === selectedBranch).length} Reserved Arrivals
+              Capacity: {occupancy.totalRooms} Suites &bull; {confirmedBranchCount} Confirmed Arrivals
             </span>
           </div>
 
           <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-1.5 text-[9px] font-mono font-bold uppercase">
             <span className="px-2 py-0.5 bg-amber-100 text-amber-900 rounded">
               Occupied: {occupancy.occupiedCount}
+            </span>
+            <span className="px-2 py-0.5 bg-blue-100 text-blue-900 rounded">
+              Confirmed: {confirmedBranchCount}
             </span>
             <span className="px-2 py-0.5 bg-emerald-100 text-emerald-950 rounded">
               Ready: {occupancy.availableCount}
@@ -474,6 +485,8 @@ export default function AnalyticsReport({ rooms = [] }) {
             )}
           </div>
         </div>
+          )
+        })()}
 
         {/* METRIC 3: Average Daily Rate (ADR) & RevPAR */}
         <div className="p-6 bg-white border border-slate-200/90 rounded-[2px] shadow-xs flex flex-col justify-between space-y-4">
