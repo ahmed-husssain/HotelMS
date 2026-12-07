@@ -833,6 +833,7 @@ export function HotelDataProvider({ children }) {
         guestName,
         guestPhone,
         guestEmail,
+        earlyCheckIn: Boolean(options.earlyCheckIn),
         identificationNumber,
         nights,
         paymentMethod,

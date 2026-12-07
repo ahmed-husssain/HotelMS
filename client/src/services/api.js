@@ -226,6 +226,14 @@ export async function patchRoomChecklist(roomIdentifier, payload) {
   })
 }
 
+export async function fetchStaffRoomAvailability({ checkIn, checkOut, excludeBookingRef = '' } = {}) {
+  const params = new URLSearchParams()
+  if (checkIn) params.set('checkIn', checkIn)
+  if (checkOut) params.set('checkOut', checkOut)
+  if (excludeBookingRef) params.set('excludeBookingRef', excludeBookingRef)
+  return request(`/staff/availability?${params.toString()}`)
+}
+
 export async function checkInStaffGuest(bookingRef, payload = {}) {
   return request(`/staff/check-in/${encodeURIComponent(bookingRef)}`, {
     method: 'POST',

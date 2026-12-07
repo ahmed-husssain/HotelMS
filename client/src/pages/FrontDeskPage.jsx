@@ -9,6 +9,7 @@ import AddChargeModal from '../components/pms/AddChargeModal'
 import CheckoutInvoiceModal from '../components/pms/CheckoutInvoiceModal'
 import ShiftClosingModal from '../components/pms/ShiftClosingModal'
 import BranchSelectDropdown from '../components/pms/BranchSelectDropdown'
+import StaffAvailabilityView from '../components/pms/StaffAvailabilityView'
 
 export default function FrontDeskPage() {
   const { currentUser, logout } = useAuth()
@@ -369,6 +370,17 @@ export default function FrontDeskPage() {
                 <span className="text-[10px] text-slate-400 font-mono">({locationFilteredRequests.length})</span>
               )}
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('AVAILABILITY')}
+              className={`px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs font-mono uppercase font-bold tracking-wider rounded-xl cursor-pointer transition-all whitespace-nowrap min-h-[38px] sm:min-h-[44px] flex items-center gap-2 shadow-xs active:scale-98 ${
+                activeTab === 'AVAILABILITY'
+                  ? 'bg-slate-900 text-[#FFF0CA]'
+                  : 'bg-white hover:bg-slate-50 border border-slate-200 text-slate-700'
+              }`}
+            >
+              Room Availability &amp; Early Check-In
+            </button>
           </div>
 
           {/* Branch Select Filter Dropdown (Right-aligned, zero overflow) */}
@@ -596,6 +608,15 @@ export default function FrontDeskPage() {
               </div>
             )}
           </div>
+        )}
+
+        {/* TAB 4: ROOM AVAILABILITY & EARLY CHECK-IN MATRIX */}
+        {activeTab === 'AVAILABILITY' && (
+          <StaffAvailabilityView
+            arrivals={arrivals}
+            onEarlyCheckIn={checkInGuest}
+            actorName={currentUser?.name ? `${currentUser.name} (Front Desk)` : 'Front Desk Officer'}
+          />
         )}
       </main>
 

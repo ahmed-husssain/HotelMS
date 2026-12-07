@@ -176,7 +176,7 @@ async function getDashboard(req, res) {
 async function checkInGuest(req, res) {
   try {
     const { bookingRef } = req.params
-    const { roomNumber, paymentMethod, settleBalanceNow, actorName = 'Front Desk' } = req.body
+    const { roomNumber, paymentMethod, settleBalanceNow, earlyCheckIn = false, actorName = 'Front Desk' } = req.body
 
     let booking = await Booking.findOne({ bookingReference: bookingRef }).populate('room')
     if (!booking) {
@@ -294,11 +294,21 @@ async function checkInGuest(req, res) {
         const checkInStart = new Date(booking.checkInDate)
         checkInStart.setHours(0, 0, 0, 0)
         if (now < checkInStart) {
-          const inLabel = checkInStart.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-          return res.status(400).json({
-            success: false,
-            message: `Early arrival: Check-in is scheduled for ${inLabel}. Please adjust booking dates or create a Walk-In stay.`,
-          })
+          if (!earlyCheckIn) {
+            const inLabel = checkInStart.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+            return res.status(400).json({
+              success: false,
+              message: `Early arrival: Check-in is scheduled for ${inLabel}. Use Room Availability / Early Check-In to start stay today.`,
+            })
+          }
+          // Shift stay dates to start today while preserving nights & 30% online advancePaid
+          const todayStart = new Date()
+          todayStart.setHours(14, 0, 0, 0)
+          const nightsCount = Math.max(1, Number(booking.numberOfNights) || 1)
+          const shiftedOut = new Date(todayStart.getTime() + nightsCount * 24 * 60 * 60 * 1000)
+          shiftedOut.setHours(12, 0, 0, 0)
+          booking.checkInDate = todayStart
+          booking.checkOutDate = shiftedOut
         }
       }
 
@@ -338,8 +348,9 @@ async function checkInGuest(req, res) {
         })
       }
 
-      // Reassign room if different from booked (verify no overlapping confirmed booking)
-      if (String(targetRoom._id) !== String(booking.room?._id || booking.room)) {
+      // Verify date-range availability for target room (especially on room shift or early check-in)
+      const isReassigned = String(targetRoom._id) !== String(booking.room?._id || booking.room)
+      if (isReassigned || earlyCheckIn) {
         const isTargetFree = await checkRoomAvailability(
           targetRoom._id,
           booking.checkInDate,
@@ -349,9 +360,12 @@ async function checkInGuest(req, res) {
         if (!isTargetFree) {
           return res.status(409).json({
             success: false,
-            message: `Conflict: ${targetRoom.roomNumber} already has an overlapping confirmed reservation for these dates.`,
+            message: `Conflict: ${targetRoom.roomNumber} already has an overlapping reservation for these dates. Please select another available room.`,
           })
         }
+      }
+
+      if (isReassigned) {
         const oldRoom = await Room.findById(booking.room)
         if (oldRoom && oldRoom.status === 'OCCUPIED') {
           oldRoom.status = 'AVAILABLE'
@@ -805,8 +819,74 @@ async function sendBookingReceiptEmail(req, res) {
   }
 }
 
+
+// @desc    Check all rooms availability for a given date range (for Early Check-In & Room Shift)
+// @route   GET /api/staff/availability?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD&excludeBookingRef=...
+// @access  Private (Receptionist / Admin)
+async function getRoomAvailability(req, res) {
+  try {
+    const { checkIn, checkOut, excludeBookingRef } = req.query
+    const start = checkIn ? new Date(checkIn) : new Date()
+    start.setHours(0, 0, 0, 0)
+    const end = checkOut ? new Date(checkOut) : new Date(start.getTime() + 24 * 60 * 60 * 1000)
+    end.setHours(23, 59, 59, 999)
+
+    const [rooms, overlappingBookings] = await Promise.all([
+      Room.find().sort({ roomNumber: 1 }).lean(),
+      Booking.find({
+        status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKOUT_REQUESTED'] },
+        ...(excludeBookingRef ? { bookingReference: { $ne: excludeBookingRef } } : {}),
+        checkInDate: { $lt: end },
+        checkOutDate: { $gt: start },
+      })
+        .select('room roomNumber bookingReference checkInDate checkOutDate status guestDetails.name')
+        .lean(),
+    ])
+
+    const conflictMap = new Map()
+    overlappingBookings.forEach((b) => {
+      const key = String(b.roomNumber || '')
+      if (!conflictMap.has(key)) conflictMap.set(key, b)
+    })
+
+    const results = rooms.map((r) => {
+      const conflict = conflictMap.get(r.roomNumber)
+      const isClean = !['OCCUPIED', 'DIRTY', 'CLEANING', 'MAINTENANCE'].includes(r.status)
+      const isDateFree = !conflict
+      let conflictReason = null
+      if (!isClean) {
+        conflictReason = `Room is ${r.status}`
+      } else if (conflict) {
+        const fromStr = new Date(conflict.checkInDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
+        const toStr = new Date(conflict.checkOutDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
+        conflictReason = `Booked ${fromStr} – ${toStr}`
+      }
+
+      return {
+        roomNumber: r.roomNumber,
+        name: r.name,
+        locationId: r.locationId,
+        city: r.city,
+        roomType: r.roomType,
+        baseNightlyRate: r.baseNightlyRate,
+        status: r.status,
+        isClean,
+        isDateFree,
+        canAssign: isClean && isDateFree,
+        conflictReason,
+      }
+    })
+
+    res.status(200).json({ success: true, data: results })
+  } catch (err) {
+    console.error('[Staff Availability Error]', err)
+    res.status(500).json({ success: false, message: 'Failed to check room availability' })
+  }
+}
+
 module.exports = {
   getDashboard,
+  getRoomAvailability,
   checkInGuest,
   addFolioCharge,
   checkOutGuest,

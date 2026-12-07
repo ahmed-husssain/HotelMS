@@ -2,6 +2,7 @@ const express = require('express')
 const router = express.Router()
 const {
   getDashboard,
+  getRoomAvailability,
   checkInGuest,
   addFolioCharge,
   checkOutGuest,
@@ -24,6 +25,7 @@ router.use(authorize('receptionist', 'admin'))
 
 // PMS Terminal Board
 router.get('/dashboard', getDashboard)
+router.get('/availability', getRoomAvailability)
 
 // Guest Check-In & Arrival Processing
 router.post('/check-in/:bookingRef', checkInGuest)
