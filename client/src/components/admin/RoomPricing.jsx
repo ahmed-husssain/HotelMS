@@ -306,6 +306,26 @@ export default function RoomPricing({
       return
     }
 
+    const floorVal = Number(addFloor)
+    if (!Number.isInteger(floorVal) || floorVal < 1 || floorVal > 5) {
+      showToast({ type: 'error', title: 'Invalid Floor', message: 'Floor must be between 1 and 5.' })
+      return
+    }
+    const adultsVal = Number(addAdults)
+    if (!Number.isInteger(adultsVal) || adultsVal < 1 || adultsVal > 6) {
+      showToast({ type: 'error', title: 'Invalid Max Adults', message: 'Max adults must be between 1 and 6.' })
+      return
+    }
+    const childrenVal = Number(addChildren)
+    if (addChildren === '' || !Number.isInteger(childrenVal) || childrenVal < 0 || childrenVal > 4) {
+      showToast({ type: 'error', title: 'Invalid Max Children', message: 'Max children must be between 0 and 4.' })
+      return
+    }
+    if (!Array.isArray(addAmenities) || addAmenities.length < 4) {
+      showToast({ type: 'error', title: 'Minimum 4 Amenities Required', message: 'Please select at least 4 amenities for this suite.' })
+      return
+    }
+
     try {
       setIsSubmitting(true)
       const payload = {
@@ -394,6 +414,26 @@ export default function RoomPricing({
     const rateVal = Number(editRate)
     if (!rateVal || rateVal <= 0) {
       showToast({ type: 'error', title: 'Invalid Rate', message: 'Please specify a positive nightly rate.' })
+      return
+    }
+
+    const floorVal = Number(editFloor)
+    if (!Number.isInteger(floorVal) || floorVal < 1 || floorVal > 5) {
+      showToast({ type: 'error', title: 'Invalid Floor', message: 'Floor must be between 1 and 5.' })
+      return
+    }
+    const adultsVal = Number(editAdults)
+    if (!Number.isInteger(adultsVal) || adultsVal < 1 || adultsVal > 6) {
+      showToast({ type: 'error', title: 'Invalid Max Adults', message: 'Max adults must be between 1 and 6.' })
+      return
+    }
+    const childrenVal = Number(editChildren)
+    if (editChildren === '' || !Number.isInteger(childrenVal) || childrenVal < 0 || childrenVal > 4) {
+      showToast({ type: 'error', title: 'Invalid Max Children', message: 'Max children must be between 0 and 4.' })
+      return
+    }
+    if (!Array.isArray(editAmenities) || editAmenities.length < 4) {
+      showToast({ type: 'error', title: 'Minimum 4 Amenities Required', message: 'Please select at least 4 amenities for this suite.' })
       return
     }
 

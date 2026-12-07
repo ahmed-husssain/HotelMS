@@ -289,8 +289,6 @@ export default function SuiteBuilder({
                 >
                   <option value="suite">Suite</option>
                   <option value="penthouse">Penthouse</option>
-                  <option value="villa">Villa</option>
-                  <option value="deluxe">Deluxe</option>
                 </select>
               </div>
             </div>
@@ -345,39 +343,45 @@ export default function SuiteBuilder({
 
               <div>
                 <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
-                  Floor
+                  Floor (1–5)
                 </label>
                 <input
                   type="number"
                   min="1"
+                  max="5"
+                  required
                   value={addFloor}
-                  onChange={(e) => setAddFloor(e.target.value)}
+                  onChange={(e) => setAddFloor(e.target.value.replace(/\D/g, '').slice(0, 1))}
                   className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-[2px] text-slate-900 text-xs font-mono focus:outline-none focus:border-slate-900"
                 />
               </div>
 
               <div>
                 <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
-                  Max Adults
+                  Max Adults (1–6)
                 </label>
                 <input
                   type="number"
                   min="1"
+                  max="6"
+                  required
                   value={addAdults}
-                  onChange={(e) => setAddAdults(e.target.value)}
+                  onChange={(e) => setAddAdults(e.target.value.replace(/\D/g, '').slice(0, 1))}
                   className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-[2px] text-slate-900 text-xs font-mono focus:outline-none focus:border-slate-900"
                 />
               </div>
 
               <div>
                 <label className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-1.5">
-                  Max Children
+                  Max Children (0–4)
                 </label>
                 <input
                   type="number"
                   min="0"
+                  max="4"
+                  required
                   value={addChildren}
-                  onChange={(e) => setAddChildren(e.target.value)}
+                  onChange={(e) => setAddChildren(e.target.value.replace(/\D/g, '').slice(0, 1))}
                   className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-[2px] text-slate-900 text-xs font-mono focus:outline-none focus:border-slate-900"
                 />
               </div>
@@ -390,8 +394,8 @@ export default function SuiteBuilder({
               <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-slate-900">
                 3. Suite Amenities
               </h3>
-              <span className="text-[10px] font-mono text-slate-500 font-semibold">
-                {addAmenities.length} selected
+              <span className={`text-[10px] font-mono font-bold ${addAmenities.length >= 4 ? 'text-emerald-700' : 'text-rose-600'}`}>
+                {addAmenities.length} / 4 min selected
               </span>
             </div>
 

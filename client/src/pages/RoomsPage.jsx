@@ -297,7 +297,7 @@ export default function RoomsPage() {
           {/* Subtle Monograph Eyebrow */}
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-mono tracking-[0.3em] font-extrabold text-emerald-900 uppercase">
-              ROOMS &amp; SUITES &bull; 18 LUXURY RESIDENCES ACROSS PAKISTAN
+              ROOMS &amp; SUITES &bull; {mergedResidences.length} LUXURY RESIDENCES ACROSS PAKISTAN
             </span>
             <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest hidden sm:inline-block">
               {activeCollection.subtitle}
@@ -353,7 +353,7 @@ export default function RoomsPage() {
                           : 'bg-slate-200/70 text-slate-600'
                       }`}
                     >
-                      {col.keys}
+                      {mergedResidences.filter(col.matcher).length} Suites
                     </span>
                     {/* Active Hairline Underline Indicator */}
                     {isActive && (
@@ -466,7 +466,7 @@ export default function RoomsPage() {
           <div className="flex items-center justify-between text-xs font-mono border-t border-slate-100 pt-3 mt-3 text-slate-500">
             <span>
               Showing <strong className="text-slate-900 font-bold">{filteredSuites.length}</strong> of{' '}
-              {selectedCollectionId === 'all' ? '18' : `${RESIDENCES.filter(activeCollection.matcher).length}`}{' '}
+              {mergedResidences.filter(activeCollection.matcher).length}{' '}
               Luxury {filteredSuites.length === 1 ? 'Suite' : 'Suites'}
               {selectedCollectionId !== 'all' && (
                 <span className="text-slate-400 ml-1">in {activeCollection.label}</span>

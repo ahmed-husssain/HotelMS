@@ -637,6 +637,45 @@ async function createSuite(req, res) {
       })
     }
 
+    const cleanRoomType = String(roomType || 'suite').toLowerCase()
+    if (!['suite', 'penthouse'].includes(cleanRoomType)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Room type must be either Suite or Penthouse.',
+      })
+    }
+
+    const floorNum = Number(floor)
+    if (!Number.isInteger(floorNum) || floorNum < 1 || floorNum > 5) {
+      return res.status(400).json({
+        success: false,
+        message: 'Floor must be between 1 and 5.',
+      })
+    }
+
+    const adultsNum = Number(capacity?.adults)
+    if (!Number.isInteger(adultsNum) || adultsNum < 1 || adultsNum > 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'Max adults must be between 1 and 6.',
+      })
+    }
+
+    const childrenNum = Number(capacity?.children ?? 0)
+    if (!Number.isInteger(childrenNum) || childrenNum < 0 || childrenNum > 4) {
+      return res.status(400).json({
+        success: false,
+        message: 'Max children must be between 0 and 4.',
+      })
+    }
+
+    if (!Array.isArray(amenities) || amenities.length < 4) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please select at least 4 amenities for this suite.',
+      })
+    }
+
     // 2. Uniqueness check
     const existing = await Room.findOne({ roomNumber: cleanRoomNum })
     if (existing) {
