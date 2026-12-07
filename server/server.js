@@ -58,12 +58,13 @@ app.use(cors({
   credentials: true,
 }))
 app.use(express.json({
+  limit: '4mb',
   verify: (req, res, buf) => {
     // Preserve raw buffer for cryptographic webhook HMAC SHA-256 signature verification
     req.rawBody = buf
   },
 }))
-app.use(express.urlencoded({ extended: true }))
+app.use(express.urlencoded({ extended: true, limit: '4mb' }))
 
 // Logging in development
 if (process.env.NODE_ENV !== 'production') {
@@ -143,6 +144,12 @@ app.use((req, res) => {
 
 // 6. Global Error Handling Middleware
 app.use((err, req, res, next) => {
+  if (err?.type === 'entity.too.large' || err?.status === 413) {
+    return res.status(413).json({
+      success: false,
+      message: 'Uploaded photos are too large. Please use smaller or fewer images (under 4MB total).',
+    })
+  }
   console.error(`[Server Error] ${err.stack || err.message}`)
   res.status(err.status || 500).json({
     success: false,

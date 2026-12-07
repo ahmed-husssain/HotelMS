@@ -69,8 +69,8 @@ function compressImageToWebP(file) {
     reader.onload = (e) => {
       const img = new Image()
       img.onload = () => {
-        const maxWidth = 1920
-        const maxHeight = 1080
+        const maxWidth = 1200
+        const maxHeight = 800
         let { width, height } = img
 
         if (width > maxWidth || height > maxHeight) {
@@ -85,7 +85,7 @@ function compressImageToWebP(file) {
         const ctx = canvas.getContext('2d')
         ctx.drawImage(img, 0, 0, width, height)
 
-        const webpDataUrl = canvas.toDataURL('image/webp', 0.82)
+        const webpDataUrl = canvas.toDataURL('image/webp', 0.76)
         resolve(webpDataUrl)
       }
       img.onerror = () => reject(new Error('Invalid image file'))
