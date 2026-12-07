@@ -81,7 +81,7 @@ export default function StayDatesForm({
           setCheckOutDate={setCheckOutDate}
           minDate={todayStr}
           maxDate={maxDateStr}
-          bookedRanges={[]}
+          bookedRanges={bookedRanges}
           nights={nights}
         />
         <span className="text-[11px] font-mono text-rose-600 block min-h-[16px] leading-4">

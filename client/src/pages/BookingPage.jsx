@@ -124,8 +124,8 @@ export default function BookingPage() {
             const overlapsCurrent = sorted.some((r) => r.start <= checkOutDate && r.end >= checkInDate)
             if (overlapsCurrent) {
               const addDays = (ymd, days) => {
-                const d = new Date(`${ymd}T00:00:00`)
-                d.setDate(d.getDate() + days)
+                const d = new Date(`${ymd}T12:00:00Z`)
+                d.setUTCDate(d.getUTCDate() + days)
                 return d.toISOString().split('T')[0]
               }
               let nextIn = checkInDate
