@@ -59,17 +59,17 @@ export default function DateRangePicker({
 
   const isDateBooked = (ymd) => {
     return bookedRanges.some((range) => {
-      const start = (range.checkInDate || range.start || '').slice(0, 10)
-      const end = (range.checkOutDate || range.end || '').slice(0, 10)
-      return start && end && ymd >= start && ymd < end
+      const start = (range.checkInDate || range.checkIn || range.start || '').slice(0, 10)
+      const end = (range.checkOutDate || range.checkOut || range.end || '').slice(0, 10)
+      return start && end && ymd >= start && ymd <= end
     })
   }
 
   const hasBookedInRange = (startYmd, endYmd) => {
     return bookedRanges.some((range) => {
-      const bStart = (range.checkInDate || range.start || '').slice(0, 10)
-      const bEnd = (range.checkOutDate || range.end || '').slice(0, 10)
-      return bStart && bEnd && startYmd < bEnd && endYmd > bStart
+      const bStart = (range.checkInDate || range.checkIn || range.start || '').slice(0, 10)
+      const bEnd = (range.checkOutDate || range.checkOut || range.end || '').slice(0, 10)
+      return bStart && bEnd && startYmd <= bEnd && endYmd >= bStart
     })
   }
 

@@ -111,17 +111,17 @@ export default function BookingPage() {
           const ranges = res.data.bookedRanges
           setBookedRanges(ranges)
 
-          // If current dates overlap any booked range, continue from the first free date after the booked range
+          // If current dates overlap any booked range, continue from the day AFTER the booked range ends (e.g. booked 8-11 -> start 12-15)
           if (ranges.length > 0 && checkInDate && checkOutDate) {
             const sorted = ranges
               .map((r) => ({
-                start: String(r.checkInDate || '').slice(0, 10),
-                end: String(r.checkOutDate || '').slice(0, 10),
+                start: String(r.checkInDate || r.checkIn || '').slice(0, 10),
+                end: String(r.checkOutDate || r.checkOut || '').slice(0, 10),
               }))
               .filter((r) => r.start && r.end)
               .sort((a, b) => a.start.localeCompare(b.start))
 
-            const overlapsCurrent = sorted.some((r) => r.start < checkOutDate && r.end > checkInDate)
+            const overlapsCurrent = sorted.some((r) => r.start <= checkOutDate && r.end >= checkInDate)
             if (overlapsCurrent) {
               const addDays = (ymd, days) => {
                 const d = new Date(`${ymd}T00:00:00`)
@@ -131,14 +131,14 @@ export default function BookingPage() {
               let nextIn = checkInDate
               for (const r of sorted) {
                 const nextInPlus1 = addDays(nextIn, 1)
-                if (r.start < nextInPlus1 && r.end > nextIn) {
-                  nextIn = r.end
+                if (r.start <= nextInPlus1 && r.end >= nextIn) {
+                  nextIn = addDays(r.end, 1)
                 }
               }
               let nextOut = addDays(nextIn, 3)
-              const blockingAfter = sorted.find((r) => r.start > nextIn && r.start < nextOut)
+              const blockingAfter = sorted.find((r) => r.start > nextIn && r.start <= nextOut)
               if (blockingAfter) {
-                nextOut = blockingAfter.start
+                nextOut = addDays(blockingAfter.start, -1)
               }
               setCheckInDate(nextIn)
               setCheckOutDate(nextOut)
