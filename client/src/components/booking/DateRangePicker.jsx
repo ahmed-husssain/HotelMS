@@ -235,7 +235,7 @@ export default function DateRangePicker({
 
               let cellStyle = 'rounded-lg text-slate-800 hover:bg-slate-100'
               if (booked) {
-                cellStyle = 'rounded-lg text-slate-300 line-through bg-slate-50 cursor-not-allowed'
+                cellStyle = 'rounded-lg text-rose-600 line-through decoration-rose-600 decoration-2 bg-rose-50/90 border border-rose-200/70 font-semibold cursor-not-allowed'
               } else if (isPast) {
                 cellStyle = 'rounded-lg text-slate-300 cursor-not-allowed'
               } else if (isStart && isEnd) {
@@ -279,8 +279,8 @@ export default function DateRangePicker({
                 ? 'Select check-out date'
                 : 'Select check-in date'}
             </span>
-            <span className="flex items-center gap-1.5">
-              <span className="line-through text-slate-400">12</span> Booked
+            <span className="flex items-center gap-1.5 text-rose-700 font-semibold">
+              <span className="line-through text-rose-600 decoration-rose-600 decoration-2 bg-rose-50 px-1 rounded">12</span> Booked
             </span>
           </div>
           </div>

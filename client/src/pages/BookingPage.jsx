@@ -100,7 +100,7 @@ export default function BookingPage() {
     }
   }, [])
 
-  // Load upcoming booked ranges for the active suite across all 7 residences
+  // Load upcoming booked ranges for the active suite and auto-continue dates after booked blocks
   useEffect(() => {
     let isCurrent = true
     const loadSuiteRanges = async () => {
@@ -108,7 +108,42 @@ export default function BookingPage() {
       try {
         const res = await fetchRoomDetails(selectedResidence.roomNumber)
         if (isCurrent && res?.data?.bookedRanges) {
-          setBookedRanges(res.data.bookedRanges)
+          const ranges = res.data.bookedRanges
+          setBookedRanges(ranges)
+
+          // If current dates overlap any booked range, continue from the first free date after the booked range
+          if (ranges.length > 0 && checkInDate && checkOutDate) {
+            const sorted = ranges
+              .map((r) => ({
+                start: String(r.checkInDate || '').slice(0, 10),
+                end: String(r.checkOutDate || '').slice(0, 10),
+              }))
+              .filter((r) => r.start && r.end)
+              .sort((a, b) => a.start.localeCompare(b.start))
+
+            const overlapsCurrent = sorted.some((r) => r.start < checkOutDate && r.end > checkInDate)
+            if (overlapsCurrent) {
+              const addDays = (ymd, days) => {
+                const d = new Date(`${ymd}T00:00:00`)
+                d.setDate(d.getDate() + days)
+                return d.toISOString().split('T')[0]
+              }
+              let nextIn = checkInDate
+              for (const r of sorted) {
+                const nextInPlus1 = addDays(nextIn, 1)
+                if (r.start < nextInPlus1 && r.end > nextIn) {
+                  nextIn = r.end
+                }
+              }
+              let nextOut = addDays(nextIn, 3)
+              const blockingAfter = sorted.find((r) => r.start > nextIn && r.start < nextOut)
+              if (blockingAfter) {
+                nextOut = blockingAfter.start
+              }
+              setCheckInDate(nextIn)
+              setCheckOutDate(nextOut)
+            }
+          }
         }
       } catch (err) {
         console.warn('[Booking] Could not fetch booked ranges:', err.message)
