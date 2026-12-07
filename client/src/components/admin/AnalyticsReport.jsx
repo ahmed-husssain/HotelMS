@@ -313,7 +313,7 @@ export default function AnalyticsReport({ rooms = [] }) {
                   </div>
                   <div className={`flex items-center justify-between text-[10px] font-mono ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>
                     <span>{loc.occupiedSuites || 0}/{total} Suites</span>
-                    <span className="font-bold">PKR {Math.round((loc.revenue || 0) / 1000)}k</span>
+                    <span className="font-bold">PKR {((loc.revenue || 0) / 100000).toFixed(2)} Lacs</span>
                   </div>
                 </button>
               )
