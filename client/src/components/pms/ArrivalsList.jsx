@@ -50,8 +50,16 @@ export default function ArrivalsList({
   const [emailStatus, setEmailStatus] = useState(null)
   const [sentReceiptRefs, setSentReceiptRefs] = useState({})
 
+  const getArrivalRef = (arr) =>
+    arr.bookingReference || arr.bookingRef || `TH-${String(arr.roomNumber || '').replace(/\D/g, '')}-4832`
+  const isArrivalSending = (arr) => sendingEmailRef === getArrivalRef(arr)
+  const isArrivalSent = (arr) => {
+    const ref = getArrivalRef(arr)
+    return Boolean(sentReceiptRefs[ref] || (emailStatus?.success && emailStatus?.ref === ref))
+  }
+
   const handleSendArrivalReceipt = async (arr) => {
-    const bookingRef = arr.bookingReference || arr.bookingRef || `TH-${arr.roomNumber.replace(/\D/g, '')}-4832`
+    const bookingRef = getArrivalRef(arr)
     if (sentReceiptRefs[bookingRef]) return
     const targetEmail = arr.guestEmail || arr.email
     setSendingEmailRef(bookingRef)
@@ -91,7 +99,7 @@ export default function ArrivalsList({
         {emailStatus && (
           <div
             className={`px-4 sm:px-5 py-2.5 border-b text-xs font-mono flex items-center justify-between gap-3 ${
-              emailStatus.success
+              emailStatus?.success
                 ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                 : 'bg-red-50 border-red-200 text-red-900'
             }`}
@@ -193,14 +201,10 @@ export default function ArrivalsList({
                           <div className="inline-flex items-center gap-2">
                             <button
                               type="button"
-                              disabled={
-                                sendingEmailRef === (arr.bookingReference || arr.bookingRef) ||
-                                Boolean(sentReceiptRefs[arr.bookingReference || arr.bookingRef])
-                              }
+                              disabled={isArrivalSending(arr) || isArrivalSent(arr)}
                               onClick={() => handleSendArrivalReceipt(arr)}
                               className={`px-2.5 py-1.5 text-xs font-mono uppercase font-semibold rounded-[2px] border transition-colors min-h-[38px] flex items-center gap-1.5 ${
-                                sentReceiptRefs[arr.bookingReference || arr.bookingRef] ||
-                                (emailStatus?.ref === (arr.bookingReference || arr.bookingRef) && emailStatus.success)
+                                isArrivalSent(arr)
                                   ? 'bg-emerald-100 text-emerald-950 border-emerald-300 font-bold cursor-default'
                                   : 'bg-white hover:bg-emerald-50 text-slate-700 border-slate-200 cursor-pointer'
                               }`}
@@ -208,10 +212,9 @@ export default function ArrivalsList({
                             >
                               <span>✉</span>
                               <span>
-                                {sendingEmailRef === (arr.bookingReference || arr.bookingRef)
+                                {isArrivalSending(arr)
                                   ? 'Sending...'
-                                  : sentReceiptRefs[arr.bookingReference || arr.bookingRef] ||
-                                    (emailStatus?.ref === (arr.bookingReference || arr.bookingRef) && emailStatus.success)
+                                  : isArrivalSent(arr)
                                   ? 'Sent ✓'
                                   : 'Send Receipt'}
                               </span>
@@ -313,10 +316,10 @@ export default function ArrivalsList({
                     <div className="flex items-center gap-2 pt-1">
                       <button
                         type="button"
-                        disabled={sendingEmailRef === (arr.bookingReference || arr.bookingRef)}
+                        disabled={isArrivalSending(arr) || isArrivalSent(arr)}
                         onClick={() => handleSendArrivalReceipt(arr)}
                         className={`flex-1 py-2.5 px-2 text-xs font-mono uppercase font-semibold rounded-[2px] border transition-colors cursor-pointer text-center min-h-[44px] flex items-center justify-center gap-1 ${
-                          emailStatus?.ref === (arr.bookingReference || arr.bookingRef) && emailStatus.success
+                          isArrivalSent(arr)
                             ? 'bg-emerald-100 text-emerald-950 border-emerald-300 font-bold'
                             : 'bg-white hover:bg-emerald-50 text-slate-700 border-slate-200'
                         }`}
@@ -324,9 +327,9 @@ export default function ArrivalsList({
                       >
                         <span>✉</span>
                         <span className="truncate">
-                          {sendingEmailRef === (arr.bookingReference || arr.bookingRef)
+                          {isArrivalSending(arr)
                             ? 'Sending...'
-                            : emailStatus?.ref === (arr.bookingReference || arr.bookingRef) && emailStatus.success
+                            : isArrivalSent(arr)
                             ? 'Sent ✓'
                             : 'Receipt'}
                         </span>

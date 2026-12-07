@@ -374,7 +374,7 @@ export default function CheckoutInvoiceModal({
           {emailStatus && (
             <div
               className={`p-2.5 rounded-[2px] text-xs font-mono flex items-center justify-between border ${
-                emailStatus.success
+                emailStatus?.success
                   ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
                   : 'bg-red-50 text-red-900 border-red-200'
               }`}

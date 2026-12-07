@@ -454,7 +454,7 @@ export function HotelDataProvider({ children }) {
 
       try {
         const shiftRes = await fetchShiftSummary()
-        if (isMounted && shiftRes.success && shiftRes.data) {
+        if (isMounted && shiftRes?.success && shiftRes?.data) {
           if (Array.isArray(shiftRes.data.payments)) {
             const remotePayments = shiftRes.data.payments.map((p) => {
               const paidDate = p.paidAt || p.createdAt || new Date().toISOString()

@@ -32,7 +32,7 @@ export default function AnalyticsReport({ rooms = [] }) {
         setLoading(true)
         setError('')
         const res = await fetchAdminAnalytics(selectedBranch, dateRange)
-        if (isMounted && res.success && res.data) {
+        if (isMounted && res?.success && res?.data) {
           setAnalytics(res.data)
         }
       } catch (err) {
