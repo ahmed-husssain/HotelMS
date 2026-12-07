@@ -60,7 +60,21 @@ export default function RoomsPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { currentUser } = useAuth()
-  const { rooms: liveRooms = [] } = useHotelData()
+  const { rooms: contextRooms = [] } = useHotelData()
+  const [publicRooms, setPublicRooms] = useState([])
+
+  useEffect(() => {
+    const apiBase = import.meta.env.VITE_API_URL || 'https://hotel-ms-mu.vercel.app/api'
+    fetch(`${apiBase}/rooms`)
+      .then((r) => r.json())
+      .then((d) => {
+        const list = d?.rooms || d?.data || (Array.isArray(d) ? d : [])
+        if (Array.isArray(list) && list.length > 0) setPublicRooms(list)
+      })
+      .catch(() => {})
+  }, [])
+
+  const liveRooms = publicRooms.length > 0 ? publicRooms : contextRooms
   const requestedRoom = searchParams.get('room')
   const requestedLocation = searchParams.get('location')
 
@@ -477,7 +491,11 @@ export default function RoomsPage() {
         {filteredSuites.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
             {filteredSuites.map((residence, idx) => (
-              <div key={residence.id} id={`suite-card-${residence.roomNumber}`} className="h-full">
+              <div
+                key={`${residence.id}-${residence.images?.[0] || ''}-${residence.gallery?.length || 0}`}
+                id={`suite-card-${residence.roomNumber}`}
+                className="h-full"
+              >
                 <RoomsCarousel
                   residence={residence}
                   index={idx}
