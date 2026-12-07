@@ -182,8 +182,13 @@ function buildPDFDocument(booking, payments = []) {
   const subtotal = booking.pricingSnapshot?.subtotal || roomTotal
   const taxAmount = booking.pricingSnapshot?.taxAmount || 0
   const totalAmount = booking.pricingSnapshot?.totalAmount || (subtotal + taxAmount)
-  const advanceAmount = booking.pricingSnapshot?.advancePaid || booking.pricingSnapshot?.advanceAmount || Math.round(totalAmount * 0.3)
-  const balanceDue = isFullySettled ? 0 : Math.max(0, totalAmount - advanceAmount)
+  const advanceAmount =
+    booking.pricingSnapshot?.advancePaid ??
+    booking.pricingSnapshot?.advanceAmount ??
+    Math.round(totalAmount * 0.3)
+  const balanceDue = isFullySettled
+    ? 0
+    : (booking.pricingSnapshot?.balanceDue ?? Math.max(0, totalAmount - advanceAmount))
 
   // Subtotal Row
   let rightY = currentY + 12
@@ -198,7 +203,13 @@ function buildPDFDocument(booking, payments = []) {
   // Advance Deposit Paid Row (Clean Emerald Pill)
   rightY += 18
   doc.roundedRect(sumLabelX - 5, rightY - 3, 255, 18, 2).fillAndStroke(emeraldBg, emeraldBorder)
-  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText).text('30% Advance Deposit Paid:', sumLabelX, rightY + 2)
+  const paidLabel =
+    booking.pricingSnapshot?.advancePercent === 0
+      ? 'Paid at Check-In:'
+      : advanceAmount > (booking.pricingSnapshot?.advanceAmount || 0)
+        ? 'Advance + Check-In Paid:'
+        : '30% Advance Deposit Paid:'
+  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText).text(paidLabel, sumLabelX, rightY + 2)
   doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText).text(`- PKR ${advanceAmount.toLocaleString()}`, sumValX, rightY + 2, { align: 'right', width: sumValW })
 
   // Balance Due Row (Clean Amber Pill)

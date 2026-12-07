@@ -88,7 +88,10 @@ export default function CheckoutInvoiceModal({
   }
 
   const roomSubtotal = (selectedRoom.nightlyRate || 0) * (selectedRoom.nights || 1)
-  const incidentalsTotal = (selectedRoom.incidentals || []).reduce((s, i) => s + (i.amount || i.price || 0), 0)
+  const billableIncidentals = (selectedRoom.incidentals || []).filter(
+    (i) => !i.status || i.status === 'DELIVERED'
+  )
+  const incidentalsTotal = billableIncidentals.reduce((s, i) => s + (i.amount || i.price || 0), 0)
   const subtotal = roomSubtotal + incidentalsTotal
   const grandTotal = subtotal
   const paidAdvance = selectedRoom.advancePaid || 0
@@ -240,7 +243,7 @@ export default function CheckoutInvoiceModal({
               <span className="font-bold text-slate-900">PKR {roomSubtotal.toLocaleString()}</span>
             </div>
 
-            {(selectedRoom.incidentals || []).map((inc) => (
+            {billableIncidentals.map((inc) => (
               <div key={inc.id || inc.item} className="flex justify-between py-1.5 border-b border-slate-100 print:border-slate-200 text-slate-700">
                 <span>{inc.item || inc.title}</span>
                 <span className="font-semibold">+ PKR {(inc.amount || inc.price || 0).toLocaleString()}</span>
@@ -253,7 +256,7 @@ export default function CheckoutInvoiceModal({
             </div>
 
             <div className="flex justify-between py-1.5 text-emerald-900 font-bold">
-              <span>Less: 30% Advance Deposit (Safepay):</span>
+              <span>Less: Advance / Check-In Paid:</span>
               <span>- PKR {paidAdvance.toLocaleString()}</span>
             </div>
 

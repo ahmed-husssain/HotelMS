@@ -8,6 +8,7 @@ import SuiteSortDropdown from '../components/suites/SuiteSortDropdown'
 import { RESIDENCES } from '../data/residences'
 import { LOCATIONS } from '../data/locations'
 import { useAuth } from '../context/AuthContext'
+import { useHotelData } from '../context/HotelDataContext'
 
 /**
  * Curated Architectural Collections by Destination Property
@@ -59,6 +60,7 @@ export default function RoomsPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { currentUser } = useAuth()
+  const { rooms: liveRooms = [] } = useHotelData()
   const requestedRoom = searchParams.get('room')
   const requestedLocation = searchParams.get('location')
 
@@ -131,10 +133,75 @@ export default function RoomsPage() {
     )
   }, [selectedCollectionId])
 
+  // Merge live MongoDB suites (edits + newly created suites) over static RESIDENCES fallback
+  const mergedResidences = useMemo(() => {
+    const liveMap = new Map()
+    ;(liveRooms || []).forEach((lr) => {
+      if (lr?.roomNumber) liveMap.set(lr.roomNumber.toUpperCase(), lr)
+    })
+
+    const updatedStatic = RESIDENCES.map((staticRes) => {
+      const lr = liveMap.get((staticRes.roomNumber || '').toUpperCase())
+      if (!lr) return staticRes
+      liveMap.delete((staticRes.roomNumber || '').toUpperCase())
+
+      const liveImages = Array.isArray(lr.images) && lr.images.length > 0 ? lr.images.filter(Boolean) : null
+      const nextGallery = liveImages
+        ? liveImages.map((url, idx) => ({
+            url,
+            label: staticRes.gallery?.[idx]?.label || `Suite View ${idx + 1}`,
+          }))
+        : staticRes.gallery
+
+      return {
+        ...staticRes,
+        name: lr.name || staticRes.name,
+        tier: lr.tier || staticRes.tier,
+        roomType: lr.roomType || staticRes.roomType,
+        dimensions: lr.dimensions || staticRes.dimensions,
+        description: lr.description || staticRes.description,
+        nightlyRate: lr.nightlyRate || lr.baseNightlyRate || staticRes.nightlyRate,
+        amenities: Array.isArray(lr.amenities) && lr.amenities.length > 0 ? lr.amenities : staticRes.amenities,
+        specs: Array.isArray(lr.amenities) && lr.amenities.length > 0 ? lr.amenities : staticRes.specs,
+        images: liveImages || staticRes.images,
+        gallery: nextGallery,
+        maxGuests: lr.capacity?.adults ? lr.capacity.adults + (lr.capacity.children || 0) : staticRes.maxGuests,
+      }
+    })
+
+    // Append any newly created suites from Admin Panel not in static RESIDENCES
+    const extraSuites = Array.from(liveMap.values()).map((lr) => {
+      const imgs = Array.isArray(lr.images) ? lr.images.filter(Boolean) : []
+      return {
+        id: lr._id || lr.id || lr.roomNumber,
+        roomNumber: lr.roomNumber,
+        displayNumber: lr.roomNumber,
+        locationId: lr.locationId || 'sindh-coast',
+        city: lr.city || 'Karachi',
+        locationName: lr.city || 'Sindh Coast',
+        name: lr.name || `Suite ${lr.roomNumber}`,
+        tier: lr.tier || 'LUXURY SUITE',
+        roomType: lr.roomType || 'suite',
+        category: lr.roomType || 'suite',
+        categoryLabel: lr.roomType || 'suite',
+        dimensions: lr.dimensions || '150 m²',
+        description: lr.description || '',
+        nightlyRate: lr.nightlyRate || lr.baseNightlyRate || 95000,
+        maxGuests: (lr.capacity?.adults || 2) + (lr.capacity?.children || 0),
+        amenities: lr.amenities || [],
+        specs: lr.amenities || [],
+        images: imgs,
+        gallery: imgs.map((url, idx) => ({ url, label: `Suite View ${idx + 1}` })),
+      }
+    })
+
+    return [...updatedStatic, ...extraSuites]
+  }, [liveRooms])
+
   // Pure Curated Filter + Instant Search + Capacity + Sorting Pipeline (Issue 10)
   const filteredSuites = useMemo(() => {
     // 1. Property / Location Matcher
-    let list = RESIDENCES.filter(activeCollection.matcher)
+    let list = mergedResidences.filter(activeCollection.matcher)
 
     // 2. Search Query Filter (name, room code, category, tier, city, location)
     const q = searchQuery.trim().toLowerCase()
@@ -180,7 +247,7 @@ export default function RoomsPage() {
     }
 
     return list
-  }, [activeCollection, searchQuery, guestFilter, sortBy])
+  }, [activeCollection, searchQuery, guestFilter, sortBy, mergedResidences])
 
   // Reset controls (search, guest, sort)
   const handleResetControls = () => {

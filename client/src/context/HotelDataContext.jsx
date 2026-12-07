@@ -809,10 +809,13 @@ export function HotelDataProvider({ children }) {
 
     const guestName = options.guestName || options.guest || arrival?.guest || 'Walk-In Guest'
     const guestPhone = options.guestPhone || options.phone || arrival?.phone || '+92 300 0000000'
+    const guestEmail = options.guestEmail || arrival?.guestEmail || null
+    const identificationNumber = options.identificationNumber || arrival?.identificationNumber || null
     const nights = options.nights || arrival?.nights || 1
     const totalVal = options.totalValuation ?? arrival?.totalValuation ?? (targetRoomObj?.nightlyRate ? targetRoomObj.nightlyRate * nights : 45000)
     const advPaid = options.advancePaid ?? arrival?.advancePaid ?? 0
     const balanceDue = Math.max(0, totalVal - advPaid)
+    const settledNow = Boolean(settleBalanceNow && paymentMethod)
 
     // Verify & persist with backend FIRST so rejected check-ins never flash fake UI state
     let res
@@ -821,6 +824,9 @@ export function HotelDataProvider({ children }) {
         roomNumber: targetRoomNumber,
         guestName,
         guestPhone,
+        guestEmail,
+        identificationNumber,
+        nights,
         paymentMethod,
         settleBalanceNow,
         actorName,
@@ -834,6 +840,9 @@ export function HotelDataProvider({ children }) {
     }
 
     const realRef = res?.data?.bookingReference || bookingRef
+    const snapshot = res?.data?.pricingSnapshot
+    const resolvedAdvancePaid = snapshot?.advancePaid ?? (advPaid + (settledNow ? balanceDue : 0))
+    const resolvedBalanceDue = snapshot?.balanceDue ?? (settledNow ? 0 : balanceDue)
 
     // Room state update: strictly enforce OCCUPIED status and guest assignment
     setRooms((prev) =>
@@ -851,11 +860,12 @@ export function HotelDataProvider({ children }) {
             status: 'OCCUPIED',
             guest: guestName,
             phone: guestPhone,
+            guestEmail: guestEmail || r.guestEmail || null,
             checkIn: new Date().toLocaleDateString('en-GB'),
             checkOut: 'In-House',
             nights,
-            advancePaid: advPaid,
-            balanceDue: settleBalanceNow ? 0 : balanceDue,
+            advancePaid: resolvedAdvancePaid,
+            balanceDue: resolvedBalanceDue,
             folioNumber: `FOL-${targetRoomNumber.replace(/\D/g, '')}-${Math.floor(10 + Math.random() * 90)}`,
             bookingRef: realRef,
           }
@@ -864,7 +874,7 @@ export function HotelDataProvider({ children }) {
       })
     )
 
-    if (settleBalanceNow && paymentMethod && balanceDue > 0) {
+    if (settledNow && balanceDue > 0) {
       addDeskPayment({
         type: 'CHECKIN_BALANCE',
         method: paymentMethod,
@@ -872,7 +882,7 @@ export function HotelDataProvider({ children }) {
         roomNumber: targetRoomNumber,
         guest: guestName,
         bookingRef: realRef,
-        notes: `Check-in 70% balance settlement via ${paymentMethod}`,
+        notes: `Check-in tariff settlement via ${paymentMethod}`,
       })
     }
 

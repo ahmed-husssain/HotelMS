@@ -101,9 +101,10 @@ export default function CheckInModal({
   const isWalkIn = Boolean(selectedArrival?.isWalkIn)
 
   // Pricing & Balance calculations
+  const validWalkInNights = Math.min(7, Math.max(1, Number(walkInNights) || 1))
   const walkInNightly = currentRoom?.nightlyRate || selectedArrival.nightlyRate || selectedArrival.totalValuation || 0
   const totalAmount = isWalkIn
-    ? walkInNightly * Math.max(1, Number(walkInNights) || 1)
+    ? walkInNightly * validWalkInNights
     : (selectedArrival.totalValuation || (selectedArrival.advancePaid ? Math.round(selectedArrival.advancePaid / 0.3) : 0))
   const advancePaid = isWalkIn ? 0 : (selectedArrival.advancePaid || 0)
   const balanceDue = Math.max(0, totalAmount - advancePaid)
@@ -153,7 +154,9 @@ export default function CheckInModal({
               guestPhone: walkInPhone.trim(),
               guestEmail: walkInEmail.trim() || `walkin-${Date.now().toString().slice(-5)}@stayza.com`,
               identificationNumber: walkInCnic.trim(),
-              nights: Math.max(1, Number(walkInNights) || 1),
+              nights: validWalkInNights,
+              totalValuation: totalAmount,
+              advancePaid: 0,
             }
           : {}),
       })
@@ -252,8 +255,25 @@ export default function CheckInModal({
                   type="number"
                   min="1"
                   max="7"
+                  inputMode="numeric"
                   value={walkInNights}
-                  onChange={(e) => setWalkInNights(Math.min(7, Math.max(1, Number(e.target.value) || 1)))}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, '')
+                    if (digits === '') {
+                      setWalkInNights('')
+                      return
+                    }
+                    // When replacing an existing single digit without backspacing (e.g. "1" -> "14"), use the newly typed digit
+                    const targetDigit = digits.length > 1 ? Number(digits.slice(-1)) : Number(digits)
+                    if (targetDigit >= 1 && targetDigit <= 7) {
+                      setWalkInNights(targetDigit)
+                    } else if (targetDigit > 7) {
+                      setWalkInNights(7)
+                    } else {
+                      setWalkInNights(1)
+                    }
+                  }}
+                  onBlur={() => setWalkInNights((prev) => Math.min(7, Math.max(1, Number(prev) || 1)))}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-[2px] text-slate-900 focus:outline-none focus:border-slate-900"
                 />
               </div>
@@ -269,7 +289,7 @@ export default function CheckInModal({
               />
             </div>
             <div className="flex justify-between border-t border-slate-100 pt-2.5 text-slate-900 font-bold">
-              <span>Full Walk-In Tariff ({walkInNights} {walkInNights === 1 ? 'Night' : 'Nights'}):</span>
+              <span>Full Walk-In Tariff ({validWalkInNights} {validWalkInNights === 1 ? 'Night' : 'Nights'}):</span>
               <span className="text-amber-950">PKR {totalAmount.toLocaleString()}</span>
             </div>
           </div>
@@ -476,12 +496,17 @@ export default function CheckInModal({
             )}
           </div>
 
-          {/* 2. 70% BALANCE SETTLEMENT OPTION */}
+          {/* 2. ROOM / BALANCE COLLECTION OPTION */}
           {balanceDue > 0 && (
             <div className="p-4 bg-slate-50 border border-slate-200/90 rounded-[2px] space-y-3">
               <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-slate-700 block">
-                Balance Collection at Check-In (PKR {balanceDue.toLocaleString()})
+                {isWalkIn ? 'Walk-In Tariff Collection at Check-In' : 'Balance Collection at Check-In'} (PKR {balanceDue.toLocaleString()})
               </span>
+              {isWalkIn && (
+                <p className="text-[10px] font-mono text-slate-500">
+                  Covers room stay ({validWalkInNights} {validWalkInNights === 1 ? 'night' : 'nights'}). Any extra in-stay services ordered later will be settled at check-out.
+                </p>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
                 <label

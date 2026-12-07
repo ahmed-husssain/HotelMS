@@ -75,8 +75,8 @@ async function getDashboard(req, res) {
         checkIn: activeBooking ? activeBooking.checkInDate : null,
         checkOut: activeBooking ? activeBooking.checkOutDate : null,
         nights: activeBooking ? activeBooking.numberOfNights : 0,
-        advancePaid: activeBooking ? activeBooking.pricingSnapshot?.advanceAmount : 0,
-        balanceDue: activeBooking ? activeBooking.pricingSnapshot?.balanceDue : 0,
+        advancePaid: activeBooking ? (activeBooking.pricingSnapshot?.advancePaid ?? activeBooking.pricingSnapshot?.advanceAmount ?? 0) : 0,
+        balanceDue: activeBooking ? (activeBooking.pricingSnapshot?.balanceDue ?? 0) : 0,
         bookingRef: activeBooking ? activeBooking.bookingReference : null,
         bookingStatus: activeBooking ? activeBooking.status : null,
         checkoutRequested: activeBooking ? activeBooking.status === 'CHECKOUT_REQUESTED' : false,
@@ -219,8 +219,9 @@ async function checkInGuest(req, res) {
           : `walkin-${walkInRef.toLowerCase()}@stayza.com`
 
       const walkInTotal = targetRoom.baseNightlyRate * walkInNights
-      const walkInAdvance = Math.round(walkInTotal * 0.3)
-      const walkInBalance = walkInTotal - walkInAdvance
+      const settledAtDesk = Boolean(req.body.settleBalanceNow && req.body.paymentMethod)
+      const paidAtCheckIn = settledAtDesk ? walkInTotal : 0
+      const walkInBalance = walkInTotal - paidAtCheckIn
 
       booking = await Booking.create({
         bookingReference: walkInRef,
@@ -233,6 +234,7 @@ async function checkInGuest(req, res) {
           name: req.body.guestName || 'Walk-In Guest',
           email: safeWalkInEmail,
           phone: req.body.guestPhone || '+92 300 0000000',
+          ...(req.body.identificationNumber ? { identificationNumber: req.body.identificationNumber } : {}),
         },
         pricingSnapshot: {
           nightlyRate: targetRoom.baseNightlyRate,
@@ -240,9 +242,9 @@ async function checkInGuest(req, res) {
           taxPercent: 0,
           taxAmount: 0,
           totalAmount: walkInTotal,
-          advancePercent: 30,
-          advanceAmount: walkInAdvance,
-          advancePaid: walkInAdvance,
+          advancePercent: 0,
+          advanceAmount: paidAtCheckIn,
+          advancePaid: paidAtCheckIn,
           balanceDue: walkInBalance,
           currency: 'PKR',
         },
@@ -250,6 +252,26 @@ async function checkInGuest(req, res) {
         checkedInAt: new Date(),
         incidentals: [],
       })
+
+      if (settledAtDesk && paidAtCheckIn > 0) {
+        const normalizedMethod = req.body.paymentMethod === 'CARD' || req.body.paymentMethod === 'CARD_POS' ? 'CARD_POS' : 'CASH_AT_DESK'
+        const receiptNumber = `RCP-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
+
+        await Payment.create({
+          bookingId: booking._id,
+          guestId: booking.guest || null,
+          locationId: booking.locationId || 'sindh-coast',
+          transactionType: 'BALANCE_70',
+          paymentMethod: normalizedMethod,
+          amount: paidAtCheckIn,
+          currency: 'PKR',
+          status: 'SUCCEEDED',
+          idempotencyKey: `desk-walkin-${booking.bookingReference}-${Date.now()}`,
+          receiptNumber,
+          notes: `Walk-in room tariff collected at check-in (${normalizedMethod})`,
+          paidAt: new Date(),
+        })
+      }
 
       // Lock target room status to OCCUPIED in database
       targetRoom.status = 'OCCUPIED'
@@ -360,6 +382,8 @@ async function checkInGuest(req, res) {
           paidAt: new Date(),
         })
 
+        booking.pricingSnapshot.advancePaid =
+          (booking.pricingSnapshot.advancePaid ?? booking.pricingSnapshot.advanceAmount ?? 0) + balanceAmt
         booking.pricingSnapshot.balanceDue = 0
       }
 
@@ -448,6 +472,8 @@ async function addFolioCharge(req, res) {
       title: chargeTitle,
       category,
       price: chargeAmount,
+      status: 'DELIVERED',
+      addedBy: req.user?.name || 'Front Desk',
       orderedAt: new Date(),
     }
 
@@ -510,15 +536,9 @@ async function checkOutGuest(req, res) {
     }
 
     // Exclude undelivered PENDING/CANCELLED orders from final checkout invoice
+    // Unfulfilled guest requests are never added to pricingSnapshot totals, so strip without altering balanceDue
     if (Array.isArray(booking.incidentals)) {
-      const undeliveredSum = booking.incidentals
-        .filter((inc) => inc.status !== 'DELIVERED')
-        .reduce((sum, inc) => sum + Number(inc.price ?? inc.amount ?? 0), 0)
-      booking.incidentals = booking.incidentals.filter((inc) => inc.status === 'DELIVERED')
-      if (undeliveredSum > 0 && booking.pricingSnapshot) {
-        booking.pricingSnapshot.balanceDue = Math.max(0, (booking.pricingSnapshot.balanceDue || 0) - undeliveredSum)
-        booking.pricingSnapshot.totalAmount = Math.max(0, (booking.pricingSnapshot.totalAmount || 0) - undeliveredSum)
-      }
+      booking.incidentals = booking.incidentals.filter((inc) => !inc.status || inc.status === 'DELIVERED')
     }
 
     const balanceRemaining = booking.pricingSnapshot?.balanceDue || 0
