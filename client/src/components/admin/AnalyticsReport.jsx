@@ -476,7 +476,7 @@ export default function AnalyticsReport({ rooms = [] }) {
               Ready: {occupancy.availableCount}
             </span>
             <span className="px-2 py-0.5 bg-red-100 text-red-900 rounded">
-              Dirty: {occupancy.dirtyCount}
+              Cleaning: {(occupancy.dirtyCount || 0) + (occupancy.cleaningCount || 0)}
             </span>
             {occupancy.maintenanceCount > 0 && (
               <span className="px-2 py-0.5 bg-slate-200 text-slate-800 rounded">
@@ -621,7 +621,7 @@ export default function AnalyticsReport({ rooms = [] }) {
                 : 'bg-rose-50 text-rose-900 hover:bg-rose-100 border border-rose-200/60'
             }`}
           >
-            Cleaning ({occupancy.dirtyCount})
+            Cleaning ({(occupancy.dirtyCount || 0) + (occupancy.cleaningCount || 0)})
           </button>
         </div>
 
