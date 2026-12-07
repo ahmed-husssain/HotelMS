@@ -2,13 +2,47 @@ import React, { useState, useEffect, useRef } from 'react'
 import { fetchAdminGuests } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
 
-const TIERS = [
-  { id: 'ALL', label: 'All Tiers' },
-  { id: 'PLATINUM', label: 'Platinum VIP' },
-  { id: 'DIPLOMATIC', label: 'Diplomatic VIP' },
-  { id: 'RESIDENT', label: 'Registered Resident' },
-  { id: 'STANDARD', label: 'Standard Guest' },
+const STAY_FILTERS = [
+  { id: 'ALL', label: 'All Guests' },
+  { id: 'STAYING_NOW', label: 'Staying Now (Checked-In)' },
+  { id: 'CONFIRMED', label: 'Upcoming (Confirmed)' },
+  { id: 'COMPLETED', label: 'Completed Stays' },
+  { id: 'NO_STAYS', label: 'No Stays Yet' },
+  { id: 'BALANCE_DUE', label: 'Balance Due' },
+  { id: 'RETURNING_VIP', label: 'Returning / VIP' },
 ]
+
+function matchesStayFilter(g, filterId) {
+  switch (filterId) {
+    case 'STAYING_NOW':
+      return ['CHECKED_IN', 'CHECKOUT_REQUESTED'].includes(g.bookingStatus)
+    case 'CONFIRMED':
+      return g.bookingStatus === 'CONFIRMED'
+    case 'COMPLETED':
+      return (g.totalStays || 0) > 0 && !['CHECKED_IN', 'CHECKOUT_REQUESTED', 'CONFIRMED'].includes(g.bookingStatus)
+    case 'NO_STAYS':
+      return (g.totalStays || 0) === 0 && !g.suiteNumber
+    case 'BALANCE_DUE':
+      return Number(g.balanceDue || 0) > 0
+    case 'RETURNING_VIP':
+      return (g.totalStays || 0) >= 2 || Number(g.lifetimeSpend || 0) > 800000
+    default:
+      return true
+  }
+}
+
+function getGuestStayBadge(g) {
+  if (['CHECKED_IN', 'CHECKOUT_REQUESTED'].includes(g.bookingStatus)) {
+    return { label: 'Staying Now', cls: 'bg-amber-100 text-amber-900 border-amber-200' }
+  }
+  if (g.bookingStatus === 'CONFIRMED') {
+    return { label: 'Confirmed', cls: 'bg-blue-50 text-blue-800 border-blue-200' }
+  }
+  if ((g.totalStays || 0) > 0) {
+    return { label: 'Completed Stay', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
+  }
+  return { label: 'No Stays Yet', cls: 'bg-slate-100 text-slate-600 border-slate-200' }
+}
 
 function formatStayDate(val, fallback) {
   if (!val) return fallback
@@ -97,7 +131,7 @@ export default function GuestList() {
   }
 
   const filteredGuests = guests.filter((g) => {
-    if (tierFilter !== 'ALL' && !g.tier?.toUpperCase().includes(tierFilter)) {
+    if (!matchesStayFilter(g, tierFilter)) {
       return false
     }
     if (!searchQuery) return true
@@ -106,7 +140,7 @@ export default function GuestList() {
       g.name?.toLowerCase().includes(q) ||
       g.email?.toLowerCase().includes(q) ||
       g.phone?.toLowerCase().includes(q) ||
-      g.preferences?.toLowerCase().includes(q) ||
+      g.suiteNumber?.toLowerCase().includes(q) ||
       g.activeReservationCode?.toLowerCase().includes(q)
     )
   })
@@ -128,7 +162,7 @@ export default function GuestList() {
             className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900 w-full sm:w-64 min-h-[36px] shadow-2xs"
           />
 
-          {/* Custom Luxury Tier Dropdown (Zero Native OS Blue Wheel) */}
+          {/* Stay & Guest Status Filter Dropdown */}
           <div ref={tierRef} className="relative inline-block text-left">
             <button
               type="button"
@@ -136,7 +170,7 @@ export default function GuestList() {
               className="inline-flex items-center justify-between gap-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono transition-colors shadow-2xs min-h-[36px] cursor-pointer"
             >
               <span className="font-bold text-slate-900">
-                {TIERS.find((t) => t.id === tierFilter)?.label || 'All Tiers'}
+                {STAY_FILTERS.find((t) => t.id === tierFilter)?.label || 'All Guests'} ({guests.filter((g) => matchesStayFilter(g, tierFilter)).length})
               </span>
               <svg
                 className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 shrink-0 ${
@@ -152,15 +186,16 @@ export default function GuestList() {
             </button>
 
             {isTierOpen && (
-              <div className="absolute left-0 mt-1.5 w-52 bg-white border border-slate-200/90 rounded-xl shadow-xl py-1 z-50 overflow-hidden text-xs font-mono">
-                {TIERS.map((tier) => {
-                  const isSelected = tierFilter === tier.id
+              <div className="absolute left-0 mt-1.5 w-64 bg-white border border-slate-200/90 rounded-xl shadow-xl py-1 z-50 overflow-hidden text-xs font-mono">
+                {STAY_FILTERS.map((filterOpt) => {
+                  const isSelected = tierFilter === filterOpt.id
+                  const count = guests.filter((g) => matchesStayFilter(g, filterOpt.id)).length
                   return (
                     <button
-                      key={tier.id}
+                      key={filterOpt.id}
                       type="button"
                       onClick={() => {
-                        setTierFilter(tier.id)
+                        setTierFilter(filterOpt.id)
                         setIsTierOpen(false)
                       }}
                       className={`w-full text-left px-3.5 py-2 flex items-center justify-between transition-colors cursor-pointer ${
@@ -169,10 +204,10 @@ export default function GuestList() {
                           : 'text-slate-800 hover:bg-slate-100 font-medium'
                       }`}
                     >
-                      <span>{tier.label}</span>
-                      {isSelected && (
-                        <span className="text-[10px] text-amber-300 font-bold">✓</span>
-                      )}
+                      <span>{filterOpt.label}</span>
+                      <span className={`text-[10px] font-bold ${isSelected ? 'text-amber-300' : 'text-slate-400'}`}>
+                        {count} {isSelected ? '✓' : ''}
+                      </span>
                     </button>
                   )
                 })}
@@ -231,8 +266,18 @@ export default function GuestList() {
                   PKR {(g.lifetimeSpend || 0).toLocaleString()}
                 </td>
                 <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
-                  <div className={`font-semibold ${!g.suiteNumber ? 'text-slate-400 italic font-normal' : ''}`}>
-                    {g.suiteNumber || 'No Suite Booked'}
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className={`font-semibold ${!g.suiteNumber ? 'text-slate-400 italic font-normal' : ''}`}>
+                      {g.suiteNumber || 'No Suite Booked'}
+                    </span>
+                    {(() => {
+                      const badge = getGuestStayBadge(g)
+                      return (
+                        <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase border ${badge.cls}`}>
+                          {badge.label}
+                        </span>
+                      )
+                    })()}
                   </div>
                   {g.activeReservationCode && (
                     <div className="text-[10px] text-slate-400 font-mono">
