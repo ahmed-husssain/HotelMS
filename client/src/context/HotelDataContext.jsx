@@ -814,10 +814,30 @@ export function HotelDataProvider({ children }) {
     const advPaid = options.advancePaid ?? arrival?.advancePaid ?? 0
     const balanceDue = Math.max(0, totalVal - advPaid)
 
+    // Verify & persist with backend FIRST so rejected check-ins never flash fake UI state
+    let res
+    try {
+      res = await checkInStaffGuest(bookingRef, {
+        roomNumber: targetRoomNumber,
+        guestName,
+        guestPhone,
+        paymentMethod,
+        settleBalanceNow,
+        actorName,
+      })
+    } catch (err) {
+      toast?.error?.(
+        err?.message || 'Could not complete check-in. Please verify booking dates and suite status.',
+        'CHECK-IN BLOCKED'
+      )
+      return false
+    }
+
+    const realRef = res?.data?.bookingReference || bookingRef
+
     // Room state update: strictly enforce OCCUPIED status and guest assignment
     setRooms((prev) =>
       prev.map((r) => {
-        // If room was reassigned, release previous room if occupied
         if (oldRoomNumber && oldRoomNumber !== targetRoomNumber && r.roomNumber === oldRoomNumber) {
           return {
             ...r,
@@ -837,14 +857,13 @@ export function HotelDataProvider({ children }) {
             advancePaid: advPaid,
             balanceDue: settleBalanceNow ? 0 : balanceDue,
             folioNumber: `FOL-${targetRoomNumber.replace(/\D/g, '')}-${Math.floor(10 + Math.random() * 90)}`,
-            bookingRef,
+            bookingRef: realRef,
           }
         }
         return r
       })
     )
 
-    // If 70% balance was collected at front desk, record in cashier drawer
     if (settleBalanceNow && paymentMethod && balanceDue > 0) {
       addDeskPayment({
         type: 'CHECKIN_BALANCE',
@@ -852,7 +871,7 @@ export function HotelDataProvider({ children }) {
         amount: balanceDue,
         roomNumber: targetRoomNumber,
         guest: guestName,
-        bookingRef,
+        bookingRef: realRef,
         notes: `Check-in 70% balance settlement via ${paymentMethod}`,
       })
     }
@@ -864,29 +883,6 @@ export function HotelDataProvider({ children }) {
       `Checked in ${guestName} into ${targetRoomNumber}.${settleBalanceNow ? ` Settled balance PKR ${balanceDue.toLocaleString()} via ${paymentMethod}.` : ''}`,
       actorName
     )
-
-    try {
-      const res = await checkInStaffGuest(bookingRef, {
-        roomNumber: targetRoomNumber,
-        guestName,
-        guestPhone,
-        paymentMethod,
-        settleBalanceNow,
-        actorName,
-      })
-      if (res?.data?.bookingReference) {
-        const realRef = res.data.bookingReference
-        setRooms((prev) =>
-          prev.map((r) =>
-            r.roomNumber === targetRoomNumber
-              ? { ...r, bookingRef: realRef, status: 'OCCUPIED', guest: guestName }
-              : r
-          )
-        )
-      }
-    } catch (err) {
-      console.warn('[PMS CheckIn] Remote Atlas sync warning:', err.message)
-    }
 
     return true
   }
