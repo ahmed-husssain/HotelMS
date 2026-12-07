@@ -347,12 +347,35 @@ export function HotelDataProvider({ children }) {
       if (typeof document !== 'undefined' && document.hidden) return
 
       // 2. Performance guard: Only poll staff operational queues if user is authenticated staff
+      const canAccessFrontDesk = currentUser && ['receptionist', 'admin'].includes(currentUser.role)
       const isStaff = currentUser && ['receptionist', 'housekeeping', 'admin'].includes(currentUser.role)
       if (!isStaff) return
 
+      const applySyncedRooms = (incomingRooms) => {
+        setRooms((prev) => {
+          if (!isInitial && Array.isArray(prev)) {
+            incomingRooms.forEach((newRoom) => {
+              const oldRoom = prev.find((r) => r.roomNumber === newRoom.roomNumber)
+              if (oldRoom && oldRoom.status !== newRoom.status) {
+                if (newRoom.status === 'AVAILABLE') {
+                  toast?.success?.(`${newRoom.roomNumber} certified & ready for arrivals`, 'ROOM READY')
+                } else if (newRoom.status === 'DIRTY') {
+                  toast?.info?.(`${newRoom.roomNumber} flagged DIRTY for turnover`, 'TURNOVER QUEUE')
+                } else if (newRoom.status === 'OCCUPIED') {
+                  toast?.info?.(`${newRoom.roomNumber} checked in: ${newRoom.guest || 'Guest'}`, 'CHECK-IN')
+                } else if (newRoom.status === 'MAINTENANCE') {
+                  toast?.warning?.(`${newRoom.roomNumber} locked for maintenance`, 'MAINTENANCE')
+                }
+              }
+            })
+          }
+          return incomingRooms
+        })
+      }
+
       try {
         const [staffOutcome, hkOutcome] = await Promise.allSettled([
-          fetchStaffDashboard(),
+          canAccessFrontDesk ? fetchStaffDashboard() : Promise.resolve(null),
           fetchHousekeepingDashboard(),
         ])
 
@@ -363,7 +386,7 @@ export function HotelDataProvider({ children }) {
           : null
 
         if (isMounted && res?.success && res?.data) {
-          if (res.data.rooms && res.data.rooms.length > 0) {
+          if (Array.isArray(res.data.rooms) && res.data.rooms.length > 0) {
             const mergedRooms = dndMap
               ? res.data.rooms.map((r) =>
                   Object.prototype.hasOwnProperty.call(dndMap, r.roomNumber)
@@ -371,28 +394,9 @@ export function HotelDataProvider({ children }) {
                     : r
                 )
               : res.data.rooms
-
-            setRooms((prev) => {
-              if (!isInitial && Array.isArray(prev)) {
-                mergedRooms.forEach((newRoom) => {
-                  const oldRoom = prev.find((r) => r.roomNumber === newRoom.roomNumber)
-                  if (oldRoom && oldRoom.status !== newRoom.status) {
-                    if (newRoom.status === 'AVAILABLE') {
-                      toast?.success?.(`${newRoom.roomNumber} certified & ready for arrivals`, 'ROOM READY')
-                    } else if (newRoom.status === 'DIRTY') {
-                      toast?.info?.(`${newRoom.roomNumber} flagged DIRTY for turnover`, 'TURNOVER QUEUE')
-                    } else if (newRoom.status === 'OCCUPIED') {
-                      toast?.info?.(`${newRoom.roomNumber} checked in: ${newRoom.guest || 'Guest'}`, 'CHECK-IN')
-                    } else if (newRoom.status === 'MAINTENANCE') {
-                      toast?.warning?.(`${newRoom.roomNumber} locked for maintenance`, 'MAINTENANCE')
-                    }
-                  }
-                })
-              }
-              return mergedRooms
-            })
+            applySyncedRooms(mergedRooms)
           }
-          if (res.data.arrivals && res.data.arrivals.length > 0) {
+          if (Array.isArray(res.data.arrivals)) {
             setArrivals(res.data.arrivals)
           }
           if (Array.isArray(res.data.guestRequests)) {
@@ -402,6 +406,8 @@ export function HotelDataProvider({ children }) {
               )
             )
           }
+        } else if (isMounted && hkRes?.success && Array.isArray(hkRes?.data?.rooms) && hkRes.data.rooms.length > 0) {
+          applySyncedRooms(hkRes.data.rooms)
         } else if (isMounted && dndMap) {
           setRooms((prev) =>
             prev.map((r) =>
@@ -443,6 +449,8 @@ export function HotelDataProvider({ children }) {
           console.warn('[HotelDataContext] Fallback to cached hotel state:', err.message)
         }
       }
+
+      if (!canAccessFrontDesk) return
 
       try {
         const shiftRes = await fetchShiftSummary()
@@ -897,6 +905,8 @@ export function HotelDataProvider({ children }) {
     return true
   }
 
+  const isClientOnlyError = (err) => err?.message === 'Backend API unavailable. Running in client mode.'
+
   /**
    * Action C: Check-out Guest & Release Folio (Invoked on /pms)
    * Collects remaining balance (Cash or Card POS), transitions room to DIRTY, records in cashier ledger
@@ -912,6 +922,9 @@ export function HotelDataProvider({ children }) {
     const guestName = currentRoom?.guest || 'Guest'
     const bookingRef = currentRoom?.bookingRef || `TH-${roomNumber.replace(/\D/g, '')}-9041`
     const finalBalance = amountPaid !== null ? amountPaid : (currentRoom?.balanceDue || 0)
+
+    const prevRoomsSnapshot = rooms
+    const prevPaymentsSnapshot = deskPayments
 
     // Record collected checkout settlement in cashier drawer
     if (finalBalance > 0) {
@@ -950,20 +963,29 @@ export function HotelDataProvider({ children }) {
       })
     )
 
+    try {
+      await checkOutStaffGuest(bookingRef, {
+        paymentMethod: paymentMethod === 'CARD' || paymentMethod === 'CARD_POS' ? 'CARD_POS' : 'CASH_AT_DESK',
+      })
+    } catch (err) {
+      if (!isClientOnlyError(err)) {
+        setRooms(prevRoomsSnapshot)
+        setDeskPayments(prevPaymentsSnapshot)
+        toast?.error?.(
+          err?.message || `Could not complete check-out for ${roomNumber} on server.`,
+          'CHECK-OUT FAILED'
+        )
+        return false
+      }
+      console.warn('[PMS CheckOut] Client-only fallback:', err.message)
+    }
+
     addAuditLog(
       'CHECKOUT_AND_SETTLEMENT',
       'PMS',
       `Checked out ${guestName} from ${roomNumber}. Balance settled: PKR ${finalBalance.toLocaleString()} via ${paymentMethod}. Room flagged DIRTY for housekeeping turnover.`,
       actorName
     )
-
-    try {
-      await checkOutStaffGuest(bookingRef, {
-        paymentMethod: paymentMethod === 'CARD' || paymentMethod === 'CARD_POS' ? 'CARD_POS' : 'CASH_AT_DESK',
-      })
-    } catch (err) {
-      console.warn('[PMS CheckOut] Remote Atlas sync warning:', err.message)
-    }
 
     return true
   }
@@ -976,6 +998,9 @@ export function HotelDataProvider({ children }) {
     const arrival = arrivals.find((a) => a.id === arrivalId || a.bookingRef === arrivalId)
     const bookingRef = arrival?.bookingRef || arrivalId
     const targetRoomNumber = roomNumber || arrival?.roomNumber
+
+    const prevArrivalsSnapshot = arrivals
+    const prevRoomsSnapshot = rooms
 
     // Remove from arrivals queue
     setArrivals((prev) => prev.filter((a) => a.id !== arrivalId && a.bookingRef !== arrivalId))
@@ -996,6 +1021,21 @@ export function HotelDataProvider({ children }) {
       )
     }
 
+    try {
+      await markNoShowStaffGuest(bookingRef, { actorName })
+    } catch (err) {
+      if (!isClientOnlyError(err)) {
+        setArrivals(prevArrivalsSnapshot)
+        setRooms(prevRoomsSnapshot)
+        toast?.error?.(
+          err?.message || 'Could not record No-Show on server.',
+          'NO-SHOW SYNC FAILED'
+        )
+        return false
+      }
+      console.warn('[PMS NoShow] Client-only fallback:', err.message)
+    }
+
     addAuditLog(
       'NO_SHOW_RECORDED',
       'PMS',
@@ -1007,12 +1047,6 @@ export function HotelDataProvider({ children }) {
       `${arrival?.guest || 'Guest'} marked No-Show. Suite ${targetRoomNumber || ''} released.`,
       'NO-SHOW RECORDED'
     )
-
-    try {
-      await markNoShowStaffGuest(bookingRef, { actorName })
-    } catch (err) {
-      console.warn('[PMS NoShow] Remote Atlas sync warning:', err.message)
-    }
 
     return true
   }
@@ -1115,6 +1149,9 @@ export function HotelDataProvider({ children }) {
    * Optimistically updates checklist and syncs via WebSockets to Front Desk PMS
    */
   const updateCleaningTask = async (roomNumber, taskKey, isComplete, actor = 'Housekeeping Staff') => {
+    const prevRoomsSnapshot = rooms
+    const prevInventorySnapshot = inventory
+
     // 1. Optimistic UI update for Room
     setRooms((prev) =>
       prev.map((r) => {
@@ -1170,7 +1207,13 @@ export function HotelDataProvider({ children }) {
         cleanerName: actor,
       })
     } catch (err) {
-      console.warn('[Housekeeping Checklist] Remote sync warning:', err.message)
+      if (!isClientOnlyError(err)) {
+        setRooms(prevRoomsSnapshot)
+        setInventory(prevInventorySnapshot)
+        toast?.error?.(err?.message || 'Could not update checklist on server.', 'SYNC FAILED')
+        return false
+      }
+      console.warn('[Housekeeping Checklist] Client-only fallback:', err.message)
     }
   }
 
@@ -1179,6 +1222,8 @@ export function HotelDataProvider({ children }) {
    * Advances room to AVAILABLE so Front Desk PMS immediately turns green!
    */
   const certifyRoomReady = async (roomNumber, cleanerName = 'Bilal Farooq') => {
+    const prevRoomsSnapshot = rooms
+
     // 1. Optimistic UI update
     setRooms((prev) =>
       prev.map((r) => {
@@ -1198,13 +1243,6 @@ export function HotelDataProvider({ children }) {
       })
     )
 
-    addAuditLog(
-      'ROOM_CLEANING_CERTIFIED',
-      'HOUSEKEEPING',
-      `${roomNumber} inspected and certified AVAILABLE by ${cleanerName}. Ready for guest arrivals.`,
-      cleanerName
-    )
-
     // 2. Persist to MongoDB Atlas and broadcast across WebSockets (<40ms)
     try {
       await patchRoomStatus(roomNumber, {
@@ -1213,8 +1251,21 @@ export function HotelDataProvider({ children }) {
         actor: cleanerName,
       })
     } catch (err) {
-      console.warn('[Housekeeping Certify] Remote sync warning:', err.message)
+      if (!isClientOnlyError(err)) {
+        setRooms(prevRoomsSnapshot)
+        toast?.error?.(err?.message || `Could not certify ${roomNumber} on server.`, 'SYNC FAILED')
+        return false
+      }
+      console.warn('[Housekeeping Certify] Client-only fallback:', err.message)
     }
+
+    addAuditLog(
+      'ROOM_CLEANING_CERTIFIED',
+      'HOUSEKEEPING',
+      `${roomNumber} inspected and certified AVAILABLE by ${cleanerName}. Ready for guest arrivals.`,
+      cleanerName
+    )
+    return true
   }
 
   /**
@@ -1478,6 +1529,7 @@ export function HotelDataProvider({ children }) {
    * Updates state optimistically and locks/unlocks room in MongoDB Atlas via PATCH /api/rooms/:id/status
    */
   const toggleRoomMaintenance = async (roomNumber, actorName = 'General Manager') => {
+    const prevRoomsSnapshot = rooms
     let nextStatus = 'MAINTENANCE'
     setRooms((prev) =>
       prev.map((r) => {
@@ -1488,18 +1540,25 @@ export function HotelDataProvider({ children }) {
         return r
       })
     )
+
+    try {
+      await patchRoomStatus(roomNumber, { status: nextStatus })
+    } catch (err) {
+      if (!isClientOnlyError(err)) {
+        setRooms(prevRoomsSnapshot)
+        toast?.error?.(err?.message || `Could not update maintenance status for ${roomNumber}.`, 'SYNC FAILED')
+        return false
+      }
+      console.warn('[HotelDataContext.toggleRoomMaintenance] Client-only fallback:', err.message)
+    }
+
     addAuditLog(
       'MAINTENANCE_TOGGLED',
       'SETTINGS',
       `Toggled maintenance mode on ${roomNumber} (${nextStatus}).`,
       actorName
     )
-
-    try {
-      await patchRoomStatus(roomNumber, { status: nextStatus })
-    } catch (err) {
-      console.warn('[HotelDataContext.toggleRoomMaintenance] Remote sync warning:', err.message)
-    }
+    return true
   }
 
   /**

@@ -145,7 +145,7 @@ export default function ArrivalsList({
                           {(() => {
                             const r = rooms.find((rm) => rm.roomNumber === arr.roomNumber)
                             if (!r) return null
-                            if (r.status === 'AVAILABLE') {
+                            if (r.status === 'AVAILABLE' || r.status === 'INSPECTED') {
                               return <span className="inline-block mt-1 text-[9px] px-1.5 py-0.5 bg-emerald-100 text-emerald-950 rounded-[2px] font-bold">Clean &amp; Ready</span>
                             }
                             if (r.status === 'DIRTY' || r.status === 'CLEANING') {
@@ -263,13 +263,13 @@ export default function ArrivalsList({
                       </div>
                       {r && (
                         <span className={`text-[10px] font-mono px-2 py-0.5 rounded-[2px] font-bold uppercase ${
-                          r.status === 'AVAILABLE'
+                          r.status === 'AVAILABLE' || r.status === 'INSPECTED'
                             ? 'bg-emerald-100 text-emerald-950'
                             : r.status === 'DIRTY' || r.status === 'CLEANING'
                             ? 'bg-amber-100 text-amber-950'
                             : 'bg-red-100 text-red-950'
                         }`}>
-                          {r.status === 'AVAILABLE' ? 'Clean & Ready' : r.status === 'DIRTY' || r.status === 'CLEANING' ? 'Needs Cleaning' : 'Maintenance Hold'}
+                          {r.status === 'AVAILABLE' || r.status === 'INSPECTED' ? 'Clean & Ready' : r.status === 'DIRTY' || r.status === 'CLEANING' ? 'Needs Cleaning' : 'Maintenance Hold'}
                         </span>
                       )}
                     </div>

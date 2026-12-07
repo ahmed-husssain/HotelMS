@@ -12,14 +12,16 @@ export default function RoomRack({
   const [detailRoom, setDetailRoom] = useState(null)
   const q = searchQuery.toLowerCase().trim()
 
-  const availableCount = rooms.filter((r) => r.status === 'AVAILABLE').length
+  const isReadyStatus = (status) => status === 'AVAILABLE' || status === 'INSPECTED'
+
+  const availableCount = rooms.filter((r) => isReadyStatus(r.status)).length
   const occupiedCount = rooms.filter((r) => r.status === 'OCCUPIED').length
   const turnoverCount = rooms.filter((r) => r.status === 'DIRTY' || r.status === 'CLEANING').length
   const maintCount = rooms.filter((r) => r.status === 'MAINTENANCE').length
 
   const filteredRooms = rooms.filter((r) => {
     // 1. Status Filter
-    if (activeFilter === 'AVAILABLE' && r.status !== 'AVAILABLE') return false
+    if (activeFilter === 'AVAILABLE' && !isReadyStatus(r.status)) return false
     if (activeFilter === 'OCCUPIED' && r.status !== 'OCCUPIED') return false
     if (activeFilter === 'TURNOVER' && r.status !== 'DIRTY' && r.status !== 'CLEANING') return false
     if (activeFilter === 'MAINTENANCE' && r.status !== 'MAINTENANCE') return false
@@ -50,6 +52,12 @@ export default function RoomRack({
 
   const getStatusBadge = (status) => {
     switch (status) {
+      case 'INSPECTED':
+        return (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-900 border border-emerald-200/80 whitespace-nowrap">
+            Inspected Ready
+          </span>
+        )
       case 'AVAILABLE':
         return (
           <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-900 border border-emerald-200/80 whitespace-nowrap">
@@ -197,7 +205,7 @@ export default function RoomRack({
                 <tbody className="divide-y divide-slate-100">
                   {filteredRooms.map((room) => {
                     const isOccupied = room.status === 'OCCUPIED'
-                    const isAvailable = room.status === 'AVAILABLE'
+                    const isAvailable = isReadyStatus(room.status)
 
                     return (
                       <tr key={room.roomNumber} className="hover:bg-[#FAF8F5]/60 transition-colors group">
@@ -387,7 +395,7 @@ export default function RoomRack({
             <div className="md:hidden divide-y divide-slate-100 p-3.5 space-y-4">
               {filteredRooms.map((room) => {
                 const isOccupied = room.status === 'OCCUPIED'
-                const isAvailable = room.status === 'AVAILABLE'
+                const isAvailable = isReadyStatus(room.status)
 
                 return (
                   <div key={room.roomNumber} className="pt-4 first:pt-0 space-y-3">

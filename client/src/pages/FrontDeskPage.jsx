@@ -112,7 +112,7 @@ export default function FrontDeskPage() {
 
   // Calculations for KPI Ribbons
   const occupiedCount = rooms.filter((r) => r.status === 'OCCUPIED').length
-  const availableCount = rooms.filter((r) => r.status === 'AVAILABLE').length
+  const availableCount = rooms.filter((r) => r.status === 'AVAILABLE' || r.status === 'INSPECTED').length
   const dirtyCount = rooms.filter((r) => r.status === 'DIRTY' || r.status === 'CLEANING').length
   const occupancyRate = rooms.length > 0 ? Math.round((occupiedCount / rooms.length) * 100) : 0
 

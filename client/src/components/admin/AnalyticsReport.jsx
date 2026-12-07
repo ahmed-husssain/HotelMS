@@ -14,11 +14,14 @@ import { useHotelData } from '../../context/HotelDataContext'
  * 5. Incidental Folio Upsell & Top Concierge Services (In-Stay Folios)
  */
 export default function AnalyticsReport({ rooms = [] }) {
-  const { arrivals = [] } = useHotelData()
+  const {
+    arrivals = [],
+    selectedLocation: selectedBranch = 'all',
+    setSelectedLocation: setSelectedBranch,
+  } = useHotelData()
   const [analytics, setAnalytics] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [selectedBranch, setSelectedBranch] = useState('all')
   const [dateRange, setDateRange] = useState('all')
   const [roomStatusFilter, setRoomStatusFilter] = useState('ALL')
 
@@ -27,12 +30,13 @@ export default function AnalyticsReport({ rooms = [] }) {
     async function loadAnalytics() {
       try {
         setLoading(true)
+        setError('')
         const res = await fetchAdminAnalytics(selectedBranch, dateRange)
         if (isMounted && res.success && res.data) {
           setAnalytics(res.data)
         }
       } catch (err) {
-        if (isMounted) setError(err.message)
+        if (isMounted) setError(err.message || 'Unable to load live financial analytics.')
       } finally {
         if (isMounted) setLoading(false)
       }
@@ -61,6 +65,9 @@ export default function AnalyticsReport({ rooms = [] }) {
     if (roomStatusFilter === 'DIRTY') {
       return (filteredRooms || []).filter((r) => r.status === 'DIRTY' || r.status === 'CLEANING')
     }
+    if (roomStatusFilter === 'MAINTENANCE') {
+      return (filteredRooms || []).filter((r) => r.status === 'MAINTENANCE')
+    }
     return filteredRooms
   }, [filteredRooms, roomStatusFilter])
 
@@ -85,32 +92,27 @@ export default function AnalyticsReport({ rooms = [] }) {
     }
   }, [selectedBranch, filteredRooms, rooms])
 
-  // Dynamic metrics calculated directly from active (filtered) room inventory
+  // Dynamic occupancy calculated directly from live (filtered) room inventory; financial fallbacks stay strictly zero
   const metrics = useMemo(() => {
-    const roomList = Array.isArray(filteredRooms) && filteredRooms.length > 0 ? filteredRooms : rooms
-    const totalRooms = roomList.length || 1
+    const roomList = Array.isArray(filteredRooms) ? filteredRooms : []
+    const totalRooms = roomList.length
     const occupied = roomList.filter((r) => r.status === 'OCCUPIED').length
     const available = roomList.filter((r) => r.status === 'AVAILABLE' || r.status === 'INSPECTED').length
-    const dirty = roomList.filter((r) => r.status === 'DIRTY' || r.status === 'CLEANING').length
+    const dirty = roomList.filter((r) => r.status === 'DIRTY').length
+    const cleaning = roomList.filter((r) => r.status === 'CLEANING').length
     const maint = roomList.filter((r) => r.status === 'MAINTENANCE').length
-    const occRate = Math.round((occupied / totalRooms) * 100)
-
-    const totalRev = roomList.reduce((sum, r) => sum + (r.nightlyRate || 85000), 0)
-    const adrVal = Math.round(totalRev / totalRooms) || 86250
-    const advancePaid = roomList.reduce((sum, r) => sum + (r.advancePaid || Math.round((r.nightlyRate || 85000) * 0.3)), 0)
-    const balanceDue = roomList.reduce((sum, r) => sum + (r.balanceDue || Math.round((r.nightlyRate || 85000) * 0.7)), 0)
-    const grossRev = advancePaid + balanceDue
+    const occRate = totalRooms > 0 ? Math.round((occupied / totalRooms) * 100) : 0
 
     return {
       revenue: {
-        grossRevenue: grossRev,
-        advanceTotal: advancePaid,
-        balanceTotal: balanceDue,
-        extrasTotal: selectedBranch === 'all' ? 25000 : 8000,
+        grossRevenue: 0,
+        advanceTotal: 0,
+        balanceTotal: 0,
+        extrasTotal: 0,
         channels: {
-          safepayOnline: advancePaid,
-          deskCash: Math.round(balanceDue * 0.55),
-          deskCard: Math.round(balanceDue * 0.45),
+          safepayOnline: 0,
+          deskCash: 0,
+          deskCard: 0,
         },
       },
       occupancy: {
@@ -119,31 +121,28 @@ export default function AnalyticsReport({ rooms = [] }) {
         occupiedCount: occupied,
         availableCount: available,
         dirtyCount: dirty,
+        cleaningCount: cleaning,
         maintenanceCount: maint,
       },
       pricingYield: {
-        adr: adrVal,
-        revPar: Math.round(adrVal * (occRate / 100)),
-        totalRoomNights: occupied * 3 || totalRooms * 2,
-        totalRoomRevenue: totalRev,
+        adr: 0,
+        revPar: 0,
+        totalRoomNights: 0,
+        totalRoomRevenue: 0,
       },
       bookingFunnel: {
-        totalHoldsInitiated: Math.round(totalRooms * 1.5),
-        confirmedStays: occupied + available,
-        conversionRate: Math.min(100, Math.round(((occupied + available) / (totalRooms * 1.5)) * 100)),
-        abandonmentRate: Math.max(0, 100 - Math.min(100, Math.round(((occupied + available) / (totalRooms * 1.5)) * 100))),
+        totalHoldsInitiated: 0,
+        confirmedStays: 0,
+        conversionRate: 0,
+        abandonmentRate: 0,
       },
       incidentals: {
-        totalIncidentalRevenue: selectedBranch === 'all' ? 25000 : 8000,
-        ancillaryShare: 6,
-        topServices: [
-          { title: 'In-Suite Chef Dining', revenue: selectedBranch === 'all' ? 25000 : 12000 },
-          { title: 'Chauffeur / Valet Transfer', revenue: selectedBranch === 'all' ? 18000 : 8000 },
-          { title: 'Thermal Spa Treatment', revenue: selectedBranch === 'all' ? 12000 : 5000 },
-        ],
+        totalIncidentalRevenue: 0,
+        ancillaryShare: 0,
+        topServices: [],
       },
     }
-  }, [filteredRooms, rooms, selectedBranch])
+  }, [filteredRooms])
 
   if (loading) {
     return (
@@ -158,7 +157,8 @@ export default function AnalyticsReport({ rooms = [] }) {
 
   const activeData = analytics || metrics
   const revenue = activeData.revenue || metrics.revenue
-  const occupancy = activeData.occupancy || metrics.occupancy
+  // Single source of truth: keep live occupancy counts synced with HotelDataContext rooms (Socket.io + 8s polling)
+  const occupancy = filteredRooms.length > 0 || (rooms && rooms.length > 0) ? metrics.occupancy : (activeData.occupancy || metrics.occupancy)
   const pricingYield = activeData.pricingYield || metrics.pricingYield
   const bookingFunnel = activeData.bookingFunnel || metrics.bookingFunnel
   const incidentals = activeData.incidentals || metrics.incidentals
@@ -166,6 +166,11 @@ export default function AnalyticsReport({ rooms = [] }) {
 
   return (
     <div className="space-y-6 sm:space-y-8">
+      {error && (
+        <div className="px-4 py-3 bg-rose-50 border border-rose-200 text-rose-900 rounded-xl font-mono text-xs flex items-center justify-between gap-3">
+          <span>Financial analytics sync warning: {error}. Room inventory counts below remain live.</span>
+        </div>
+      )}
       {/* 0. EXECUTIVE MULTI-BRANCH SELECTOR (Desktop Segmented Pills & Mobile Swipe Ribbon) */}
       <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -427,11 +432,11 @@ export default function AnalyticsReport({ rooms = [] }) {
 
           <div className="pt-3 border-t border-slate-100 text-[11px] font-mono space-y-1.5">
             <div className="flex justify-between text-slate-600">
-              <span>Paid Online (30% Deposit):</span>
+              <span>Paid Online (Advance):</span>
               <strong className="text-emerald-900">PKR {revenue.advanceTotal.toLocaleString()}</strong>
             </div>
             <div className="flex justify-between text-slate-600">
-              <span>Paid at Desk (70% Balance):</span>
+              <span>Paid at Desk:</span>
               <strong className="text-slate-900">PKR {revenue.balanceTotal.toLocaleString()}</strong>
             </div>
             {revenue.extrasTotal > 0 && (
@@ -622,6 +627,17 @@ export default function AnalyticsReport({ rooms = [] }) {
             }`}
           >
             Cleaning ({(occupancy.dirtyCount || 0) + (occupancy.cleaningCount || 0)})
+          </button>
+          <button
+            type="button"
+            onClick={() => setRoomStatusFilter('MAINTENANCE')}
+            className={`px-3 py-1 rounded-lg font-bold uppercase text-[10px] tracking-wider transition-colors shrink-0 cursor-pointer ${
+              roomStatusFilter === 'MAINTENANCE'
+                ? 'bg-slate-900 text-white shadow-2xs'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80'
+            }`}
+          >
+            Maintenance ({occupancy.maintenanceCount || 0})
           </button>
         </div>
 

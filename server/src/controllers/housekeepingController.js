@@ -24,11 +24,12 @@ function normalizeRoomNumber(num) {
  */
 async function getDashboard(req, res) {
   try {
-    // 1. Fetch all tasks, populate room data
-    const tasks = await HousekeepingTask.find().populate('room', 'name roomNumber tier status').sort({ priority: -1, updatedAt: -1 })
-
-    // 2. Fetch all maintenance tickets
-    const tickets = await MaintenanceRequest.find().sort({ createdAt: -1 }).limit(20)
+    // 1. Fetch all rooms, tasks, tickets, and inventory
+    const [rawRooms, tasks, tickets] = await Promise.all([
+      Room.find({}).sort({ floor: 1, roomNumber: 1 }),
+      HousekeepingTask.find().populate('room', 'name roomNumber tier status').sort({ priority: -1, updatedAt: -1 }),
+      MaintenanceRequest.find().sort({ createdAt: -1 }).limit(20),
+    ])
 
     // 3. Fetch the 7 Inventory Items
     let inventory = await InventoryItem.find().sort({ category: 1, name: 1 })
@@ -81,15 +82,41 @@ async function getDashboard(req, res) {
     }
     guestRequests.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
 
-    // 5. Summaries
-    const dirtyCount = await Room.countDocuments({ status: 'DIRTY' })
-    const cleaningCount = await Room.countDocuments({ status: { $in: ['CLEANING', 'DIRTY'] } })
-    const availableCount = await Room.countDocuments({ status: 'AVAILABLE' })
-    const openTicketsCount = await MaintenanceRequest.countDocuments({ status: { $ne: 'RESOLVED' } })
+    // 5. Map live rooms with active stay/DND info so Housekeeping syncs directly with MongoDB
+    const rooms = rawRooms.map((room) => {
+      const activeStay = inHouseBookings.find(
+        (b) =>
+          (b.status === 'CHECKED_IN' || b.status === 'CHECKOUT_REQUESTED') &&
+          (String(b.room?._id || b.room) === String(room._id) || b.roomNumber === room.roomNumber)
+      )
+      return {
+        _id: room._id,
+        roomNumber: room.roomNumber,
+        locationId: room.locationId || 'sindh-coast',
+        city: room.city || 'Karachi',
+        name: room.name,
+        tier: room.tier,
+        category: room.roomType,
+        nightlyRate: room.baseNightlyRate,
+        status: room.status,
+        floor: room.floor,
+        guest: activeStay ? activeStay.guestDetails?.name || 'In-House Guest' : null,
+        isDND: Boolean(roomDndMap[room.roomNumber]),
+        assignedCleaner: room.assignedCleaner || 'Bilal Farooq',
+        cleaningTasks: room.cleaningTasks || { linen: true, bathSalts: true, minibar: false, inspection: false },
+      }
+    })
+
+    // 6. Summaries (strict non-overlapping status counts)
+    const dirtyCount = rawRooms.filter((r) => r.status === 'DIRTY').length
+    const cleaningCount = rawRooms.filter((r) => r.status === 'CLEANING').length
+    const availableCount = rawRooms.filter((r) => r.status === 'AVAILABLE' || r.status === 'INSPECTED').length
+    const openTicketsCount = tickets.filter((t) => t.status !== 'RESOLVED').length
 
     res.status(200).json({
       success: true,
       data: {
+        rooms,
         tasks,
         tickets,
         inventory,

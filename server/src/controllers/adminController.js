@@ -85,6 +85,7 @@ async function getExecutiveAnalytics(req, res) {
     const locationsOverview = LOCATIONS.map((loc) => {
       const locRooms = allRooms.filter((r) => (r.locationId || 'sindh-coast') === loc.id)
       const locOccupied = locRooms.filter((r) => r.status === 'OCCUPIED').length
+      const locAvailable = locRooms.filter((r) => r.status === 'AVAILABLE' || r.status === 'INSPECTED').length
       const locPayments = allPayments.filter((p) => (p.locationId || 'sindh-coast') === loc.id)
       const locRevenue = locPayments.reduce((sum, p) => sum + p.amount, 0)
       return {
@@ -96,17 +97,17 @@ async function getExecutiveAnalytics(req, res) {
         province: loc.province,
         totalSuites: locRooms.length || loc.suitesCount,
         occupiedSuites: locOccupied,
-        availableSuites: Math.max(0, (locRooms.length || loc.suitesCount) - locOccupied),
+        availableSuites: locAvailable,
         occupancyRate: locRooms.length > 0 ? Math.round((locOccupied / locRooms.length) * 100) : 0,
         revenue: locRevenue,
       }
     })
     const totalRooms = rooms.length
     const occupiedCount = rooms.filter((r) => r.status === 'OCCUPIED').length
-    const availableCount = rooms.filter((r) => r.status === 'AVAILABLE').length
+    const inspectedCount = rooms.filter((r) => r.status === 'INSPECTED').length
+    const availableCount = rooms.filter((r) => r.status === 'AVAILABLE' || r.status === 'INSPECTED').length
     const dirtyCount = rooms.filter((r) => r.status === 'DIRTY').length
     const cleaningCount = rooms.filter((r) => r.status === 'CLEANING').length
-    const inspectedCount = rooms.filter((r) => r.status === 'INSPECTED').length
     const maintenanceCount = rooms.filter((r) => r.status === 'MAINTENANCE').length
     const occupancyRate = totalRooms > 0 ? Math.round((occupiedCount / totalRooms) * 100) : 0
 

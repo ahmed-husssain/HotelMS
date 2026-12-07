@@ -177,7 +177,7 @@ export default function CleaningQueue({
                 : 'text-amber-800 hover:text-amber-950 font-semibold'
             }`}
           >
-            <span>Clean</span>
+            <span>Cleaning</span>
             <span className="ml-1 text-[11px] font-normal opacity-80">({cleaningCount})</span>
           </button>
 
