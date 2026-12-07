@@ -23,17 +23,59 @@ export default function BookingPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const { currentUser } = useAuth()
-  const { systemSettings } = useHotelData()
+  const { systemSettings, rooms: liveRooms } = useHotelData()
+
+  // Merge live MongoDB suites (edits + newly created suites) over static RESIDENCES fallback
+  const allSuites = useMemo(() => {
+    if (!Array.isArray(liveRooms) || liveRooms.length === 0) return RESIDENCES
+    const liveMap = new Map(liveRooms.map((r) => [r.roomNumber, r]))
+    const updatedStatic = RESIDENCES.map((staticRes) => {
+      const lr = liveMap.get(staticRes.roomNumber)
+      if (!lr) return staticRes
+      liveMap.delete(staticRes.roomNumber)
+      const liveImages = Array.isArray(lr.images) && lr.images.length > 0 ? lr.images : null
+      return {
+        ...staticRes,
+        name: lr.name || staticRes.name,
+        tier: lr.tier || staticRes.tier,
+        roomType: lr.roomType || staticRes.roomType,
+        dimensions: lr.dimensions || staticRes.dimensions,
+        nightlyRate: lr.nightlyRate || lr.baseNightlyRate || staticRes.nightlyRate,
+        images: liveImages || staticRes.images,
+        maxGuests: lr.capacity?.adults ? lr.capacity.adults + (lr.capacity.children || 0) : staticRes.maxGuests,
+      }
+    })
+    const extraSuites = Array.from(liveMap.values()).map((lr) => {
+      const imgs = Array.isArray(lr.images) ? lr.images.filter(Boolean) : []
+      return {
+        id: lr._id || lr.id || lr.roomNumber,
+        roomNumber: lr.roomNumber,
+        displayNumber: lr.roomNumber,
+        locationId: lr.locationId || 'sindh-coast',
+        city: lr.city || 'Karachi',
+        locationName: lr.city || 'Sindh Coast',
+        name: lr.name || `Suite ${lr.roomNumber}`,
+        tier: lr.tier || 'LUXURY SUITE',
+        roomType: lr.roomType || 'suite',
+        dimensions: lr.dimensions || '150 m²',
+        nightlyRate: lr.nightlyRate || lr.baseNightlyRate || 95000,
+        maxGuests: (lr.capacity?.adults || 2) + (lr.capacity?.children || 0),
+        images: imgs,
+        gallery: imgs.map((url, idx) => ({ url, label: `Suite View ${idx + 1}` })),
+      }
+    })
+    return [...updatedStatic, ...extraSuites]
+  }, [liveRooms])
 
   // 1. Resolve Active Suite (?room=SC-301, ?room=301, ?room=HZ-101, etc.)
   const roomParam = searchParams.get('room')
   const selectedResidence = useMemo(() => {
-    if (!roomParam) return RESIDENCES[0]
-    const match = RESIDENCES.find(
+    if (!roomParam) return allSuites[0] || RESIDENCES[0]
+    const match = allSuites.find(
       (r) => r.roomNumber === roomParam || r.displayNumber === roomParam || r.id === roomParam
     )
-    return match || RESIDENCES[0]
-  }, [roomParam])
+    return match || allSuites[0] || RESIDENCES[0]
+  }, [roomParam, allSuites])
 
   // 2. Real Stay Parameters (Dates & Nights)
   const getTomorrowStr = () => {
@@ -231,9 +273,15 @@ export default function BookingPage() {
 
   // Filtered suites by destination tab
   const filteredPickerSuites = useMemo(() => {
-    if (suitePickerLocation === 'ALL') return RESIDENCES
-    return RESIDENCES.filter((r) => (r.city || '').toLowerCase() === suitePickerLocation.toLowerCase())
-  }, [suitePickerLocation])
+    if (suitePickerLocation === 'ALL') return allSuites
+    const loc = suitePickerLocation.toLowerCase()
+    return allSuites.filter((r) => {
+      const city = (r.city || '').toLowerCase()
+      const locId = (r.locationId || '').toLowerCase()
+      if (loc === 'sindh') return locId.includes('sindh') || city.includes('karachi') || city.includes('sindh')
+      return locId.includes(loc) || city.includes(loc)
+    })
+  }, [suitePickerLocation, allSuites])
 
   const validateForm = () => {
     const errors = {}
@@ -432,7 +480,7 @@ export default function BookingPage() {
       {/* Header with Title and close button */}
       <div className="px-4 py-3 bg-slate-50/90 backdrop-blur-xs font-mono text-[10px] text-slate-500 uppercase tracking-widest font-bold flex justify-between items-center shrink-0 border-b border-slate-100">
         <div className="flex items-center gap-2">
-          <span>Select Suite ({RESIDENCES.length} Available)</span>
+          <span>Select Suite ({allSuites.length} Available)</span>
         </div>
         <button
           type="button"
@@ -447,11 +495,11 @@ export default function BookingPage() {
       {/* Destination Filter Tabs */}
       <div className="flex items-center gap-1 px-3 py-2 bg-white border-b border-slate-100 overflow-x-auto shrink-0 no-scrollbar">
         {[
-          { id: 'ALL', label: 'All', count: 18 },
-          { id: 'Sindh', label: 'Sindh', count: 5 },
-          { id: 'Hunza', label: 'Hunza', count: 5 },
-          { id: 'Lahore', label: 'Lahore', count: 4 },
-          { id: 'Murree', label: 'Murree', count: 4 },
+          { id: 'ALL', label: 'All', count: allSuites.length },
+          { id: 'Sindh', label: 'Sindh', count: allSuites.filter((r) => (r.locationId || '').includes('sindh') || (r.city || '').toLowerCase().includes('karachi') || (r.city || '').toLowerCase().includes('sindh')).length },
+          { id: 'Hunza', label: 'Hunza', count: allSuites.filter((r) => (r.locationId || '').includes('hunza') || (r.city || '').toLowerCase().includes('hunza')).length },
+          { id: 'Lahore', label: 'Lahore', count: allSuites.filter((r) => (r.locationId || '').includes('lahore') || (r.city || '').toLowerCase().includes('lahore')).length },
+          { id: 'Murree', label: 'Murree', count: allSuites.filter((r) => (r.locationId || '').includes('murree') || (r.city || '').toLowerCase().includes('murree')).length },
         ].map((tab) => {
           const isActive = suitePickerLocation === tab.id
           return (
@@ -697,7 +745,7 @@ export default function BookingPage() {
               </svg>
               <span className="font-semibold uppercase tracking-wide">Switch Suite</span>
               <span className="text-[11px] text-slate-400 group-hover:text-slate-600 font-normal">
-                &bull; 18 Available
+                &bull; {allSuites.length} Available
               </span>
               <svg
                 className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isSuitePickerOpen ? 'rotate-180 text-slate-900' : ''}`}
