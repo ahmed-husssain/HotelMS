@@ -709,20 +709,30 @@ async function markNoShow(req, res) {
   }
 }
 
-// @desc    Get Cashier Shift Reconciliation (Z-Report)
+// @desc    Get Cashier Shift Reconciliation (Z-Report) + Today's Expected Check-Out Balances
 // @route   GET /api/staff/shifts/current
 // @access  Public (or Staff Authorized)
 async function getShiftSummary(req, res) {
   try {
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
+    // Compute PKT (Asia/Karachi, UTC+5) calendar day boundaries so serverless UTC hosts stay aligned
+    const pktOffsetMs = 5 * 60 * 60 * 1000
+    const pktDateStr = new Date(Date.now() + pktOffsetMs).toISOString().slice(0, 10)
+    const startOfPktDay = new Date(`${pktDateStr}T00:00:00+05:00`)
+    const endOfPktDay = new Date(`${pktDateStr}T23:59:59.999+05:00`)
 
-    const deskPayments = await Payment.find({
-      paidAt: { $gte: today },
-      transactionType: { $in: ['BALANCE_70', 'EXTRA_SERVICE'] },
-    })
-      .populate('bookingId')
-      .sort({ paidAt: -1 })
+    const [deskPayments, inHouseBookings] = await Promise.all([
+      Payment.find({
+        paidAt: { $gte: startOfPktDay },
+        status: 'SUCCEEDED',
+        transactionType: { $in: ['BALANCE_70', 'EXTRA_SERVICE'] },
+      })
+        .populate('bookingId')
+        .sort({ paidAt: -1 }),
+      Booking.find({
+        status: { $in: ['CHECKED_IN', 'CHECKOUT_REQUESTED'] },
+        checkOutDate: { $lte: endOfPktDay },
+      }).sort({ checkOutDate: 1 }),
+    ])
 
     const cashCollected = deskPayments
       .filter((p) => p.paymentMethod === 'CASH_AT_DESK')
@@ -735,6 +745,36 @@ async function getShiftSummary(req, res) {
     const openingFloat = 50000 // Standard PKR 50,000 cash drawer float
     const expectedCashTotal = openingFloat + cashCollected
 
+    // Compute remaining balance due (room + DELIVERED extra services minus Safepay/advance paid) for today's departures
+    const expectedCheckouts = inHouseBookings.map((b) => {
+      const deliveredExtrasTotal = Array.isArray(b.incidentals)
+        ? b.incidentals
+            .filter((inc) => !inc.status || inc.status === 'DELIVERED')
+            .reduce((sum, inc) => sum + Number(inc.price ?? inc.amount ?? 0), 0)
+        : 0
+      const roomTariffTotal = Number(b.pricingSnapshot?.subtotal || 0)
+      const alreadyPaid = Number(b.pricingSnapshot?.advancePaid ?? b.pricingSnapshot?.advanceAmount ?? 0)
+      const computedDue = Math.max(0, roomTariffTotal + deliveredExtrasTotal - alreadyPaid)
+      const balanceDue =
+        b.pricingSnapshot?.balanceDue !== undefined
+          ? Math.max(0, Number(b.pricingSnapshot.balanceDue))
+          : computedDue
+
+      return {
+        bookingReference: b.bookingReference,
+        roomNumber: b.roomNumber,
+        locationId: b.locationId || 'sindh-coast',
+        guestName: b.guestDetails?.name || 'In-House Guest',
+        checkOutDate: b.checkOutDate,
+        roomTariffTotal,
+        deliveredExtrasTotal,
+        alreadyPaid,
+        balanceDue,
+      }
+    })
+
+    const expectedCheckoutsTotal = expectedCheckouts.reduce((sum, item) => sum + item.balanceDue, 0)
+
     res.status(200).json({
       success: true,
       data: {
@@ -742,6 +782,8 @@ async function getShiftSummary(req, res) {
         cashCollected,
         cardCollected,
         expectedCashTotal,
+        expectedCheckouts,
+        expectedCheckoutsTotal,
         paymentCount: deskPayments.length,
         payments: deskPayments,
       },

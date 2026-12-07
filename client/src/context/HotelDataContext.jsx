@@ -282,13 +282,15 @@ export function HotelDataProvider({ children }) {
     }
   })
 
+  const [expectedCheckouts, setExpectedCheckouts] = useState([])
+
   useEffect(() => {
     localStorage.setItem('stayza_hotel_desk_payments', JSON.stringify(deskPayments))
   }, [deskPayments])
 
   const openingFloat = 50000
   const cashCollected = deskPayments
-    .filter((p) => p.method === 'CASH' || p.paymentMethod === 'CASH_AT_DESK')
+    .filter((p) => p.method === 'CASH' || p.method === 'CASH_AT_DESK' || p.paymentMethod === 'CASH_AT_DESK')
     .reduce((sum, p) => sum + (Number(p.amount) || 0), 0)
 
   const cardPOS = deskPayments
@@ -303,7 +305,7 @@ export function HotelDataProvider({ children }) {
 
   const expectedCashTotal = openingFloat + cashCollected
 
-  // Front Desk Shift Lifecycle State (Issue 13: Accurate Shift Closing & Staff Handover)
+  // Front Desk Shift Lifecycle State (Dynamic logged-in staff identity + Shift Handover)
   const [shiftSession, setShiftSession] = useState(() => {
     try {
       const saved = localStorage.getItem('stayza_shift_session')
@@ -311,7 +313,7 @@ export function HotelDataProvider({ children }) {
     } catch {}
     return {
       status: 'OPEN',
-      staffName: 'Sara Ahmed',
+      staffName: 'Front Desk Officer',
       openedAt: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
       closedAt: null,
     }
@@ -337,6 +339,13 @@ export function HotelDataProvider({ children }) {
   const { toast } = useToast()
   const { currentUser } = useAuth()
   const pendingDeliveryIdsRef = useRef(new Set())
+
+  // Keep active OPEN shift staff name aligned with the currently logged-in staff user
+  useEffect(() => {
+    if (currentUser?.name && shiftSession?.status === 'OPEN' && shiftSession.staffName !== currentUser.name) {
+      setShiftSession((prev) => ({ ...prev, staffName: currentUser.name }))
+    }
+  }, [currentUser?.name, shiftSession?.status, shiftSession?.staffName])
 
   // Live MongoDB Atlas Sync on Mount + Smart Staff Heartbeat (only for authenticated staff)
   useEffect(() => {
@@ -465,12 +474,16 @@ export function HotelDataProvider({ children }) {
                 type: p.transactionType || 'DESK_PAYMENT',
                 method: p.paymentMethod === 'CARD_POS' || p.paymentMethod === 'CARD_AT_DESK' ? 'CARD_POS' : 'CASH',
                 amount: p.amount,
+                locationId: p.locationId || p.bookingId?.locationId || 'sindh-coast',
                 roomNumber: p.bookingId?.roomNumber || 'Front Desk',
                 guest: p.bookingId?.guestDetails?.name || 'Guest',
                 notes: p.notes,
               }
             })
             setDeskPayments(remotePayments)
+          }
+          if (Array.isArray(shiftRes.data.expectedCheckouts)) {
+            setExpectedCheckouts(shiftRes.data.expectedCheckouts)
           }
         }
       } catch (err) {
@@ -797,7 +810,7 @@ export function HotelDataProvider({ children }) {
     const {
       paymentMethod = null,
       settleBalanceNow = false,
-      actorName = 'Sara Ahmed (Front Desk)',
+      actorName = currentUser?.name ? `${currentUser.name} (Front Desk)` : 'Front Desk Officer',
     } = typeof options === 'string' ? { actorName: options } : options
 
     const arrival = arrivals.find((a) => a.id === arrivalId || a.bookingRef === arrivalId)
@@ -926,6 +939,7 @@ export function HotelDataProvider({ children }) {
 
     const prevRoomsSnapshot = rooms
     const prevPaymentsSnapshot = deskPayments
+    const prevExpectedCheckoutsSnapshot = expectedCheckouts
 
     // Record collected checkout settlement in cashier drawer
     if (finalBalance > 0) {
@@ -933,12 +947,17 @@ export function HotelDataProvider({ children }) {
         type: 'CHECKOUT_SETTLEMENT',
         method: paymentMethod,
         amount: finalBalance,
+        locationId: currentRoom?.locationId || 'sindh-coast',
         roomNumber,
         guest: guestName,
         bookingRef,
         notes: `Check-out folio settlement via ${paymentMethod}`,
       })
     }
+
+    setExpectedCheckouts((prev) =>
+      prev.filter((item) => item.roomNumber !== roomNumber && item.bookingReference !== bookingRef)
+    )
 
     setRooms((prev) =>
       prev.map((r) => {
@@ -972,6 +991,7 @@ export function HotelDataProvider({ children }) {
       if (!isClientOnlyError(err)) {
         setRooms(prevRoomsSnapshot)
         setDeskPayments(prevPaymentsSnapshot)
+        setExpectedCheckouts(prevExpectedCheckoutsSnapshot)
         toast?.error?.(
           err?.message || `Could not complete check-out for ${roomNumber} on server.`,
           'CHECK-OUT FAILED'
@@ -1592,6 +1612,7 @@ export function HotelDataProvider({ children }) {
     systemSettings,
     auditLogs,
     deskPayments,
+    expectedCheckouts,
     cashCollected,
     cardPOS,
     openingFloat,

@@ -14,12 +14,23 @@ export default function ShiftClosingModal({
     cardPOS,
     expectedCashTotal,
     deskPayments = [],
+    expectedCheckouts = [],
+    selectedLocation = 'all',
     closeCashierShift,
   } = useHotelData()
 
+  const branchExpectedCheckouts =
+    !selectedLocation || selectedLocation === 'all'
+      ? expectedCheckouts
+      : expectedCheckouts.filter((item) => (item.locationId || 'sindh-coast') === selectedLocation)
+  const expectedCheckoutsTotal = branchExpectedCheckouts.reduce(
+    (sum, item) => sum + (Number(item.balanceDue) || 0),
+    0
+  )
+
   const [countedCash, setCountedCash] = useState('')
   const [shiftNotes, setShiftNotes] = useState('All front desk check-outs verified. Drawer balanced.')
-  const [nextStaffName, setNextStaffName] = useState(currentUser?.name || 'Sara Ahmed')
+  const [nextStaffName, setNextStaffName] = useState(currentUser?.name || '')
   const [isClosed, setIsClosed] = useState(false)
   const [isRendered, setIsRendered] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
@@ -81,7 +92,7 @@ export default function ShiftClosingModal({
     closeCashierShift({
       countedCash,
       shiftNotes,
-      actorName: currentUser?.name || 'Sara Ahmed (Front Desk)',
+      actorName: currentUser?.name ? `${currentUser.name} (Front Desk)` : 'Front Desk Officer',
     })
 
     setTimeout(() => {
@@ -135,7 +146,7 @@ export default function ShiftClosingModal({
         <div className="p-4 bg-white border border-slate-200/80 rounded-[2px] text-xs font-mono space-y-2">
           <div className="flex justify-between">
             <span className="text-slate-500">Cashier on Duty:</span>
-            <strong className="text-slate-900">{currentUser?.name || 'Sara Ahmed'}</strong>
+            <strong className="text-slate-900">{currentUser?.name || 'Front Desk Officer'}</strong>
           </div>
           <div className="flex justify-between">
             <span className="text-slate-500">Opening Cash Float:</span>
@@ -152,6 +163,54 @@ export default function ShiftClosingModal({
           <div className="flex justify-between pt-2 border-t border-slate-200 text-sm font-bold text-slate-900">
             <span>Expected Cash Drawer:</span>
             <span className="text-emerald-950 font-bold">PKR {expectedCashTotal.toLocaleString()}</span>
+          </div>
+        </div>
+
+        {/* Today's Expected Check-Outs & Remaining Balance Due (Room + Delivered Extras - Paid/Safepay) */}
+        <div className="p-4 bg-amber-50/50 border border-amber-200/80 rounded-[2px] text-xs font-mono space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] uppercase tracking-wider font-bold text-amber-950">
+              Expected Check-Outs Today ({branchExpectedCheckouts.length})
+            </span>
+            <strong className="text-amber-950 font-bold">
+              + PKR {expectedCheckoutsTotal.toLocaleString()} Due
+            </strong>
+          </div>
+
+          {branchExpectedCheckouts.length > 0 ? (
+            <div className="max-h-28 overflow-y-auto overscroll-contain space-y-1.5 pr-1 text-[11px]">
+              {branchExpectedCheckouts.map((item) => (
+                <div
+                  key={item.bookingReference || item.roomNumber}
+                  className="p-2 bg-white border border-amber-200/60 rounded-[2px] flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <span className="font-bold text-slate-900">{item.roomNumber}</span>
+                    <span className="text-slate-600 ml-1.5 truncate">({item.guestName})</span>
+                    <div className="text-[10px] text-slate-500 mt-0.5">
+                      {item.deliveredExtrasTotal > 0
+                        ? `Includes PKR ${item.deliveredExtrasTotal.toLocaleString()} delivered services`
+                        : 'Room balance due'}
+                      {item.alreadyPaid > 0 ? ` • Paid/Safepay -PKR ${item.alreadyPaid.toLocaleString()}` : ''}
+                    </div>
+                  </div>
+                  <strong className="text-amber-950 font-bold whitespace-nowrap">
+                    PKR {Number(item.balanceDue || 0).toLocaleString()}
+                  </strong>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[11px] text-slate-500">
+              No pending check-out balances due for today.
+            </p>
+          )}
+
+          <div className="flex justify-between pt-2 border-t border-amber-200/70 text-[11px] text-slate-700">
+            <span>Projected End-of-Day Cash (If Paid Cash):</span>
+            <strong className="text-slate-950 font-bold">
+              PKR {(expectedCashTotal + expectedCheckoutsTotal).toLocaleString()}
+            </strong>
           </div>
         </div>
 
@@ -215,7 +274,7 @@ export default function ShiftClosingModal({
               onSubmit={(e) => {
                 e.preventDefault()
                 if (openCashierShift) {
-                  openCashierShift(nextStaffName || currentUser?.name || 'Sara Ahmed')
+                  openCashierShift(nextStaffName || currentUser?.name || 'Front Desk Officer')
                 }
                 onClose()
               }}
@@ -232,7 +291,7 @@ export default function ShiftClosingModal({
                   value={nextStaffName}
                   onChange={(e) => setNextStaffName(e.target.value)}
                   className="w-full px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-xs font-mono text-slate-900 focus:outline-none focus:border-slate-900"
-                  placeholder="e.g. Sara Ahmed, Bilal Khan"
+                  placeholder="e.g. Ali Raza, Sara Ahmed"
                 />
               </div>
 

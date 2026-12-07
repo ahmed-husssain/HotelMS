@@ -238,10 +238,10 @@ export default function FrontDeskPage() {
             {/* Operator Staff Identity */}
             <div className="hidden lg:flex items-center gap-2 text-xs font-mono">
               <div className="w-6 h-6 rounded-full bg-slate-900 text-[#FFF0CA] flex items-center justify-center font-bold text-[10px] select-none shadow-2xs">
-                {(shiftSession?.staffName || currentUser?.name || 'Sara').charAt(0).toUpperCase()}
+                {(currentUser?.name || shiftSession?.staffName || 'Front Desk').charAt(0).toUpperCase()}
               </div>
               <span className="text-slate-700 font-medium">
-                {shiftSession?.staffName || currentUser?.name || 'Sara Ahmed'}
+                {currentUser?.name || shiftSession?.staffName || 'Front Desk'}
               </span>
               {shiftSession?.status === 'CLOSED' && (
                 <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
@@ -511,7 +511,7 @@ export default function FrontDeskPage() {
                         {req.status !== 'DELIVERED' ? (
                           <button
                             type="button"
-                            onClick={() => markServiceDelivered(req.id, currentUser?.name || 'Sara Ahmed')}
+                            onClick={() => markServiceDelivered(req.id, currentUser?.name || 'Front Desk')}
                             className="px-3 py-1.5 bg-[#0E1201] text-[#FFF0CA] font-bold uppercase tracking-wider rounded-[2px] cursor-pointer min-h-[36px]"
                           >
                             Mark Delivered &rarr;
@@ -590,7 +590,7 @@ export default function FrontDeskPage() {
                             {req.status !== 'DELIVERED' ? (
                               <button
                                 type="button"
-                                onClick={() => markServiceDelivered(req.id, currentUser?.name || 'Sara Ahmed')}
+                                onClick={() => markServiceDelivered(req.id, currentUser?.name || 'Front Desk')}
                                 className="px-3 py-1.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] text-[10px] font-bold uppercase tracking-wider rounded-[2px] transition-colors cursor-pointer"
                               >
                                 Mark Delivered
