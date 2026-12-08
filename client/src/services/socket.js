@@ -126,3 +126,14 @@ export function subscribeToServiceEvents(callback) {
     s.off('room:dnd_changed', handleDnd)
   }
 }
+
+/**
+ * Subscribe to live hotel policy/deposit setting updates
+ */
+export function subscribeToSettingsUpdates(callback) {
+  const s = getSocket()
+  s.on('settings:updated', callback)
+  return () => {
+    s.off('settings:updated', callback)
+  }
+}

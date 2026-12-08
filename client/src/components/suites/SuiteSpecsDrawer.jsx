@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getOptimizedImageUrl } from '../../utils/cloudinary'
+import { useHotelData } from '../../context/HotelDataContext'
 
 /**
  * SuiteSpecsDrawer
@@ -11,6 +12,8 @@ import { getOptimizedImageUrl } from '../../utils/cloudinary'
  * - Direct luxury booking CTA with 30% deposit calculation
  */
 export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
+  const { systemSettings } = useHotelData()
+  const depositRate = systemSettings?.depositRate ?? 30
   const [isRendered, setIsRendered] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0)
@@ -61,7 +64,7 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
   if (!isRendered || !residence) return null
 
   // Calculate advance deposit preview
-  const advanceDepositPreview = Math.round(residence.nightlyRate * 0.3)
+  const advanceDepositPreview = Math.round(residence.nightlyRate * (depositRate / 100))
 
   const locMap = {
     'sindh-coast': 'Sindh',
@@ -436,7 +439,7 @@ export default function SuiteSpecsDrawer({ residence, isOpen, onClose }) {
         <div className="p-4 sm:p-6 border-t border-[#E5DFD5] bg-[#FAF8F5] flex flex-col sm:flex-row items-center justify-between gap-4 shrink-0">
           <div>
             <span className="text-[11px] font-mono text-slate-600 uppercase tracking-wider block">
-              30% Safepay Online Deposit
+              {depositRate}% Safepay Online Deposit
             </span>
             <div className="flex items-baseline gap-2">
               <span className="font-mono text-lg font-bold text-slate-900">

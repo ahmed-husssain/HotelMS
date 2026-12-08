@@ -130,7 +130,7 @@ export default function ArrivalsList({
                     <th className="py-3 px-5">Suite Assignment</th>
                     <th className="py-3 px-4">Guest Information</th>
                     <th className="py-3 px-4">Estimated Arrival</th>
-                    <th className="py-3 px-4">Online Deposit Paid (30%)</th>
+                    <th className="py-3 px-4">Online Deposit Paid</th>
                     <th className="py-3 px-4">Balance at Desk</th>
                     <th className="py-3 px-5 text-right">Action</th>
                   </tr>

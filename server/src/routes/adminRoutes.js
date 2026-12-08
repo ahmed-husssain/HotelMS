@@ -13,6 +13,7 @@ const {
   deleteSuite,
   updateRoomRate,
   getAuditLogs,
+  updateHotelSettings,
 } = require('../controllers/adminController')
 const { protect } = require('../middleware/auth')
 const { authorize } = require('../middleware/rbac')
@@ -48,5 +49,8 @@ router.patch('/rooms/:id/rate', updateRoomRate)
 
 // 5. Central Activity Audit Trail
 router.get('/audit-logs', getAuditLogs)
+
+// 6. System-Wide Hotel Policies & Advance Deposit Settings
+router.put('/settings', updateHotelSettings)
 
 module.exports = router

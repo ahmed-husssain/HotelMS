@@ -17,7 +17,7 @@
  * @param {Date|string} checkOutDate - Departure date
  * @returns {Object} Complete pricing snapshot matching Booking schema
  */
-function calculatePricing(baseNightlyRate, checkInDate, checkOutDate) {
+function calculatePricing(baseNightlyRate, checkInDate, checkOutDate, depositRate = 30) {
   const checkIn = new Date(checkInDate)
   const checkOut = new Date(checkOutDate)
 
@@ -53,8 +53,9 @@ function calculatePricing(baseNightlyRate, checkInDate, checkOutDate) {
   const taxAmount = 0
   const totalAmount = subtotal
 
-  // 6. 30% Online Advance Deposit vs 70% Balance Due at Front Desk
-  const advancePercent = 30
+  // 6. Dynamic Online Advance Deposit vs Remaining Balance Due at Front Desk
+  const parsedDeposit = Number(depositRate)
+  const advancePercent = Number.isFinite(parsedDeposit) ? Math.min(100, Math.max(1, Math.round(parsedDeposit))) : 30
   const advanceAmount = Math.round((totalAmount * advancePercent) / 100)
   const balanceDue = totalAmount - advanceAmount
 

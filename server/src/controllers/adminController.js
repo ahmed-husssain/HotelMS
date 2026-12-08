@@ -4,6 +4,7 @@ const Room = require('../models/Room')
 const Booking = require('../models/Booking')
 const Payment = require('../models/Payment')
 const ActivityLog = require('../models/ActivityLog')
+const HotelSettings = require('../models/HotelSettings')
 const { LOCATIONS } = require('../config/locations')
 const { validateEmailDomain } = require('../utils/emailValidation')
 
@@ -995,6 +996,97 @@ async function getAuditLogs(req, res) {
   }
 }
 
+// @desc    Get live system-wide Hotel Settings (publicly readable for pricing/deposit split & check-in times)
+// @route   GET /api/rooms/settings
+// @access  Public
+async function getHotelSettings(req, res) {
+  try {
+    let settings = await HotelSettings.findOne({ key: 'default' }).lean()
+    if (!settings) {
+      settings = await HotelSettings.create({ key: 'default' })
+      settings = settings.toObject()
+    }
+    return res.status(200).json({
+      success: true,
+      data: {
+        depositRate: settings.depositRate ?? 30,
+        taxRate: settings.taxRate ?? 0,
+        checkInTime: settings.checkInTime || '14:00',
+        checkOutTime: settings.checkOutTime || '11:00',
+        policyNotes: settings.policyNotes || '',
+      },
+    })
+  } catch (error) {
+    console.error('[AdminController.getHotelSettings] Error:', error.message)
+    return res.status(500).json({ success: false, message: error.message })
+  }
+}
+
+// @desc    Update system-wide Hotel Settings (Online Advance Split %, Check-In/Out times, Policy notes)
+// @route   PUT /api/admin/settings
+// @access  Private (Admin Only)
+async function updateHotelSettings(req, res) {
+  try {
+    const rawRate = Number(req.body.depositRate)
+    if (!Number.isFinite(rawRate) || rawRate < 1 || rawRate > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Online Advance Split (%) must be between 1 and 100.',
+      })
+    }
+
+    const depositRate = Math.round(rawRate)
+    const checkInTime = String(req.body.checkInTime || '14:00').trim()
+    const checkOutTime = String(req.body.checkOutTime || '11:00').trim()
+    const policyNotes = String(req.body.policyNotes || '').trim().slice(0, 2000)
+
+    const settings = await HotelSettings.findOneAndUpdate(
+      { key: 'default' },
+      {
+        key: 'default',
+        depositRate,
+        taxRate: 0,
+        checkInTime,
+        checkOutTime,
+        policyNotes,
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    )
+
+    await ActivityLog.create({
+      userId: req.user._id,
+      actorName: req.user.name || 'General Manager',
+      action: 'SYSTEM_SETTINGS_UPDATE',
+      category: 'SETTINGS',
+      details: `Updated Online Advance Deposit requirement to ${depositRate}% (Remaining ${100 - depositRate}% at Front Desk).`,
+      targetModel: 'HotelSettings',
+      targetId: settings._id.toString(),
+    })
+
+    const payload = {
+      depositRate: settings.depositRate,
+      taxRate: settings.taxRate,
+      checkInTime: settings.checkInTime,
+      checkOutTime: settings.checkOutTime,
+      policyNotes: settings.policyNotes,
+    }
+
+    const io = req.app.get('io')
+    if (io) {
+      io.emit('settings:updated', payload)
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Hotel settings saved. Online Advance Split set to ${depositRate}%.`,
+      data: payload,
+    })
+  } catch (error) {
+    console.error('[AdminController.updateHotelSettings] Error:', error.message)
+    return res.status(500).json({ success: false, message: error.message })
+  }
+}
+
 module.exports = {
   getExecutiveAnalytics,
   getStaffAccounts,
@@ -1008,4 +1100,6 @@ module.exports = {
   deleteSuite,
   updateRoomRate,
   getAuditLogs,
+  getHotelSettings,
+  updateHotelSettings,
 }

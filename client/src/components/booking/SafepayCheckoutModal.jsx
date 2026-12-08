@@ -63,7 +63,8 @@ export default function SafepayCheckoutModal({
   const seconds = String(secondsRemaining % 60).padStart(2, '0')
   const residenceName = residence?.name || session.residence?.name || 'Luxury Suite'
   const roomNumber = session.roomNumber || residence?.roomNumber || '301'
-  const advanceAmount = session.advanceAmount || Math.round((session.totalAmount || 0) * 0.3)
+  const depositRate = session.depositRate ?? 30
+  const advanceAmount = session.advanceAmount ?? Math.round((session.totalAmount || 0) * (depositRate / 100))
   const balanceAmount = (session.totalAmount || 0) - advanceAmount
 
   // Construct official Safepay hosted checkout URL
@@ -144,13 +145,13 @@ export default function SafepayCheckoutModal({
               </span>
             </div>
             <div className="flex justify-between py-1.5 border-y border-slate-200 text-slate-900 font-bold">
-              <span className="text-emerald-800">30% Advance Deposit Due:</span>
+              <span className="text-emerald-800">{depositRate}% Advance Deposit Due:</span>
               <span className="text-emerald-800 font-mono text-base">
                 PKR {advanceAmount.toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between text-slate-500 text-xs">
-              <span>Remaining 70% at Hotel Check-In:</span>
+              <span>Remaining {100 - depositRate}% at Hotel Check-In:</span>
               <span>PKR {balanceAmount.toLocaleString()}</span>
             </div>
           </div>

@@ -810,6 +810,73 @@ export default function RoomPricing({
       {/* 4. FULL-PAGE SUITE STUDIO: EDIT SUITE SPECIFICATIONS */}
       <SuiteBuilder mode={'edit'} fixedRoomNumber={selectedSuiteForEdit?.roomNumber||''} isOpen={isEditModalOpen} onClose={()=>setIsEditModalOpen(false)} onSubmit={handleSaveEditSuite} isSubmitting={isSubmitting} locations={LOCATIONS_CONFIG} activeLocationMeta={LOCATIONS_CONFIG.find((l)=>l.id===selectedSuiteForEdit?.locationId)||activeLocationMeta} addLocationId={selectedSuiteForEdit?.locationId||addLocationId} setAddLocationId={()=>{}} addRoomSuffix={''} setAddRoomSuffix={()=>{}} addName={editName} setAddName={setEditName} addTier={editTier} setAddTier={setEditTier} addRoomType={editRoomType} setAddRoomType={setEditRoomType} addRate={editRate} setAddRate={setEditRate} addFloor={editFloor} setAddFloor={setEditFloor} addDimensions={editDimensions} setAddDimensions={setEditDimensions} addAdults={editAdults} setAddAdults={setEditAdults} addChildren={editChildren} setAddChildren={setEditChildren} addAmenities={editAmenities} setAddAmenities={setEditAmenities} addDescription={editDescription} setAddDescription={setEditDescription} addImageUrl={editImageUrl} setAddImageUrl={setEditImageUrl} addImages={editImages} setAddImages={setEditImages} isCompressingImage={isCompressingImage} handleImageFileChange={(e)=>handleImageFileChange(e,'edit')} />
 
+      {/* ========================================================================= */}
+      {/* 5. DECOMMISSION / DELETE SUITE CONFIRMATION MODAL */}
+      {isDeleteModalOpen && selectedSuiteForDelete && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isSubmitting) setIsDeleteModalOpen(false)
+          }}
+          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 cursor-pointer"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#FAF8F5] border border-slate-300 rounded-xl shadow-2xl max-w-md w-full p-6 space-y-5 cursor-default font-mono text-xs"
+          >
+            <div className="flex items-start justify-between border-b border-slate-200 pb-3">
+              <div>
+                <span className="text-[10px] uppercase tracking-widest text-rose-700 font-bold block">
+                  INVENTORY GOVERNANCE &bull; DECOMMISSION
+                </span>
+                <h3 className="font-serif-grand text-xl font-bold text-slate-900 mt-0.5">
+                  Delete Suite {selectedSuiteForDelete.roomNumber}?
+                </h3>
+              </div>
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => setIsDeleteModalOpen(false)}
+                aria-label="Close delete confirmation"
+                className="w-8 h-8 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-900 text-lg cursor-pointer"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div className="p-3.5 bg-white border border-slate-200 rounded-lg space-y-1">
+              <div className="font-bold text-slate-900 text-sm">{selectedSuiteForDelete.name}</div>
+              <div className="text-[11px] text-slate-500">
+                {selectedSuiteForDelete.tier} &bull; {selectedSuiteForDelete.city || 'Stayza Property'}
+              </div>
+            </div>
+
+            <p className="text-[11px] text-slate-600 leading-relaxed font-sans">
+              This will permanently remove <strong>{selectedSuiteForDelete.roomNumber}</strong> from the active hotel inventory and public suites catalog. Suites with active or upcoming confirmed bookings cannot be deleted.
+            </p>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200">
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => setIsDeleteModalOpen(false)}
+                className="px-4 py-2 text-xs uppercase font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={handleConfirmDeleteSuite}
+                className="px-4 py-2.5 bg-rose-700 hover:bg-rose-800 disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer shadow-xs"
+              >
+                {isSubmitting ? 'Deleting...' : 'Delete Suite'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   )

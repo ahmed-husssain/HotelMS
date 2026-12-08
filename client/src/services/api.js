@@ -85,7 +85,15 @@ export async function resetForgotPassword(email, otp, newPassword) {
   })
 }
 
-// 1. Reservation & Pricing
+// 1. Reservation & Pricing & Public Inventory
+export async function fetchPublicRooms() {
+  return request('/rooms')
+}
+
+export async function fetchHotelSettings() {
+  return request('/rooms/settings')
+}
+
 export async function fetchRoomQuote(roomId, checkInDate, checkOutDate) {
   return request('/bookings/quote', {
     method: 'POST',
@@ -370,6 +378,13 @@ export async function patchAdminRoomRate(roomIdentifier, nightlyRate) {
 
 export async function fetchAdminAuditLogs() {
   return request('/admin/audit-logs')
+}
+
+export async function saveAdminHotelSettings(payload) {
+  return request('/admin/settings', {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
 }
 
 // 7. Safepay Payment Gateway & Ledger API

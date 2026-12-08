@@ -208,7 +208,7 @@ function buildPDFDocument(booking, payments = []) {
       ? 'Paid at Check-In:'
       : advanceAmount > (booking.pricingSnapshot?.advanceAmount || 0)
         ? 'Advance + Check-In Paid:'
-        : '30% Advance Deposit Paid:'
+        : `${booking.pricingSnapshot?.advancePercent ?? 30}% Advance Deposit Paid:`
   doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText).text(paidLabel, sumLabelX, rightY + 2)
   doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText).text(`- PKR ${advanceAmount.toLocaleString()}`, sumValX, rightY + 2, { align: 'right', width: sumValW })
 

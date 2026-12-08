@@ -97,9 +97,9 @@ export default function BookingSummary({
           </span>
         </div>
 
-        {/* 5. 70% Remaining Balance */}
+        {/* 5. Remaining Balance */}
         <div className="flex justify-between text-xs text-slate-500 pt-1">
-          <span>Remaining 70% at Hotel Check-In</span>
+          <span>Remaining {100 - depositRate}% at Hotel Check-In</span>
           <span className="font-mono font-semibold text-slate-700">
             PKR {remainingBalance.toLocaleString()}
           </span>
@@ -123,7 +123,7 @@ export default function BookingSummary({
             <span>Unavailable for Selected Dates</span>
           ) : (
             <>
-              <span>Confirm &amp; Pay 30% Deposit (PKR {advanceDeposit.toLocaleString()})</span>
+              <span>Confirm &amp; Pay {depositRate}% Deposit (PKR {advanceDeposit.toLocaleString()})</span>
               <span className="text-sm">&rarr;</span>
             </>
           )}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Footer from '../components/Footer'
 import HeroSection from '../components/HeroSection'
@@ -7,12 +7,39 @@ import ResidenceSpread from '../components/ResidenceSpread'
 import SplashScreen from '../components/SplashScreen'
 import SuiteSpecsDrawer from '../components/suites/SuiteSpecsDrawer'
 import { RESIDENCES } from '../data/residences'
+import { fetchPublicRooms } from '../services/api'
+import { buildPublicResidences } from '../utils/residenceCatalog'
 
 // Module-level flag: plays on each fresh page load/reload, avoids replaying on internal SPA back-and-forth
 let hasPlayedSplashThisPageLoad = false
 
 export default function LandingPage() {
   const navigate = useNavigate()
+  const [publicRooms, setPublicRooms] = useState([])
+  const [hasLoadedRemote, setHasLoadedRemote] = useState(false)
+
+  useEffect(() => {
+    let isMounted = true
+    fetchPublicRooms()
+      .then((d) => {
+        if (!isMounted) return
+        const list = d?.rooms || d?.data || (Array.isArray(d) ? d : [])
+        if (Array.isArray(list)) {
+          setPublicRooms(list)
+          setHasLoadedRemote(true)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  const activeResidences = useMemo(
+    () => buildPublicResidences(publicRooms, { hasLoadedRemote }),
+    [publicRooms, hasLoadedRemote]
+  )
+  const defaultFeatured = activeResidences[0] || RESIDENCES[0]
 
   // Architectural Specs Drawer State
   const [activeSpecsSuite, setActiveSpecsSuite] = useState(null)
@@ -35,7 +62,7 @@ export default function LandingPage() {
   }
 
   // Navigate to Dedicated Luxury Reservation Flow (/reserve)
-  const handleOpenReservation = (residence = RESIDENCES[0]) => {
+  const handleOpenReservation = (residence = defaultFeatured) => {
     navigate(`/reserve?room=${residence.roomNumber}`)
   }
 
@@ -45,7 +72,7 @@ export default function LandingPage() {
       {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
 
       {/* Floating Header */}
-      <Navbar onOpenDrawer={() => handleOpenReservation(RESIDENCES[0])} />
+      <Navbar onOpenDrawer={() => handleOpenReservation(defaultFeatured)} />
 
       {/* Parallax Hero Section */}
       <HeroSection 
@@ -53,7 +80,7 @@ export default function LandingPage() {
           const el = document.getElementById('residences')
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
         }}
-        onQuickReserve={() => handleOpenReservation(RESIDENCES[0])} 
+        onQuickReserve={() => handleOpenReservation(defaultFeatured)} 
       />
 
       {/* Architectural Residences Showcase — Tight Luxury Editorial Cadence */}
@@ -69,8 +96,8 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Render Exactly 3 Signature Residences with Alternating Editorial Layout & Inset Parallax */}
-        {RESIDENCES.slice(0, 3).map((residence, idx) => (
+        {/* Render Up to 3 Active Signature Residences (excludes MAINTENANCE-locked & deleted rooms) */}
+        {activeResidences.slice(0, 3).map((residence, idx) => (
           <ResidenceSpread
             key={residence.id}
             residence={residence}

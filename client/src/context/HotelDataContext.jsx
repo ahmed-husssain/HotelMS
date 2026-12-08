@@ -17,12 +17,15 @@ import {
   toggleCleaningStep,
   certifyHousekeepingRoom,
   updateServiceOrderStatus,
+  fetchHotelSettings,
+  saveAdminHotelSettings,
 } from '../services/api'
 import {
   subscribeToRoomUpdates,
   subscribeToFolioUpdates,
   subscribeToBookingEvents,
   subscribeToServiceEvents,
+  subscribeToSettingsUpdates,
 } from '../services/socket'
 import { useToast } from './ToastContext'
 import { useAuth } from './AuthContext'
@@ -346,6 +349,25 @@ export function HotelDataProvider({ children }) {
       setShiftSession((prev) => ({ ...prev, staffName: currentUser.name }))
     }
   }, [currentUser?.name, shiftSession?.status, shiftSession?.staffName])
+
+  // Load authoritative system-wide hotel settings (deposit %, check-in/out times, policy notes) from MongoDB
+  useEffect(() => {
+    let isMounted = true
+    fetchHotelSettings()
+      .then((res) => {
+        if (isMounted && res?.success && res?.data) {
+          const synced = { ...res.data, taxRate: 0 }
+          setHotelSettings(synced)
+          try {
+            localStorage.setItem('stayza_hotel_settings', JSON.stringify(synced))
+          } catch {}
+        }
+      })
+      .catch(() => {})
+    return () => {
+      isMounted = false
+    }
+  }, [])
 
   // Live MongoDB Atlas Sync on Mount + Smart Staff Heartbeat (only for authenticated staff)
   useEffect(() => {
@@ -718,11 +740,18 @@ export function HotelDataProvider({ children }) {
       }
     })
 
+    const unsubscribeSettings = subscribeToSettingsUpdates((nextSettings) => {
+      if (nextSettings && typeof nextSettings === 'object') {
+        setHotelSettings({ ...nextSettings, taxRate: 0 })
+      }
+    })
+
     return () => {
       unsubscribeRooms()
       unsubscribeFolio()
       unsubscribeBookings()
       unsubscribeServices()
+      unsubscribeSettings()
     }
   }, [toast])
 
@@ -1506,20 +1535,25 @@ export function HotelDataProvider({ children }) {
    * Removes from state optimistically and deletes in MongoDB Atlas via DELETE /api/admin/rooms/:id
    */
   const deleteSuite = async (roomNumber, actorName = 'General Manager') => {
+    const prevRoomsSnapshot = rooms
     setRooms((prev) => prev.filter((r) => r.roomNumber !== roomNumber))
+
+    try {
+      await deleteAdminSuite(roomNumber)
+    } catch (err) {
+      if (!isClientOnlyError(err)) {
+        setRooms(prevRoomsSnapshot)
+      }
+      console.warn('[HotelDataContext.deleteSuite] Remote sync warning:', err.message)
+      throw err
+    }
+
     addAuditLog(
       'SUITE_DECOMMISSIONED',
       'INVENTORY',
       `Decommissioned suite ${roomNumber} from active hotel inventory.`,
       actorName
     )
-
-    try {
-      await deleteAdminSuite(roomNumber)
-    } catch (err) {
-      console.warn('[HotelDataContext.deleteSuite] Remote sync warning:', err.message)
-      throw err
-    }
   }
 
   /**
@@ -1585,19 +1619,35 @@ export function HotelDataProvider({ children }) {
   /**
    * Action L: Update System Configuration Settings (Invoked on /admin)
    */
-  const updateSettings = (newSettings, actorName = 'General Manager') => {
-    setHotelSettings(newSettings)
+  const updateSettings = async (newSettings, actorName = 'General Manager') => {
+    const prevSettingsSnapshot = systemSettings
+    const normalized = { ...newSettings, taxRate: 0 }
+    setHotelSettings(normalized)
+
     try {
-      localStorage.setItem('stayza_hotel_settings', JSON.stringify(newSettings))
+      const res = await saveAdminHotelSettings(normalized)
+      const persisted = res?.data ? { ...res.data, taxRate: 0 } : normalized
+      setHotelSettings(persisted)
+      try {
+        localStorage.setItem('stayza_hotel_settings', JSON.stringify(persisted))
+      } catch {}
+      addAuditLog(
+        'SYSTEM_SETTINGS_UPDATE',
+        'SETTINGS',
+        `Updated deposit requirement to ${persisted.depositRate}%.`,
+        actorName
+      )
+      return persisted
     } catch (err) {
-      console.warn('[HotelDataContext.updateSettings] LocalStorage error:', err.message)
+      if (!isClientOnlyError(err)) {
+        setHotelSettings(prevSettingsSnapshot)
+        throw err
+      }
+      try {
+        localStorage.setItem('stayza_hotel_settings', JSON.stringify(normalized))
+      } catch {}
+      return normalized
     }
-    addAuditLog(
-      'SYSTEM_SETTINGS_UPDATE',
-      'SETTINGS',
-      `Updated deposit requirement to ${newSettings.depositRate}%.`,
-      actorName
-    )
   }
 
   const value = {

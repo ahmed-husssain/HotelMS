@@ -5,6 +5,7 @@ const Booking = require('../models/Booking')
 const Payment = require('../models/Payment')
 const User = require('../models/User')
 const ActivityLog = require('../models/ActivityLog')
+const HotelSettings = require('../models/HotelSettings')
 const { calculatePricing } = require('../services/pricingService')
 const { checkRoomAvailability } = require('../services/availabilityService')
 const { generateInvoicePDF } = require('../services/invoiceService')
@@ -69,8 +70,10 @@ async function getQuote(req, res) {
       return res.status(404).json({ success: false, message: 'Suite not found' })
     }
 
-    // 1. Calculate pricing strictly on the server
-    const pricing = calculatePricing(room.baseNightlyRate, checkInDate, checkOutDate)
+    // 1. Load active deposit policy & calculate pricing strictly on the server
+    const settings = await HotelSettings.findOne({ key: 'default' }).lean()
+    const depositRate = settings?.depositRate ?? 30
+    const pricing = calculatePricing(room.baseNightlyRate, checkInDate, checkOutDate, depositRate)
 
     // 2. Check if dates are available
     const isAvailable = await checkRoomAvailability(room._id, checkInDate, checkOutDate)
@@ -85,6 +88,7 @@ async function getQuote(req, res) {
           name: room.name,
           roomNumber: room.roomNumber,
           tier: room.tier,
+          status: room.status,
           nightlyRate: room.baseNightlyRate,
         },
       },
@@ -142,8 +146,10 @@ async function createHold(req, res) {
       })
     }
 
-    // 3. Zero-Trust pricing calculation
-    const pricing = calculatePricing(room.baseNightlyRate, checkInDate, checkOutDate)
+    // 3. Zero-Trust pricing calculation using live DB HotelSettings deposit rate
+    const settings = await HotelSettings.findOne({ key: 'default' }).lean()
+    const depositRate = settings?.depositRate ?? 30
+    const pricing = calculatePricing(room.baseNightlyRate, checkInDate, checkOutDate, depositRate)
     const holdDurationMs = 5 * 60 * 1000
     const holdExpiresAt = new Date(Date.now() + holdDurationMs)
 

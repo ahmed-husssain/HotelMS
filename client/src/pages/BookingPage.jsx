@@ -4,6 +4,7 @@ import BrandLogo from '../components/BrandLogo'
 import { RESIDENCES, SUITE_CAPACITIES } from '../data/residences'
 import { useAuth } from '../context/AuthContext'
 import { useHotelData } from '../context/HotelDataContext'
+import { buildPublicResidences } from '../utils/residenceCatalog'
 import { validateEmailDomain } from '../utils/emailValidation'
 import StayDatesForm from '../components/booking/StayDatesForm'
 import GuestInfoForm from '../components/booking/GuestInfoForm'
@@ -14,6 +15,7 @@ import {
   createCheckoutHold,
   createPaymentSession,
   cancelPaymentSession,
+  fetchPublicRooms,
   fetchRoomQuote,
   fetchRoomDetails,
   fetchAllBookedRanges,
@@ -24,48 +26,33 @@ export default function BookingPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { currentUser } = useAuth()
   const { systemSettings, rooms: liveRooms } = useHotelData()
+  const [publicRooms, setPublicRooms] = useState([])
+  const [hasLoadedRemote, setHasLoadedRemote] = useState(false)
+  const [isSuiteLocked, setIsSuiteLocked] = useState(false)
+  const [liveDepositRate, setLiveDepositRate] = useState(null)
 
-  // Merge live MongoDB suites (edits + newly created suites) over static RESIDENCES fallback
+  useEffect(() => {
+    let isCurrent = true
+    fetchPublicRooms()
+      .then((res) => {
+        if (!isCurrent) return
+        const list = res?.rooms || res?.data || (Array.isArray(res) ? res : [])
+        if (Array.isArray(list)) {
+          setPublicRooms(list)
+          setHasLoadedRemote(true)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      isCurrent = false
+    }
+  }, [])
+
+  // Merge live MongoDB suites (excludes MAINTENANCE-locked and deleted suites) over static fallback
   const allSuites = useMemo(() => {
-    if (!Array.isArray(liveRooms) || liveRooms.length === 0) return RESIDENCES
-    const liveMap = new Map(liveRooms.map((r) => [r.roomNumber, r]))
-    const updatedStatic = RESIDENCES.map((staticRes) => {
-      const lr = liveMap.get(staticRes.roomNumber)
-      if (!lr) return staticRes
-      liveMap.delete(staticRes.roomNumber)
-      const liveImages = Array.isArray(lr.images) && lr.images.length > 0 ? lr.images : null
-      return {
-        ...staticRes,
-        name: lr.name || staticRes.name,
-        tier: lr.tier || staticRes.tier,
-        roomType: lr.roomType || staticRes.roomType,
-        dimensions: lr.dimensions || staticRes.dimensions,
-        nightlyRate: lr.nightlyRate || lr.baseNightlyRate || staticRes.nightlyRate,
-        images: liveImages || staticRes.images,
-        maxGuests: lr.capacity?.adults ? lr.capacity.adults + (lr.capacity.children || 0) : staticRes.maxGuests,
-      }
-    })
-    const extraSuites = Array.from(liveMap.values()).map((lr) => {
-      const imgs = Array.isArray(lr.images) ? lr.images.filter(Boolean) : []
-      return {
-        id: lr._id || lr.id || lr.roomNumber,
-        roomNumber: lr.roomNumber,
-        displayNumber: lr.roomNumber,
-        locationId: lr.locationId || 'sindh-coast',
-        city: lr.city || 'Karachi',
-        locationName: lr.city || 'Sindh Coast',
-        name: lr.name || `Suite ${lr.roomNumber}`,
-        tier: lr.tier || 'LUXURY SUITE',
-        roomType: lr.roomType || 'suite',
-        dimensions: lr.dimensions || '150 m²',
-        nightlyRate: lr.nightlyRate || lr.baseNightlyRate || 95000,
-        maxGuests: (lr.capacity?.adults || 2) + (lr.capacity?.children || 0),
-        images: imgs,
-        gallery: imgs.map((url, idx) => ({ url, label: `Suite View ${idx + 1}` })),
-      }
-    })
-    return [...updatedStatic, ...extraSuites]
-  }, [liveRooms])
+    const sourceRooms = hasLoadedRemote ? publicRooms : liveRooms
+    return buildPublicResidences(sourceRooms, { hasLoadedRemote })
+  }, [hasLoadedRemote, publicRooms, liveRooms])
 
   // 1. Resolve Active Suite (?room=SC-301, ?room=301, ?room=HZ-101, etc.)
   const roomParam = searchParams.get('room')
@@ -147,8 +134,13 @@ export default function BookingPage() {
     let isCurrent = true
     const loadSuiteRanges = async () => {
       if (!selectedResidence?.roomNumber) return
+      setIsSuiteLocked(false)
       try {
         const res = await fetchRoomDetails(selectedResidence.roomNumber)
+        if (isCurrent && res?.data?.room?.status === 'MAINTENANCE') {
+          setIsSuiteLocked(true)
+          setIsAvailable(false)
+        }
         if (isCurrent && res?.data?.bookedRanges) {
           const ranges = res.data.bookedRanges
           setBookedRanges(ranges)
@@ -210,6 +202,12 @@ export default function BookingPage() {
         )
         if (isCurrent && quoteRes?.data) {
           setIsAvailable(quoteRes.data.isAvailable !== false)
+          if (quoteRes.data.suite?.status === 'MAINTENANCE') {
+            setIsSuiteLocked(true)
+          }
+          if (quoteRes.data.pricing?.advancePercent !== undefined) {
+            setLiveDepositRate(quoteRes.data.pricing.advancePercent)
+          }
         }
       } catch (err) {
         console.warn('[Booking] Live availability check notice:', err.message)
@@ -367,7 +365,7 @@ export default function BookingPage() {
 
   const suiteSubtotal = selectedResidence.nightlyRate * nights
   const netSubtotal = suiteSubtotal + addonTotal
-  const depositRate = systemSettings?.depositRate || 30
+  const depositRate = liveDepositRate ?? systemSettings?.depositRate ?? 30
   const totalValuation = netSubtotal
   const advanceDeposit = Math.round(totalValuation * (depositRate / 100))
   const remainingBalance = totalValuation - advanceDeposit
@@ -439,7 +437,8 @@ export default function BookingPage() {
         bookingRef: finalBookingRef,
         trackerToken,
         checkoutUrl,
-        advanceAmount: sessionRes?.data?.advanceAmount || advanceDeposit,
+        depositRate,
+        advanceAmount: sessionRes?.data?.advanceAmount ?? advanceDeposit,
         totalAmount: totalValuation,
         currency: sessionRes?.data?.currency || 'PKR',
         roomNumber: selectedResidence.roomNumber,
@@ -673,6 +672,24 @@ export default function BookingPage() {
           </div>
         )}
 
+        {/* Maintenance Lock Guard Banner */}
+        {isSuiteLocked && (
+          <div className="mb-6 p-4 bg-rose-50 border border-rose-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-rose-950 shadow-xs">
+            <div className="flex items-center gap-3">
+              <span className="w-2 h-2 rounded-full bg-rose-600 shrink-0" />
+              <span>
+                <strong>Suite Unavailable:</strong> Suite {selectedResidence.roomNumber} is currently locked for maintenance and cannot be booked. Please switch to another available suite.
+              </span>
+            </div>
+            <Link
+              to="/suites"
+              className="px-3 py-1.5 bg-rose-900 text-white rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider shrink-0 text-center"
+            >
+              Browse Available Suites
+            </Link>
+          </div>
+        )}
+
         {/* Mobile Suite Anchor Banner (< md: Compact Visual Showcase) */}
         <div ref={mobilePickerRef} className="md:hidden relative mb-6">
           <div className="p-3 bg-white rounded-xl border border-[#E5DFD5] shadow-xs flex items-center gap-3">
@@ -853,7 +870,7 @@ export default function BookingPage() {
             <span>Unavailable</span>
           ) : (
             <>
-              <span>Pay 30% Deposit</span>
+              <span>Pay {depositRate}% Deposit</span>
               <span>&rarr;</span>
             </>
           )}

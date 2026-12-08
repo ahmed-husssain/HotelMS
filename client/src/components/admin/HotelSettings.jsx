@@ -144,18 +144,40 @@ export default function HotelSettings({
   onSaveSettings,
 }) {
   const { showToast } = useToast()
-  const [depositRate, setDepositRate] = useState(systemSettings?.depositRate || 30)
+  const [depositRate, setDepositRate] = useState(String(systemSettings?.depositRate ?? 30))
   const [checkInTime, setCheckInTime] = useState(systemSettings?.checkInTime || '14:00')
   const [checkOutTime, setCheckOutTime] = useState(systemSettings?.checkOutTime || '11:00')
   const [policyNotes, setPolicyNotes] = useState(
     systemSettings?.policyNotes ||
-      'Complimentary cancellation permitted up to 48 hours prior to 14:00 PKT check-in. The 30% online advance deposit is non-refundable within 24 hours of scheduled arrival. Remaining 70% balance is settled upon arrival at the Front Desk.'
+      'Complimentary cancellation permitted up to 48 hours prior to 14:00 PKT check-in. The online advance deposit is non-refundable within 24 hours of scheduled arrival. Remaining balance is settled upon arrival at the Front Desk.'
   )
   const [savedNotice, setSavedNotice] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+
+  // Keep form inputs synchronized when live settings load from MongoDB
+  useEffect(() => {
+    if (systemSettings?.depositRate !== undefined) {
+      setDepositRate(String(systemSettings.depositRate))
+    }
+    if (systemSettings?.checkInTime) {
+      setCheckInTime(systemSettings.checkInTime)
+    }
+    if (systemSettings?.checkOutTime) {
+      setCheckOutTime(systemSettings.checkOutTime)
+    }
+    if (systemSettings?.policyNotes) {
+      setPolicyNotes(systemSettings.policyNotes)
+    }
+  }, [
+    systemSettings?.depositRate,
+    systemSettings?.checkInTime,
+    systemSettings?.checkOutTime,
+    systemSettings?.policyNotes,
+  ])
 
   // Handle Restore Defaults
   const handleRestoreDefaults = () => {
-    setDepositRate(30)
+    setDepositRate('30')
     setCheckInTime('14:00')
     setCheckOutTime('11:00')
     setPolicyNotes(
@@ -164,32 +186,87 @@ export default function HotelSettings({
     showToast({
       type: 'info',
       title: 'Defaults Restored',
-      message: 'Default policy presets loaded.',
+      message: 'Default policy presets loaded. Click Save Policy Settings to persist.',
     })
   }
 
-  const handleSubmit = (e) => {
+  const handleDepositRateChange = (e) => {
+    const raw = e.target.value
+    if (raw === '') {
+      setDepositRate('')
+      return
+    }
+    const digitsOnly = raw.replace(/\D/g, '')
+    if (!digitsOnly) {
+      setDepositRate('')
+      return
+    }
+    const parsed = parseInt(digitsOnly, 10)
+    if (parsed > 100) {
+      setDepositRate('100')
+      return
+    }
+    setDepositRate(String(parsed))
+  }
+
+  const handleDepositRateBlur = () => {
+    const num = parseInt(depositRate, 10)
+    if (isNaN(num) || num < 1) {
+      setDepositRate('1')
+    } else if (num > 100) {
+      setDepositRate('100')
+    } else {
+      setDepositRate(String(num))
+    }
+  }
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    onSaveSettings({
-      taxRate: 0,
-      depositRate: Number(depositRate),
-      checkInTime,
-      checkOutTime,
-      policyNotes,
-    })
-    setSavedNotice(true)
-    showToast({
-      type: 'success',
-      title: 'Hotel Policies Saved',
-      message: `Online deposit split set to ${depositRate}%.`,
-    })
-    setTimeout(() => setSavedNotice(false), 3000)
+    const rateNum = Number(depositRate)
+    if (!Number.isFinite(rateNum) || rateNum < 1 || rateNum > 100) {
+      showToast({
+        type: 'error',
+        title: 'Invalid Deposit Split',
+        message: 'Online Advance Split (%) must be between 1 and 100.',
+      })
+      return
+    }
+
+    const normalizedRate = Math.round(rateNum)
+    try {
+      setIsSaving(true)
+      await onSaveSettings({
+        taxRate: 0,
+        depositRate: normalizedRate,
+        checkInTime,
+        checkOutTime,
+        policyNotes,
+      })
+      setDepositRate(String(normalizedRate))
+      setSavedNotice(true)
+      showToast({
+        type: 'success',
+        title: 'Hotel Policies Saved',
+        message: `Online deposit split saved to database (${normalizedRate}%).`,
+      })
+      setTimeout(() => setSavedNotice(false), 3000)
+    } catch (err) {
+      showToast({
+        type: 'error',
+        title: 'Save Failed',
+        message: err?.message || 'Could not save hotel settings to server.',
+      })
+    } finally {
+      setIsSaving(false)
+    }
   }
 
-  // Dynamic preview calculations based on current inputs
+  // Dynamic preview calculations strictly bounded to 0..100%
+  const clampedDepositRate = Math.min(100, Math.max(0, Number(depositRate) || 0))
+  const remainingPercent = Math.max(0, 100 - clampedDepositRate)
   const sampleSuitePrice = 100000
   const sampleTotal = sampleSuitePrice
-  const sampleAdvance = Math.round(sampleTotal * (Number(depositRate) / 100))
+  const sampleAdvance = Math.round(sampleTotal * (clampedDepositRate / 100))
   const sampleBalance = sampleTotal - sampleAdvance
 
   return (
@@ -247,18 +324,18 @@ export default function HotelSettings({
               </label>
               <div className="flex items-center gap-2">
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
                   required
-                  min="0"
-                  max="100"
-                  step="1"
                   value={depositRate}
-                  onChange={(e) => setDepositRate(e.target.value)}
+                  onChange={handleDepositRateChange}
+                  onBlur={handleDepositRateBlur}
+                  placeholder="30"
                   className="w-32 px-3 py-2 bg-white border border-slate-300 rounded-[2px] text-slate-900 font-bold text-sm focus:outline-none focus:border-slate-900"
                 />
                 <span className="text-slate-500 text-sm font-bold">%</span>
                 <span className="text-[11px] text-slate-500 ml-2">
-                  (Remaining: <strong className="text-slate-900">{100 - Number(depositRate)}%</strong> at Front Desk)
+                  (Remaining: <strong className="text-slate-900">{remainingPercent}%</strong> at Front Desk)
                 </span>
               </div>
             </div>
@@ -268,8 +345,8 @@ export default function HotelSettings({
               <strong className="text-slate-900 block text-[10px] uppercase tracking-wider">
                 Payment Distribution on PKR {sampleTotal.toLocaleString()}:
               </strong>
-              <div>Paid Online via Safepay ({depositRate}%): <strong className="text-emerald-900">PKR {sampleAdvance.toLocaleString()}</strong></div>
-              <div>Due at Front Desk ({100 - Number(depositRate)}%): <strong className="text-slate-900">PKR {sampleBalance.toLocaleString()}</strong></div>
+              <div>Paid Online via Safepay ({clampedDepositRate}%): <strong className="text-emerald-900">PKR {sampleAdvance.toLocaleString()}</strong></div>
+              <div>Due at Front Desk ({remainingPercent}%): <strong className="text-slate-900">PKR {sampleBalance.toLocaleString()}</strong></div>
             </div>
           </div>
 
@@ -305,9 +382,10 @@ export default function HotelSettings({
           </div>
           <button
             type="submit"
-            className="px-6 py-3 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-bold uppercase tracking-wider rounded-[2px] transition-colors cursor-pointer"
+            disabled={isSaving}
+            className="px-6 py-3 bg-[#0E1201] hover:bg-slate-900 disabled:opacity-60 text-[#FFF0CA] font-bold uppercase tracking-wider rounded-[2px] transition-colors cursor-pointer"
           >
-            Save Policy Settings →
+            {isSaving ? 'Saving Policy...' : 'Save Policy Settings →'}
           </button>
         </div>
       </form>

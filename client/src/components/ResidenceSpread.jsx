@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AnimatedButton from './AnimatedButton'
 import { getOptimizedImageUrl, getResponsiveSrcSet } from '../utils/cloudinary'
+import { useHotelData } from '../context/HotelDataContext'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -94,6 +95,8 @@ function CarouselSlide({ photo, residenceName, isEager }) {
 }
 
 export default function ResidenceSpread({ residence, index, onReserve, onOpenSpecs }) {
+  const { systemSettings } = useHotelData()
+  const depositRate = systemSettings?.depositRate ?? 30
   const containerRef = useRef(null)
   const insetImgRef = useRef(null)
 
@@ -382,7 +385,7 @@ export default function ResidenceSpread({ residence, index, onReserve, onOpenSpe
                 <span className="text-xs text-slate-500 font-normal">/ Night</span>
               </div>
               <span className="text-[10px] tracking-[0.14em] sm:tracking-[0.18em] text-emerald-800 font-semibold uppercase block mt-0.5">
-                30% Deposit (PKR {Math.round(residence.nightlyRate * 0.3).toLocaleString()})
+                {depositRate}% Deposit (PKR {Math.round(residence.nightlyRate * (depositRate / 100)).toLocaleString()})
               </span>
             </div>
 

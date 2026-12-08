@@ -125,8 +125,10 @@ async function createCheckoutSession(req, res) {
     booking.status = 'AWAITING_PAYMENT'
     await booking.save()
 
-    // 4. Calculate exact 30% advance deposit from server snapshot
-    const advanceAmount = booking.pricingSnapshot?.advanceAmount || Math.round(booking.pricingSnapshot.totalAmount * 0.3)
+    // 4. Read exact online advance deposit from server pricing snapshot
+    const advanceAmount =
+      booking.pricingSnapshot?.advanceAmount ??
+      Math.round(booking.pricingSnapshot.totalAmount * ((booking.pricingSnapshot?.advancePercent ?? 30) / 100))
     const currency = booking.pricingSnapshot?.currency || 'PKR'
 
     // 5. Initiate Order Token with Safepay Sandbox API (or generate deterministic simulator token)

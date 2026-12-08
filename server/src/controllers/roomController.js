@@ -68,8 +68,8 @@ async function getAllRooms(req, res) {
       })
     }
 
-    // 2. Otherwise return all published inventory
-    const query = { isPublished: true }
+    // 2. Otherwise return all published, non-maintenance inventory
+    const query = { isPublished: true, status: { $ne: 'MAINTENANCE' } }
     if (category && category !== 'all') {
       query.roomType = category.toLowerCase()
     }
