@@ -50,7 +50,7 @@ const activityLogSchema = new mongoose.Schema(
     },
     targetModel: {
       type: String,
-      enum: ['Booking', 'Room', 'Payment', 'User', 'System'],
+      enum: ['Booking', 'Room', 'Payment', 'User', 'HotelSettings', 'System'],
       default: 'System',
     },
     targetId: {

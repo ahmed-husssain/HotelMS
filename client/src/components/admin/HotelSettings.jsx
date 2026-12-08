@@ -309,9 +309,6 @@ export default function HotelSettings({
               <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
                 Payment Guarantee
               </span>
-              <span className="px-2 py-0.5 bg-blue-100 text-blue-950 text-[10px] font-bold rounded">
-                Default: 30% / 70%
-              </span>
             </div>
 
             <h4 className="font-serif-grand text-lg text-slate-900">
