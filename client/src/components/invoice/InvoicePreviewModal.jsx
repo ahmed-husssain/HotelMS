@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import BrandLogo from '../BrandLogo'
 import { downloadBookingInvoice } from '../../services/api'
+import { useHotelData } from '../../context/HotelDataContext'
 
 /**
  * InvoicePreviewModal — Publication-Grade Luxury Hotel Tax Document
@@ -15,6 +16,7 @@ import { downloadBookingInvoice } from '../../services/api'
 export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalInvoice = false, type }) {
   const invoiceRef = useRef(null)
   const [isDownloading, setIsDownloading] = useState(false)
+  const { systemSettings } = useHotelData()
 
   // Body scroll lock effect
   useEffect(() => {
@@ -75,7 +77,8 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
   const diningTotal = (booking.diningOrders || []).reduce((sum, item) => sum + (item.price || 0), 0)
   const netSubtotal = suiteSubtotal + addonsTotal + diningTotal
   const totalAmount = netSubtotal
-  const advancePaid = booking.advance || Math.round(totalAmount * 0.3)
+  const depositRate = booking.advancePercent || booking.pricingSnapshot?.advancePercent || systemSettings?.depositRate || 30
+  const advancePaid = booking.advance || Math.round((totalAmount * depositRate) / 100)
   const balanceDue = isFinal ? 0 : Math.max(0, totalAmount - advancePaid)
 
   const bookingRef = String(booking.bookingRef || 'ST-301-6077')
@@ -364,7 +367,7 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
                 <span className="font-mono">PKR {(totalAmount || 0).toLocaleString()}</span>
               </div>
               <div className="flex justify-between items-center text-emerald-800 font-semibold bg-emerald-50 px-3 py-2 rounded border border-emerald-200 text-xs sm:text-sm">
-                <span>30% Advance Deposit Paid:</span>
+                <span>{depositRate}% Advance Deposit Paid:</span>
                 <span className="font-mono font-bold">- PKR {(advancePaid || 0).toLocaleString()}</span>
               </div>
               <div className="flex justify-between items-center font-bold pt-1 text-xs sm:text-sm">
@@ -381,7 +384,7 @@ export default function InvoicePreviewModal({ isOpen, onClose, booking, isFinalI
           {/* Verification Notice */}
           <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 text-[11px] text-slate-600 leading-relaxed">
             <strong className="text-emerald-800 block mb-0.5">
-              [ Confirmed Reservation ] &bull; 30% Advance Deposit Verified
+              [ Confirmed Reservation ] &bull; {depositRate}% Advance Deposit Verified
             </strong>
             Official Stayza Booking Receipt. Please present this booking reference or valid CNIC/Passport upon arrival at the Front Desk.
           </div>

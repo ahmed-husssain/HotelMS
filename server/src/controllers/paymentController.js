@@ -170,7 +170,7 @@ async function createCheckoutSession(req, res) {
 
     res.status(200).json({
       success: true,
-      message: 'Safepay 30% advance checkout session initiated',
+      message: `Safepay ${booking.pricingSnapshot?.advancePercent ?? 30}% advance checkout session initiated`,
       data: {
         bookingReference: booking.bookingReference,
         suiteName: booking.room?.name || 'Luxury Suite',
@@ -257,7 +257,7 @@ async function verifyCheckoutSession(req, res) {
         safepayReference: safepayRef,
         safepaySignature: `sig_${crypto.randomBytes(8).toString('hex')}`,
         receiptNumber,
-        notes: `30% Advance Deposit paid online via Safepay Sandbox (Suite ${booking.roomNumber})`,
+        notes: `${booking.pricingSnapshot?.advancePercent ?? 30}% Advance Deposit paid online via Safepay Sandbox (Suite ${booking.roomNumber})`,
       })
     }
 

@@ -4,6 +4,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import { useHotelData } from '../context/HotelDataContext'
 
 const Estate3DGallery = lazy(() => import('../components/Estate3DGallery'))
 
@@ -205,6 +206,8 @@ function CasaMomoWordReveal({ text, className = '' }) {
 export default function EstatePage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { systemSettings } = useHotelData()
+  const depositRate = systemSettings?.depositRate ?? 30
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
   )
@@ -770,7 +773,7 @@ export default function EstatePage() {
               to="/reserve"
               className="w-full sm:w-auto px-8 py-4 border border-slate-700 text-[#FAF8F5] font-bold uppercase tracking-wider rounded-[2px] hover:bg-slate-900 transition-colors min-h-[44px] flex items-center justify-center gap-2"
             >
-              <span>Book a Stay (30% Deposit)</span>
+              <span>Book a Stay ({depositRate}% Deposit)</span>
               <CasaMomoArrow className="text-white" />
             </Link>
           </div>

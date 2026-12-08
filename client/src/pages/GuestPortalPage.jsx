@@ -356,7 +356,7 @@ export default function GuestPortalPage() {
   const [searchParams] = useSearchParams()
   const initialRef = searchParams.get('ref') || ''
   const { currentUser, logout } = useAuth()
-  const { requestGuestService, arrivals, rooms } = useHotelData()
+  const { requestGuestService, arrivals, rooms, systemSettings } = useHotelData()
   const { toast } = useToast()
 
   // Navigation & View State
@@ -644,6 +644,8 @@ export default function GuestPortalPage() {
   const [reviewComment, setReviewComment] = useState('')
   const [reviewSubmitted, setReviewSubmitted] = useState(false)
 
+  const depositRate = currentBooking.advancePercent || currentBooking.pricingSnapshot?.advancePercent || systemSettings?.depositRate || 30
+
   // Financial Calculations (only DELIVERED services are billed)
   const financials = useMemo(() => {
     const roomRate = currentBooking.residence?.nightlyRate || 110000
@@ -652,7 +654,7 @@ export default function GuestPortalPage() {
     const servicesTotal = deliveredServices.reduce((sum, item) => sum + (item.price || 0), 0)
     const netSubtotal = roomSubtotal + servicesTotal
     const totalStayAmount = netSubtotal
-    const advancePaid = Math.round((roomSubtotal + currentBooking.initialServices.reduce((s, i) => s + i.price, 0)) * 0.3)
+    const advancePaid = Math.round(((roomSubtotal + currentBooking.initialServices.reduce((s, i) => s + i.price, 0)) * depositRate) / 100)
     const balanceDue = Math.max(0, totalStayAmount - advancePaid)
 
     return {
@@ -662,7 +664,7 @@ export default function GuestPortalPage() {
       advancePaid,
       balanceDue,
     }
-  }, [currentBooking, orderedServices])
+  }, [currentBooking, orderedServices, depositRate])
 
   // Formatted booking payload for Invoice Preview
   const invoiceBookingData = useMemo(() => {
@@ -3493,7 +3495,7 @@ export default function GuestPortalPage() {
 
                   <div className="pt-1 border-t border-slate-100 space-y-2">
                     <div className="flex justify-between text-emerald-800 font-bold text-xs">
-                      <span>Advance Deposit Paid (30% via Safepay)</span>
+                      <span>Advance Deposit Paid ({depositRate}% via Safepay)</span>
                       <span className="font-mono">- PKR {financials.advancePaid.toLocaleString()}</span>
                     </div>
 

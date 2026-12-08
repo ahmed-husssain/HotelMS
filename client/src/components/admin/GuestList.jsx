@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { fetchAdminGuests } from '../../services/api'
 import { useToast } from '../../context/ToastContext'
+import { useHotelData } from '../../context/HotelDataContext'
 
 const STAY_FILTERS = [
   { id: 'ALL', label: 'All Guests' },
@@ -53,6 +54,8 @@ function formatStayDate(val, fallback) {
 
 export default function GuestList() {
   const { showToast } = useToast()
+  const { systemSettings } = useHotelData()
+  const defaultDepositRate = systemSettings?.depositRate ?? 30
   const [guests, setGuests] = useState([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
@@ -408,8 +411,10 @@ export default function GuestList() {
 
                 {/* Financial Split */}
                 {(() => {
+                  const advPct = selectedGuest.advancePercent || defaultDepositRate
+                  const balPct = Math.max(0, 100 - advPct)
                   const total = Number(selectedGuest.totalStayAmount ?? 0)
-                  const paid = Number(selectedGuest.advancePaid ?? Math.round(total * 0.3))
+                  const paid = Number(selectedGuest.advancePaid ?? Math.round((total * advPct) / 100))
                   const due = selectedGuest.balanceDue && Number(selectedGuest.balanceDue) > 0
                     ? Number(selectedGuest.balanceDue)
                     : Math.max(0, total - paid)
@@ -422,13 +427,13 @@ export default function GuestList() {
                         </strong>
                       </div>
                       <div className="px-3 py-3">
-                        <span className="text-[9px] uppercase tracking-wider text-emerald-800 block">30% Paid Online</span>
+                        <span className="text-[9px] uppercase tracking-wider text-emerald-800 block">{advPct}% Paid Online</span>
                         <strong className="text-emerald-900 text-xs sm:text-sm block mt-0.5">
                           PKR {paid.toLocaleString()}
                         </strong>
                       </div>
                       <div className="px-3 py-3">
-                        <span className="text-[9px] uppercase tracking-wider text-amber-800 block">70% Due At Desk</span>
+                        <span className="text-[9px] uppercase tracking-wider text-amber-800 block">{balPct}% Due At Desk</span>
                         <strong className="text-amber-950 text-xs sm:text-sm block mt-0.5">
                           PKR {due.toLocaleString()}
                         </strong>

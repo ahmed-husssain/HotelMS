@@ -815,7 +815,7 @@ export function HotelDataProvider({ children }) {
       eta: '14:00 PKT',
       safepayRef: bookingData.safepayRef,
       bookingRef: cleanBookingRef,
-      status: 'Deposit Confirmed (30%)',
+      status: `Deposit Confirmed (${systemSettings?.depositRate ?? 30}%)`,
       advancePaid: bookingData.advance,
       totalValuation: bookingData.total,
       nights: bookingData.nights,
@@ -1089,7 +1089,7 @@ export function HotelDataProvider({ children }) {
     addAuditLog(
       'NO_SHOW_RECORDED',
       'PMS',
-      `Guest ${arrival?.guest || 'Guest'} marked NO-SHOW for reservation ${bookingRef}. Suite ${targetRoomNumber || 'N/A'} released to AVAILABLE. 30% advance deposit retained.`,
+      `Guest ${arrival?.guest || 'Guest'} marked NO-SHOW for reservation ${bookingRef}. Suite ${targetRoomNumber || 'N/A'} released to AVAILABLE. ${systemSettings?.depositRate ?? 30}% advance deposit retained.`,
       actorName
     )
 

@@ -264,7 +264,8 @@ async function sendBookingConfirmationEmail(booking, payment, meta = {}) {
       : 'Flexible'
 
     const totalAmount = booking.pricingSnapshot?.totalAmount || 0
-    const advancePaid = booking.pricingSnapshot?.advancePaid || booking.pricingSnapshot?.advanceAmount || Math.round(totalAmount * 0.3)
+    const advancePct = booking.pricingSnapshot?.advancePercent ?? 30
+    const advancePaid = booking.pricingSnapshot?.advancePaid || booking.pricingSnapshot?.advanceAmount || Math.round((totalAmount * advancePct) / 100)
     const balanceDue = booking.pricingSnapshot?.balanceDue || Math.max(0, totalAmount - advancePaid)
 
     const contentHtml = `
@@ -276,7 +277,7 @@ async function sendBookingConfirmationEmail(booking, payment, meta = {}) {
       </h2>
       <p style="margin: 0 0 16px 0;">Dear ${guestName},</p>
       <p style="margin: 0 0 20px 0;">
-        Thank you for booking with Stayza. We have received your 30% advance deposit payment via Safepay. Your room is reserved and guaranteed.
+        Thank you for booking with Stayza. We have received your ${advancePct}% advance deposit payment via Safepay. Your room is reserved and guaranteed.
       </p>
 
       <table width="100%" cellpadding="8" cellspacing="0" style="background-color: #FAF8F5; border: 1px solid #E2E8F0; border-radius: 6px; margin-bottom: 20px; font-size: 13px;">
@@ -309,7 +310,7 @@ async function sendBookingConfirmationEmail(booking, payment, meta = {}) {
             <td style="text-align: right; font-weight: 700; color: #0F172A;">PKR ${totalAmount.toLocaleString()}</td>
           </tr>
           <tr>
-            <td style="color: #065F46; font-weight: 600;">30% Advance Deposit Paid (Safepay):</td>
+            <td style="color: #065F46; font-weight: 600;">${advancePct}% Advance Deposit Paid (Safepay):</td>
             <td style="text-align: right; color: #065F46; font-weight: 700;">- PKR ${advancePaid.toLocaleString()}</td>
           </tr>
           <tr>
@@ -345,7 +346,7 @@ async function sendBookingConfirmationEmail(booking, payment, meta = {}) {
     `
 
     const html = wrapEmailLayout({
-      preheader: `Reservation Confirmed for Suite ${booking.roomNumber}. 30% advance deposit received.`,
+      preheader: `Reservation Confirmed for Suite ${booking.roomNumber}. ${advancePct}% advance deposit received.`,
       contentHtml,
     })
 

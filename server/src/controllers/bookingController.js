@@ -372,7 +372,7 @@ async function confirmBooking(req, res) {
       idempotencyKey,
       safepayReference: safepayReference || `DEMO-${Date.now()}`,
       receiptNumber,
-      notes: notes || 'Online 30% advance reservation deposit',
+      notes: notes || `Online ${booking.pricingSnapshot?.advancePercent ?? 30}% advance reservation deposit`,
       paidAt: new Date(),
     })
 
@@ -400,7 +400,7 @@ async function confirmBooking(req, res) {
 
     res.status(200).json({
       success: true,
-      message: 'Reservation confirmed successfully with 30% advance deposit',
+      message: `Reservation confirmed successfully with ${booking.pricingSnapshot?.advancePercent ?? 30}% advance deposit`,
       data: {
         booking,
         receiptNumber,

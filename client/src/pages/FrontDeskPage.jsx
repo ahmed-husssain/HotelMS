@@ -740,7 +740,7 @@ export default function FrontDeskPage() {
                 </div>
               )}
               <div className="flex justify-between items-center border-t border-slate-100 pt-2">
-                <span className="text-slate-500 uppercase">30% Advance Deposit</span>
+                <span className="text-slate-500 uppercase">{noShowArrival.advancePercent || systemSettings?.depositRate || 30}% Advance Deposit</span>
                 <span className="font-bold text-slate-900 font-mono">
                   PKR {Number(noShowArrival.advancePaid || 0).toLocaleString()}
                 </span>

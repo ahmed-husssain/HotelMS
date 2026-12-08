@@ -39,10 +39,14 @@ export default function NavMenu({
       : `${currentUser?.role || 'Staff'} Staff`)
 
   let availableSuitesCount = null
+  let depositRate = 30
   try {
     const hotelData = useHotelData()
     if (hotelData?.rooms) {
       availableSuitesCount = hotelData.rooms.filter((r) => r.status === 'AVAILABLE').length
+    }
+    if (hotelData?.systemSettings?.depositRate != null) {
+      depositRate = hotelData.systemSettings.depositRate
     }
   } catch (e) {}
   return (
@@ -157,7 +161,7 @@ export default function NavMenu({
                 }}
                 className="w-full py-3.5 px-5 bg-slate-900 text-[#FAF8F5] text-xs font-mono uppercase tracking-[0.25em] font-semibold hover:bg-emerald-950 transition-colors flex items-center justify-between cursor-pointer active:scale-[0.98] shadow-md min-h-[44px]"
               >
-                <span>Reserve a Suite (30% Deposit)</span>
+                <span>Reserve a Suite ({depositRate}% Deposit)</span>
                 <span>&rarr;</span>
               </button>
             </div>

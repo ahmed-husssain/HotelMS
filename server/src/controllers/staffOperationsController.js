@@ -105,7 +105,8 @@ async function getDashboard(req, res) {
       tier: b.room?.tier || 'LUXURY SUITE',
       eta: '14:00 PKT',
       safepayRef: b.safepayRef || 'SPF-ONLINE',
-      status: 'Deposit Confirmed (30%)',
+      status: `Deposit Confirmed (${b.pricingSnapshot?.advancePercent ?? 30}%)`,
+      advancePercent: b.pricingSnapshot?.advancePercent ?? 30,
       advancePaid: b.pricingSnapshot?.advanceAmount || 0,
       totalValuation: b.pricingSnapshot?.totalAmount || 0,
       balanceDue: b.pricingSnapshot?.balanceDue || 0,
@@ -676,7 +677,7 @@ async function markNoShow(req, res) {
       actorName: req.user?.name || actorName || 'Front Desk',
       action: 'NO_SHOW_RECORDED',
       category: 'PMS_FRONT_DESK',
-      details: `Guest ${booking.guestDetails?.name || 'Guest'} marked NO-SHOW for ${booking.bookingReference}. Suite ${booking.roomNumber} released to AVAILABLE. 30% deposit retained.`,
+      details: `Guest ${booking.guestDetails?.name || 'Guest'} marked NO-SHOW for ${booking.bookingReference}. Suite ${booking.roomNumber} released to AVAILABLE. ${booking.pricingSnapshot?.advancePercent ?? 30}% deposit retained.`,
       targetModel: 'Booking',
       targetId: booking._id,
     })

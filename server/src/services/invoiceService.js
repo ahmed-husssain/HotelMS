@@ -167,12 +167,14 @@ function buildPDFDocument(booking, payments = []) {
   const leftX = 55
   doc.fontSize(8).font('Helvetica-Bold').fillColor(mutedColor)
     .text('PAYMENT VERIFICATION', leftX, currentY + 12, { characterSpacing: 0.5 })
+  const advPct = booking.pricingSnapshot?.advancePercent ?? 30
+  const balPct = Math.max(0, 100 - advPct)
   doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText)
-    .text('30% Advance Deposit Verified via Safepay Online', leftX, currentY + 26)
+    .text(`${advPct}% Advance Deposit Verified via Safepay Online`, leftX, currentY + 26)
   doc.fontSize(8).font('Helvetica').fillColor(mutedColor)
     .text(`Online Receipt Ref: ${receiptNumber}`, leftX, currentY + 40)
   doc.fontSize(7.5).font('Helvetica').fillColor(lightMuted)
-    .text('Remaining 70% balance is payable upon check-in at the Front Desk via Cash or Card POS.', leftX, currentY + 56, { width: 220, lineGap: 2 })
+    .text(`Remaining ${balPct}% balance is payable upon check-in at the Front Desk via Cash or Card POS.`, leftX, currentY + 56, { width: 220, lineGap: 2 })
 
   // Right Section of Card: Financial Calculations
   const sumLabelX = 295
@@ -185,7 +187,7 @@ function buildPDFDocument(booking, payments = []) {
   const advanceAmount =
     booking.pricingSnapshot?.advancePaid ??
     booking.pricingSnapshot?.advanceAmount ??
-    Math.round(totalAmount * 0.3)
+    Math.round((totalAmount * advPct) / 100)
   const balanceDue = isFullySettled
     ? 0
     : (booking.pricingSnapshot?.balanceDue ?? Math.max(0, totalAmount - advanceAmount))
@@ -224,7 +226,7 @@ function buildPDFDocument(booking, payments = []) {
   currentY += cardH + 14
   doc.roundedRect(40, currentY, 515, 48, 3).fillAndStroke('#FFFFFF', borderColor)
   doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText)
-    .text('[ CONFIRMED RESERVATION ] • 30% Advance Deposit Verified', 55, currentY + 11)
+    .text(`[ CONFIRMED RESERVATION ] • ${advPct}% Advance Deposit Verified`, 55, currentY + 11)
   doc.fontSize(7.5).font('Helvetica').fillColor(mutedColor)
     .text('Official Stayza Hospitality Reservation Folio. Please present this booking reference or valid CNIC/Passport upon arrival at the Front Desk.', 55, currentY + 24, { width: 485, lineGap: 1.5 })
 

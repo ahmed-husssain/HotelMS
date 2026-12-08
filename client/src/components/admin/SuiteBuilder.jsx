@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import RoomsCarousel from '../RoomsCarousel'
+import { useHotelData } from '../../context/HotelDataContext'
 
 const ALL_SUITE_AMENITIES = [
   '24/7 Dedicated Butler Service',
@@ -92,6 +93,8 @@ export default function SuiteBuilder({
   isCompressingImage,
   handleImageFileChange,
 }) {
+  const { systemSettings } = useHotelData()
+  const depositRate = systemSettings?.depositRate ?? 30
   const [previewTab, setPreviewTab] = useState('card') // 'card' | 'detail'
   const [detailSlideIdx, setDetailSlideIdx] = useState(0)
   const [amenityQuery, setAmenityQuery] = useState('')
@@ -763,10 +766,10 @@ export default function SuiteBuilder({
                 <div className="px-5 py-3.5 bg-white border-t border-slate-200 flex items-center justify-between gap-3">
                   <div>
                     <span className="text-[9px] font-mono uppercase tracking-wider text-slate-400 block">
-                      30% Safepay Online Deposit
+                      {depositRate}% Safepay Online Deposit
                     </span>
                     <span className="text-sm font-mono font-bold text-slate-900">
-                      PKR {Math.round(previewRate * 0.3).toLocaleString()}
+                      PKR {Math.round((previewRate * depositRate) / 100).toLocaleString()}
                     </span>
                     <span className="text-[11px] font-mono text-slate-400 ml-1">
                       / total PKR {previewRate.toLocaleString()}

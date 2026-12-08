@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { sendStaffBookingReceipt } from '../../services/api'
+import { useHotelData } from '../../context/HotelDataContext'
 
 function formatStayDate(dateVal, fallback = 'Today') {
   if (!dateVal) return fallback
@@ -17,6 +18,8 @@ export default function ArrivalsList({
   onMarkNoShow,
   searchQuery = '',
 }) {
+  const { systemSettings } = useHotelData()
+  const defaultDepositRate = systemSettings?.depositRate ?? 30
   const q = searchQuery.toLowerCase().trim()
 
   const filteredArrivals = arrivals.filter((arr) => {
@@ -137,7 +140,8 @@ export default function ArrivalsList({
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {filteredArrivals.map((arr) => {
-                    const total = arr.totalValuation || (arr.advancePaid ? Math.round(arr.advancePaid / 0.3) : 0)
+                    const advPct = arr.advancePercent || defaultDepositRate
+                    const total = arr.totalValuation || (arr.advancePaid && advPct > 0 ? Math.round((arr.advancePaid * 100) / advPct) : 0)
                     const balanceDue = total > arr.advancePaid ? total - arr.advancePaid : 0
                     const checkOutEnd = arr.checkOutDate ? new Date(arr.checkOutDate) : null
                     if (checkOutEnd) checkOutEnd.setHours(23, 59, 59, 999)
@@ -189,7 +193,7 @@ export default function ArrivalsList({
                           <span className="font-bold text-emerald-950 block">
                             PKR {arr.advancePaid?.toLocaleString()}
                           </span>
-                          <span className="text-[10px] text-slate-400">Safepay 30% Verified</span>
+                          <span className="text-[10px] text-slate-400">Safepay {advPct}% Verified</span>
                         </td>
                         <td className="py-4 px-4">
                           <span className="font-bold text-slate-900">
@@ -208,7 +212,7 @@ export default function ArrivalsList({
                                   ? 'bg-emerald-100 text-emerald-950 border-emerald-300 font-bold cursor-default'
                                   : 'bg-white hover:bg-emerald-50 text-slate-700 border-slate-200 cursor-pointer'
                               }`}
-                              title="Email official 30% advance deposit receipt PDF to guest"
+                              title={`Email official ${advPct}% advance deposit receipt PDF to guest`}
                             >
                               <span>✉</span>
                               <span>
@@ -248,7 +252,8 @@ export default function ArrivalsList({
             {/* Mobile View (<768px): Touch-Friendly Arrival Cards */}
             <div className="md:hidden divide-y divide-slate-100 p-3.5 space-y-4">
               {filteredArrivals.map((arr) => {
-                const total = arr.totalValuation || (arr.advancePaid ? Math.round(arr.advancePaid / 0.3) : 0)
+                const advPct = arr.advancePercent || defaultDepositRate
+                const total = arr.totalValuation || (arr.advancePaid && advPct > 0 ? Math.round((arr.advancePaid * 100) / advPct) : 0)
                 const balanceDue = total > arr.advancePaid ? total - arr.advancePaid : 0
                 const r = rooms.find((rm) => rm.roomNumber === arr.roomNumber)
 
@@ -301,7 +306,7 @@ export default function ArrivalsList({
                     {/* Financial Summary */}
                     <div className="grid grid-cols-2 gap-2 text-xs font-mono">
                       <div className="p-2 bg-emerald-50/70 border border-emerald-200/80 rounded-[2px]">
-                        <span className="text-[10px] text-emerald-800 uppercase block font-semibold">30% Advance (Paid)</span>
+                        <span className="text-[10px] text-emerald-800 uppercase block font-semibold">{advPct}% Advance (Paid)</span>
                         <strong className="text-emerald-950 font-bold text-sm block">PKR {arr.advancePaid?.toLocaleString()}</strong>
                       </div>
                       <div className="p-2 bg-slate-100/80 border border-slate-200 rounded-[2px]">

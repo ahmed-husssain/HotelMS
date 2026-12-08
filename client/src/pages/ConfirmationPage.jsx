@@ -3,10 +3,12 @@ import { Link, useLocation } from 'react-router-dom'
 import BrandLogo from '../components/BrandLogo'
 import InvoicePreviewModal from '../components/invoice/InvoicePreviewModal'
 import { useAuth } from '../context/AuthContext'
+import { useHotelData } from '../context/HotelDataContext'
 
 export default function ConfirmationPage() {
   const location = useLocation()
   const { currentUser } = useAuth()
+  const { systemSettings } = useHotelData()
   const [isInvoiceOpen, setIsInvoiceOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const rawBooking = location.state?.booking || null
@@ -129,7 +131,7 @@ export default function ConfirmationPage() {
               </span>
             </div>
             <div className="flex justify-between text-emerald-900 font-bold border-t border-slate-200 pt-1.5">
-              <span>30% Deposit Paid Online:</span>
+              <span>{booking.advancePercent || booking.pricingSnapshot?.advancePercent || systemSettings?.depositRate || 30}% Deposit Paid Online:</span>
               <span>PKR {booking.advance.toLocaleString()}</span>
             </div>
             <div className="flex justify-between text-slate-600">

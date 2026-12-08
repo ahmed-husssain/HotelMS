@@ -18,7 +18,10 @@ export default function AnalyticsReport({ rooms = [] }) {
     arrivals = [],
     selectedLocation: selectedBranch = 'all',
     setSelectedLocation: setSelectedBranch,
+    systemSettings,
   } = useHotelData()
+  const depositRate = systemSettings?.depositRate ?? 30
+  const balanceRate = Math.max(0, 100 - depositRate)
   const [analytics, setAnalytics] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -345,7 +348,7 @@ export default function AnalyticsReport({ rooms = [] }) {
           <div>
             <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold">Deposit Rule</div>
             <div className="font-mono text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">
-              30% / 70%
+              {depositRate}% / {balanceRate}%
             </div>
           </div>
         </div>
@@ -771,7 +774,7 @@ export default function AnalyticsReport({ rooms = [] }) {
           <div className="space-y-3 text-xs font-mono">
             <div className="p-3 bg-slate-50 border border-slate-100 rounded-[2px] flex items-center justify-between">
               <div>
-                <span className="text-slate-900 font-bold block">Safepay Online (30% Advance)</span>
+                <span className="text-slate-900 font-bold block">Safepay Online ({depositRate}% Advance)</span>
               </div>
               <strong className="text-emerald-900 font-bold">
                 PKR {(channels.safepayOnline || 0).toLocaleString()}
