@@ -561,7 +561,8 @@ export default function RoomPricing({
   // Inline Maintenance Toggle
   const handleToggleMaintenanceMode = async (room) => {
     try {
-      await onToggleMaintenance(room.roomNumber)
+      const ok = await onToggleMaintenance(room.roomNumber)
+      if (ok === false) return
       const nextMode = room.status === 'MAINTENANCE' ? 'Ready for Guests' : 'Under Maintenance'
       showToast({
         type: 'info',

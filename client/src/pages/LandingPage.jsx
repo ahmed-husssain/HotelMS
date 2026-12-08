@@ -8,15 +8,20 @@ import SplashScreen from '../components/SplashScreen'
 import SuiteSpecsDrawer from '../components/suites/SuiteSpecsDrawer'
 import { RESIDENCES } from '../data/residences'
 import { fetchPublicRooms } from '../services/api'
-import { buildPublicResidences } from '../utils/residenceCatalog'
+import {
+  buildPublicResidences,
+  getCachedPublicRooms,
+  setCachedPublicRooms,
+} from '../utils/residenceCatalog'
 
 // Module-level flag: plays on each fresh page load/reload, avoids replaying on internal SPA back-and-forth
 let hasPlayedSplashThisPageLoad = false
 
 export default function LandingPage() {
   const navigate = useNavigate()
-  const [publicRooms, setPublicRooms] = useState([])
-  const [hasLoadedRemote, setHasLoadedRemote] = useState(false)
+  const [initialCache] = useState(() => getCachedPublicRooms())
+  const [publicRooms, setPublicRooms] = useState(() => initialCache || [])
+  const [hasLoadedRemote, setHasLoadedRemote] = useState(() => Boolean(initialCache))
 
   useEffect(() => {
     let isMounted = true
@@ -25,6 +30,7 @@ export default function LandingPage() {
         if (!isMounted) return
         const list = d?.rooms || d?.data || (Array.isArray(d) ? d : [])
         if (Array.isArray(list)) {
+          setCachedPublicRooms(list)
           setPublicRooms(list)
           setHasLoadedRemote(true)
         }

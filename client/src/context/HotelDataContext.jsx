@@ -342,6 +342,7 @@ export function HotelDataProvider({ children }) {
   const { toast } = useToast()
   const { currentUser } = useAuth()
   const pendingDeliveryIdsRef = useRef(new Set())
+  const mutationSeqRef = useRef(0)
 
   // Keep active OPEN shift staff name aligned with the currently logged-in staff user
   useEffect(() => {
@@ -382,7 +383,10 @@ export function HotelDataProvider({ children }) {
       const isStaff = currentUser && ['receptionist', 'housekeeping', 'admin'].includes(currentUser.role)
       if (!isStaff) return
 
+      const syncStartSeq = mutationSeqRef.current
       const applySyncedRooms = (incomingRooms) => {
+        // Ignore stale poll responses that began before a local mutation (e.g. Lock/Maintenance/Delete)
+        if (mutationSeqRef.current !== syncStartSeq) return
         setRooms((prev) => {
           if (!isInitial && Array.isArray(prev)) {
             incomingRooms.forEach((newRoom) => {
@@ -1456,11 +1460,18 @@ export function HotelDataProvider({ children }) {
     }
   }
 
+  const clearPublicCatalogCache = () => {
+    try {
+      localStorage.removeItem('stayza_public_suites_cache')
+    } catch {}
+  }
+
   /**
    * Action: Create New Luxury Suite (Invoked on /admin)
    * Optimistically prepends room to state and persists to MongoDB Atlas via POST /api/admin/rooms
    */
   const createSuite = async (suiteData, actorName = 'General Manager') => {
+    mutationSeqRef.current += 1
     const formattedRoom = {
       ...suiteData,
       nightlyRate: Number(suiteData.baseNightlyRate || suiteData.nightlyRate),
@@ -1478,6 +1489,7 @@ export function HotelDataProvider({ children }) {
 
     try {
       const res = await createAdminSuite(suiteData)
+      clearPublicCatalogCache()
       if (res?.data) {
         setRooms((prev) =>
           prev.map((r) =>
@@ -1499,6 +1511,7 @@ export function HotelDataProvider({ children }) {
    * Updates state optimistically and persists to MongoDB Atlas via PUT /api/admin/rooms/:id
    */
   const updateSuite = async (roomNumber, updatedData, actorName = 'General Manager') => {
+    mutationSeqRef.current += 1
     setRooms((prev) =>
       prev.map((r) => {
         if (r.roomNumber === roomNumber) {
@@ -1523,6 +1536,7 @@ export function HotelDataProvider({ children }) {
 
     try {
       const res = await updateAdminSuite(roomNumber, updatedData)
+      clearPublicCatalogCache()
       return res?.data
     } catch (err) {
       console.warn('[HotelDataContext.updateSuite] Remote sync warning:', err.message)
@@ -1535,11 +1549,13 @@ export function HotelDataProvider({ children }) {
    * Removes from state optimistically and deletes in MongoDB Atlas via DELETE /api/admin/rooms/:id
    */
   const deleteSuite = async (roomNumber, actorName = 'General Manager') => {
+    mutationSeqRef.current += 1
     const prevRoomsSnapshot = rooms
     setRooms((prev) => prev.filter((r) => r.roomNumber !== roomNumber))
 
     try {
       await deleteAdminSuite(roomNumber)
+      clearPublicCatalogCache()
     } catch (err) {
       if (!isClientOnlyError(err)) {
         setRooms(prevRoomsSnapshot)
@@ -1561,6 +1577,7 @@ export function HotelDataProvider({ children }) {
    * Updates state optimistically and persists to MongoDB Atlas via PATCH /api/admin/rooms/:id/rate
    */
   const updateRoomRate = async (roomNumber, newRate, actorName = 'General Manager') => {
+    mutationSeqRef.current += 1
     const rateNum = Number(newRate)
     setRooms((prev) =>
       prev.map((r) => (r.roomNumber === roomNumber ? { ...r, nightlyRate: rateNum } : r))
@@ -1574,6 +1591,7 @@ export function HotelDataProvider({ children }) {
 
     try {
       await patchAdminRoomRate(roomNumber, rateNum)
+      clearPublicCatalogCache()
     } catch (err) {
       console.warn('[HotelDataContext.updateRoomRate] Remote sync warning:', err.message)
     }
@@ -1585,19 +1603,25 @@ export function HotelDataProvider({ children }) {
    */
   const toggleRoomMaintenance = async (roomNumber, actorName = 'General Manager') => {
     const prevRoomsSnapshot = rooms
-    let nextStatus = 'MAINTENANCE'
+    const targetRoom = rooms.find((r) => r.roomNumber === roomNumber)
+    if (!targetRoom) return false
+
+    const nextStatus = targetRoom.status === 'MAINTENANCE' ? 'AVAILABLE' : 'MAINTENANCE'
+    mutationSeqRef.current += 1
+
     setRooms((prev) =>
-      prev.map((r) => {
-        if (r.roomNumber === roomNumber) {
-          nextStatus = r.status === 'MAINTENANCE' ? 'AVAILABLE' : 'MAINTENANCE'
-          return { ...r, status: nextStatus }
-        }
-        return r
-      })
+      prev.map((r) => (r.roomNumber === roomNumber ? { ...r, status: nextStatus } : r))
     )
 
     try {
-      await patchRoomStatus(roomNumber, { status: nextStatus })
+      const res = await patchRoomStatus(roomNumber, { status: nextStatus })
+      const confirmedStatus = res?.data?.status || nextStatus
+      setRooms((prev) =>
+        prev.map((r) => (r.roomNumber === roomNumber ? { ...r, status: confirmedStatus } : r))
+      )
+      try {
+        localStorage.removeItem('stayza_public_suites_cache')
+      } catch {}
     } catch (err) {
       if (!isClientOnlyError(err)) {
         setRooms(prevRoomsSnapshot)

@@ -1059,7 +1059,7 @@ async function updateHotelSettings(req, res) {
       action: 'SYSTEM_SETTINGS_UPDATE',
       category: 'SETTINGS',
       details: `Updated Online Advance Deposit requirement to ${depositRate}% (Remaining ${100 - depositRate}% at Front Desk).`,
-      targetModel: 'HotelSettings',
+      targetModel: 'System',
       targetId: settings._id.toString(),
     })
 

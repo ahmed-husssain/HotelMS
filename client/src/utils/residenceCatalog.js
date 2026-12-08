@@ -1,5 +1,28 @@
 import { RESIDENCES } from '../data/residences'
 
+const PUBLIC_CACHE_KEY = 'stayza_public_suites_cache'
+
+export function getCachedPublicRooms() {
+  try {
+    const raw = localStorage.getItem(PUBLIC_CACHE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+export function setCachedPublicRooms(list) {
+  try {
+    if (!Array.isArray(list)) return
+    const active = list.filter((lr) => lr && lr.status !== 'MAINTENANCE' && lr.isPublished !== false)
+    localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify(active))
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 /**
  * Merges live MongoDB suites with static presentation metadata (gallery labels, specs).
  * Excludes any suite currently locked under MAINTENANCE or unpublished, and excludes

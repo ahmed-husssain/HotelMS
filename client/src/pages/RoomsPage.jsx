@@ -8,9 +8,12 @@ import SuiteSortDropdown from '../components/suites/SuiteSortDropdown'
 import { RESIDENCES } from '../data/residences'
 import { LOCATIONS } from '../data/locations'
 import { useAuth } from '../context/AuthContext'
-import { useHotelData } from '../context/HotelDataContext'
 import { fetchPublicRooms } from '../services/api'
-import { buildPublicResidences } from '../utils/residenceCatalog'
+import {
+  buildPublicResidences,
+  getCachedPublicRooms,
+  setCachedPublicRooms,
+} from '../utils/residenceCatalog'
 
 /**
  * Curated Architectural Collections by Destination Property
@@ -62,9 +65,10 @@ export default function RoomsPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { currentUser } = useAuth()
-  const { rooms: contextRooms = [] } = useHotelData()
-  const [publicRooms, setPublicRooms] = useState([])
-  const [hasLoadedRemote, setHasLoadedRemote] = useState(false)
+  const [initialCache] = useState(() => getCachedPublicRooms())
+  const [publicRooms, setPublicRooms] = useState(() => initialCache || [])
+  const [hasLoadedRemote, setHasLoadedRemote] = useState(() => Boolean(initialCache))
+  const [isLoadingCatalog, setIsLoadingCatalog] = useState(() => !initialCache)
 
   useEffect(() => {
     let isMounted = true
@@ -73,17 +77,21 @@ export default function RoomsPage() {
         if (!isMounted) return
         const list = d?.rooms || d?.data || (Array.isArray(d) ? d : [])
         if (Array.isArray(list)) {
+          setCachedPublicRooms(list)
           setPublicRooms(list)
           setHasLoadedRemote(true)
         }
       })
       .catch(() => {})
+      .finally(() => {
+        if (isMounted) setIsLoadingCatalog(false)
+      })
     return () => {
       isMounted = false
     }
   }, [])
 
-  const liveRooms = hasLoadedRemote ? publicRooms : contextRooms
+  const liveRooms = publicRooms
   const requestedRoom = searchParams.get('room')
   const requestedLocation = searchParams.get('location')
 
@@ -156,11 +164,11 @@ export default function RoomsPage() {
     )
   }, [selectedCollectionId])
 
-  // Merge live MongoDB suites (excludes MAINTENANCE-locked and deleted suites) over static fallback
-  const mergedResidences = useMemo(
-    () => buildPublicResidences(liveRooms, { hasLoadedRemote }),
-    [liveRooms, hasLoadedRemote]
-  )
+  // Merge live MongoDB suites (excludes MAINTENANCE-locked and deleted suites; wait for initial fetch if uncached)
+  const mergedResidences = useMemo(() => {
+    if (isLoadingCatalog) return []
+    return buildPublicResidences(liveRooms, { hasLoadedRemote })
+  }, [liveRooms, hasLoadedRemote, isLoadingCatalog])
 
   // Pure Curated Filter + Instant Search + Capacity + Sorting Pipeline (Issue 10)
   const filteredSuites = useMemo(() => {
@@ -247,7 +255,9 @@ export default function RoomsPage() {
           {/* Subtle Monograph Eyebrow */}
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-mono tracking-[0.3em] font-extrabold text-emerald-900 uppercase">
-              ROOMS &amp; SUITES &bull; {mergedResidences.length} LUXURY RESIDENCES ACROSS PAKISTAN
+              {isLoadingCatalog
+                ? 'ROOMS & SUITES • LOADING LIVE RESIDENCES'
+                : `ROOMS & SUITES • ${mergedResidences.length} LUXURY RESIDENCES ACROSS PAKISTAN`}
             </span>
             <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest hidden sm:inline-block">
               {activeCollection.subtitle}
@@ -438,7 +448,23 @@ export default function RoomsPage() {
 
       {/* 3. The Curated Suites Showcase (1 row 2 columns on desktop) */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
-        {filteredSuites.length > 0 ? (
+        {isLoadingCatalog ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+            {[0, 1].map((idx) => (
+              <div
+                key={idx}
+                className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs animate-pulse"
+              >
+                <div className="aspect-[16/10] bg-slate-200/80" />
+                <div className="p-6 space-y-3">
+                  <div className="h-3 w-32 bg-slate-200 rounded" />
+                  <div className="h-6 w-2/3 bg-slate-200 rounded" />
+                  <div className="h-4 w-full bg-slate-100 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : filteredSuites.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
             {filteredSuites.map((residence, idx) => (
               <div

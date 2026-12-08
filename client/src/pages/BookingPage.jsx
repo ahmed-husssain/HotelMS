@@ -4,7 +4,11 @@ import BrandLogo from '../components/BrandLogo'
 import { RESIDENCES, SUITE_CAPACITIES } from '../data/residences'
 import { useAuth } from '../context/AuthContext'
 import { useHotelData } from '../context/HotelDataContext'
-import { buildPublicResidences } from '../utils/residenceCatalog'
+import {
+  buildPublicResidences,
+  getCachedPublicRooms,
+  setCachedPublicRooms,
+} from '../utils/residenceCatalog'
 import { validateEmailDomain } from '../utils/emailValidation'
 import StayDatesForm from '../components/booking/StayDatesForm'
 import GuestInfoForm from '../components/booking/GuestInfoForm'
@@ -25,9 +29,11 @@ export default function BookingPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const { currentUser } = useAuth()
-  const { systemSettings, rooms: liveRooms } = useHotelData()
-  const [publicRooms, setPublicRooms] = useState([])
-  const [hasLoadedRemote, setHasLoadedRemote] = useState(false)
+  const { systemSettings } = useHotelData()
+  const [initialCache] = useState(() => getCachedPublicRooms())
+  const [publicRooms, setPublicRooms] = useState(() => initialCache || [])
+  const [hasLoadedRemote, setHasLoadedRemote] = useState(() => Boolean(initialCache))
+  const [isLoadingCatalog, setIsLoadingCatalog] = useState(() => !initialCache)
   const [isSuiteLocked, setIsSuiteLocked] = useState(false)
   const [liveDepositRate, setLiveDepositRate] = useState(null)
 
@@ -38,21 +44,25 @@ export default function BookingPage() {
         if (!isCurrent) return
         const list = res?.rooms || res?.data || (Array.isArray(res) ? res : [])
         if (Array.isArray(list)) {
+          setCachedPublicRooms(list)
           setPublicRooms(list)
           setHasLoadedRemote(true)
         }
       })
       .catch(() => {})
+      .finally(() => {
+        if (isCurrent) setIsLoadingCatalog(false)
+      })
     return () => {
       isCurrent = false
     }
   }, [])
 
-  // Merge live MongoDB suites (excludes MAINTENANCE-locked and deleted suites) over static fallback
+  // Strictly use public non-maintenance catalog (never bleed Admin contextRooms into public booking)
   const allSuites = useMemo(() => {
-    const sourceRooms = hasLoadedRemote ? publicRooms : liveRooms
-    return buildPublicResidences(sourceRooms, { hasLoadedRemote })
-  }, [hasLoadedRemote, publicRooms, liveRooms])
+    if (isLoadingCatalog) return []
+    return buildPublicResidences(publicRooms, { hasLoadedRemote })
+  }, [isLoadingCatalog, hasLoadedRemote, publicRooms])
 
   // 1. Resolve Active Suite (?room=SC-301, ?room=301, ?room=HZ-101, etc.)
   const roomParam = searchParams.get('room')
