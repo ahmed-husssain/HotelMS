@@ -52,6 +52,32 @@ export function buildPublicResidences(liveRooms = [], { hasLoadedRemote = false 
           }))
         : base?.gallery || []
 
+    // Derive capacity, maxGuests, and capacityLabel from one authoritative source
+    // so the displayed label never contradicts the guest occupancy stepper limit.
+    const hasBackendCap = lr.capacity?.adults !== undefined
+    const adultsCap = hasBackendCap
+      ? Math.max(1, Number(lr.capacity.adults) || 2)
+      : base?.capacity?.adults ?? 2
+    const childrenCap = hasBackendCap
+      ? Math.max(0, Number(lr.capacity.children) || 0)
+      : base?.capacity?.children ?? Math.max(0, (base?.maxGuests || 2) - adultsCap)
+    const totalGuests = adultsCap + childrenCap
+
+    let capacityLabel
+    if (
+      base?.capacityLabel &&
+      base?.capacity?.adults === adultsCap &&
+      (base?.capacity?.children ?? 0) === childrenCap
+    ) {
+      capacityLabel = base.capacityLabel
+    } else if (childrenCap > 0) {
+      capacityLabel = `Up to ${totalGuests} Guests (${adultsCap} Adults, ${childrenCap} ${childrenCap === 1 ? 'Kid' : 'Kids'})`
+    } else if (adultsCap === 2) {
+      capacityLabel = '2 Adults (Couples Sanctuary)'
+    } else {
+      capacityLabel = `Up to ${totalGuests} Adults`
+    }
+
     return {
       ...(base || {}),
       id: base?.id || lr._id || lr.id || lr.roomNumber,
@@ -68,10 +94,14 @@ export function buildPublicResidences(liveRooms = [], { hasLoadedRemote = false 
       dimensions: lr.dimensions || base?.dimensions || '150 m²',
       description: lr.description || base?.description || '',
       nightlyRate: lr.nightlyRate || lr.baseNightlyRate || base?.nightlyRate || 95000,
-      maxGuests:
-        lr.capacity?.adults !== undefined
-          ? lr.capacity.adults + (lr.capacity.children || 0)
-          : base?.maxGuests || 2,
+      capacity: {
+        adults: adultsCap,
+        children: childrenCap,
+        total: totalGuests,
+        label: capacityLabel,
+      },
+      maxGuests: totalGuests,
+      capacityLabel,
       amenities:
         Array.isArray(lr.amenities) && lr.amenities.length > 0
           ? lr.amenities
