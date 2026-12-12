@@ -346,6 +346,7 @@ export default function BookingPage() {
   // 5. Processing & Safepay Gateway State
   const [isProcessing, setIsProcessing] = useState(false)
   const [activeCheckoutSession, setActiveCheckoutSession] = useState(null)
+  const [duplicateBookingPrompt, setDuplicateBookingPrompt] = useState(null)
 
   const handleCancelHold = async () => {
     if (activeCheckoutSession?.bookingRef) {
@@ -381,8 +382,8 @@ export default function BookingPage() {
   const remainingBalance = totalValuation - advanceDeposit
 
   // 7. Initiate 5-Minute Hold & Safepay 30% Advance Session
-  const handleConfirmReservation = async (e) => {
-    e.preventDefault()
+  const handleConfirmReservation = async (e, confirmDuplicate = false) => {
+    if (e?.preventDefault) e.preventDefault()
 
     const errors = validateForm()
     setTouchedFields({
@@ -411,6 +412,7 @@ export default function BookingPage() {
         roomId: selectedResidence.roomNumber || selectedResidence.id,
         checkInDate: arrival.toISOString(),
         checkOutDate: departure.toISOString(),
+        confirmDuplicate,
         guestDetails: {
           name: guestDossier.fullName,
           email: guestDossier.email,
@@ -420,6 +422,12 @@ export default function BookingPage() {
           password: guestDossier.password || undefined,
         },
       })
+
+      if (holdRes?.requiresDuplicateConfirmation) {
+        setDuplicateBookingPrompt(holdRes.existingBooking || {})
+        return
+      }
+      setDuplicateBookingPrompt(null)
 
       const finalBookingRef =
         holdRes?.data?.bookingReference ||
@@ -560,7 +568,7 @@ export default function BookingPage() {
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
+                  if (e?.preventDefault) e.preventDefault()
                   setSearchParams({ room: res.roomNumber })
                   setIsSuitePickerOpen(false)
                 }
@@ -620,9 +628,9 @@ export default function BookingPage() {
                         Booked Dates ({roomRanges.length})
                       </button>
                     )}
-                    {cap && (
+                    {(res.maxGuests || cap?.total) && (
                       <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
-                        Up to {cap.total} Guests
+                        Up to {res.maxGuests || cap?.total} Guests
                       </span>
                     )}
                   </div>
@@ -888,6 +896,71 @@ export default function BookingPage() {
       </div>
 
       {/* Booked Dates Schedule Mini-Modal (Zero Clutter, Zero PII) */}
+      {/* Overlapping Guest Booking Soft-Warning Modal */}
+      {duplicateBookingPrompt && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setDuplicateBookingPrompt(null)}
+        >
+          <div
+            className="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-1">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-amber-700 font-bold block">
+                Existing Reservation Detected
+              </span>
+              <h3 className="font-serif-grand text-xl text-slate-900">
+                You Already Have an Active Booking
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed pt-1">
+                A reservation with your email or ID is already active for overlapping dates. Do you want to proceed and book an additional suite?
+              </p>
+            </div>
+
+            <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs font-mono space-y-1">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Existing Suite:</span>
+                <span className="font-bold text-slate-900">{duplicateBookingPrompt.roomNumber || 'Suite'}</span>
+              </div>
+              {duplicateBookingPrompt.bookingReference && (
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Reference:</span>
+                  <span className="font-bold text-slate-900">{duplicateBookingPrompt.bookingReference}</span>
+                </div>
+              )}
+              {duplicateBookingPrompt.checkInDate && duplicateBookingPrompt.checkOutDate && (
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Dates:</span>
+                  <span className="font-semibold text-slate-800">
+                    {new Date(duplicateBookingPrompt.checkInDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
+                    {' - '}
+                    {new Date(duplicateBookingPrompt.checkOutDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setDuplicateBookingPrompt(null)}
+                className="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-mono text-xs font-bold uppercase tracking-wider rounded-xl cursor-pointer min-h-[44px]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleConfirmReservation(null, true)}
+                disabled={isProcessing}
+                className="flex-1 py-2.5 px-4 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] font-mono text-xs font-bold uppercase tracking-wider rounded-xl cursor-pointer min-h-[44px]"
+              >
+                Yes, Book Another
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {scheduleModalRoom && (
         <div
           className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"

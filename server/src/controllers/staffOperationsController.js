@@ -69,6 +69,7 @@ async function getDashboard(req, res) {
         status: room.status,
         floor: room.floor,
         dimensions: room.dimensions || '150 m²',
+        capacity: room.capacity || { adults: 2, children: 0 },
         guest: activeBooking ? activeBooking.guestDetails?.name : null,
         phone: activeBooking ? activeBooking.guestDetails?.phone : null,
         guestEmail: activeBooking ? (activeBooking.guestDetails?.email || activeBooking.guest?.email || null) : null,
@@ -204,6 +205,21 @@ async function checkInGuest(req, res) {
           success: false,
           message: `Conflict: ${targetRoom.roomNumber} already has an active or confirmed overlapping reservation for these dates.`,
         })
+      }
+
+      // Guard: Prevent checking in the same CNIC/ID into two rooms simultaneously
+      const walkInId = (req.body.identificationNumber || '').trim()
+      if (walkInId) {
+        const activeGuestStay = await Booking.findOne({
+          status: { $in: ['CHECKED_IN', 'CHECKOUT_REQUESTED'] },
+          'guestDetails.identificationNumber': walkInId,
+        }).select('bookingReference roomNumber')
+        if (activeGuestStay) {
+          return res.status(409).json({
+            success: false,
+            message: `Conflict: Guest with ID ${walkInId} is already checked in to ${activeGuestStay.roomNumber} (${activeGuestStay.bookingReference}).`,
+          })
+        }
       }
 
       const walkInRef = `TH-${targetRoom.roomNumber.replace(/\D/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`
@@ -347,6 +363,22 @@ async function checkInGuest(req, res) {
           success: false,
           message: `Conflict: ${targetRoom.roomNumber} is already occupied by ${activeOccupant.guestDetails?.name || activeOccupant.bookingReference}.`,
         })
+      }
+
+      // Guard: Prevent checking in the same CNIC/ID into two rooms simultaneously
+      const guestCnic = (booking.guestDetails?.identificationNumber || req.body.identificationNumber || '').trim()
+      if (guestCnic) {
+        const activeGuestStay = await Booking.findOne({
+          status: { $in: ['CHECKED_IN', 'CHECKOUT_REQUESTED'] },
+          'guestDetails.identificationNumber': guestCnic,
+          _id: { $ne: booking._id },
+        }).select('bookingReference roomNumber')
+        if (activeGuestStay) {
+          return res.status(409).json({
+            success: false,
+            message: `Conflict: Guest with ID ${guestCnic} is already checked in to ${activeGuestStay.roomNumber} (${activeGuestStay.bookingReference}).`,
+          })
+        }
       }
 
       // Verify date-range availability for target room (especially on room shift or early check-in)

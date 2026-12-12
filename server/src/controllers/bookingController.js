@@ -104,7 +104,7 @@ async function getQuote(req, res) {
 // @access  Public
 async function createHold(req, res) {
   try {
-    const { roomId, checkInDate, checkOutDate, guestDetails } = req.body
+    const { roomId, checkInDate, checkOutDate, guestDetails, confirmDuplicate = false } = req.body
 
     if (!roomId || !checkInDate || !checkOutDate || !guestDetails?.name || !guestDetails?.email) {
       return res.status(400).json({
@@ -144,6 +144,36 @@ async function createHold(req, res) {
         success: false,
         message: 'This suite is no longer available for the selected dates. Please choose another date or suite.',
       })
+    }
+
+    // 2b. Soft Warning: Check if the same guest already has a CONFIRMED or CHECKED_IN stay on overlapping dates
+    if (!confirmDuplicate) {
+      const normalizedId = (guestDetails.identificationNumber || '').trim()
+      const guestMatchClauses = [{ 'guestDetails.email': normalizedEmail }]
+      if (normalizedId) {
+        guestMatchClauses.push({ 'guestDetails.identificationNumber': normalizedId })
+      }
+      const overlappingGuestBooking = await Booking.findOne({
+        status: { $in: ['CONFIRMED', 'CHECKED_IN', 'CHECKOUT_REQUESTED'] },
+        checkInDate: { $lt: new Date(checkOutDate) },
+        checkOutDate: { $gt: new Date(checkInDate) },
+        $or: guestMatchClauses,
+        ...(existingHold ? { _id: { $ne: existingHold._id } } : {}),
+      }).select('bookingReference roomNumber checkInDate checkOutDate status')
+
+      if (overlappingGuestBooking) {
+        return res.status(200).json({
+          success: true,
+          requiresDuplicateConfirmation: true,
+          existingBooking: {
+            bookingReference: overlappingGuestBooking.bookingReference,
+            roomNumber: overlappingGuestBooking.roomNumber,
+            checkInDate: overlappingGuestBooking.checkInDate,
+            checkOutDate: overlappingGuestBooking.checkOutDate,
+            status: overlappingGuestBooking.status,
+          },
+        })
+      }
     }
 
     // 3. Zero-Trust pricing calculation using live DB HotelSettings deposit rate
