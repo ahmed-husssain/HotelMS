@@ -691,17 +691,17 @@ export default function FrontDeskPage() {
           }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overscroll-contain cursor-pointer"
         >
-          <div 
+          <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#FAF8F5] border border-stone-200/90 rounded-sm max-w-md w-full p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto overscroll-contain cursor-default"
+            className="bg-[#FAF8F5] border border-stone-200/90 rounded-xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto overscroll-contain cursor-default"
           >
             {/* Header with Title & Dedicated Close (X) Button */}
-            <div className="flex items-start justify-between border-b border-stone-200/80 pb-3">
-              <div>
+            <div className="flex items-start justify-between gap-4 border-b border-stone-200/80 pb-4">
+              <div className="min-w-0 flex-1">
                 <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-900 font-bold block">
                   FRONT DESK &bull; UNCLAIMED RESERVATION
                 </span>
-                <h3 id="no-show-modal-title" className="font-serif-grand text-2xl font-bold text-slate-900 mt-0.5">
+                <h3 id="no-show-modal-title" className="font-serif-grand text-xl sm:text-2xl font-bold text-slate-900 mt-1 leading-tight">
                   Guest No-Show &amp; Room Release
                 </h3>
               </div>
@@ -712,59 +712,63 @@ export default function FrontDeskPage() {
                   setNoShowArrival(null)
                 }}
                 aria-label="Close modal"
-                className="w-8 h-8 rounded-full hover:bg-stone-200 flex items-center justify-center text-slate-400 hover:text-slate-900 text-lg cursor-pointer transition-colors font-bold"
+                className="shrink-0 w-11 h-11 -mt-1.5 -mr-2 rounded-lg hover:bg-stone-200/70 flex items-center justify-center text-slate-400 hover:text-slate-900 text-xl cursor-pointer transition-colors font-bold"
               >
                 &times;
               </button>
             </div>
 
-            <p className="text-xs text-slate-600 leading-relaxed">
-              The guest has not checked in for their scheduled arrival for Suite{' '}
-              <strong className="text-slate-900 font-mono">{noShowArrival.roomNumber}</strong>. Releasing this reservation will return the suite to <strong className="text-emerald-700 font-semibold">AVAILABLE</strong> on the room rack for walk-in arrivals.
+            <p className="text-[13px] text-slate-600 leading-relaxed">
+              The guest has not checked in for their scheduled arrival for{' '}
+              <strong className="text-slate-900 font-mono whitespace-nowrap">Suite {noShowArrival.roomNumber}</strong>. Releasing this reservation will return the suite to{' '}
+              <strong className="text-emerald-700 font-semibold">AVAILABLE</strong> on the room rack for walk-in arrivals.
             </p>
 
             {/* Summary Details */}
-            <div className="bg-white border border-stone-200/80 rounded-sm p-4 space-y-2.5 text-xs font-mono">
-              <div className="flex justify-between items-center">
-                <span className="text-slate-500 uppercase">Guest</span>
-                <span className="font-bold text-slate-900 font-sans-clean">{noShowArrival.guest}</span>
+            <div className="bg-white border border-stone-200/80 rounded-lg p-4 space-y-2.5 text-xs font-mono">
+              <div className="flex justify-between items-center gap-4">
+                <span className="text-slate-500 uppercase shrink-0">Guest</span>
+                <span className="font-bold text-slate-900 font-sans-clean text-right truncate">{noShowArrival.guest}</span>
               </div>
-              <div className="flex justify-between items-center border-t border-slate-100 pt-2">
-                <span className="text-slate-500 uppercase">Reserved Suite</span>
-                <span className="font-bold text-slate-900">{noShowArrival.roomNumber}</span>
+              <div className="flex justify-between items-center gap-4 border-t border-slate-100 pt-2.5">
+                <span className="text-slate-500 uppercase shrink-0">Reserved Suite</span>
+                <span className="font-bold text-slate-900 whitespace-nowrap">{noShowArrival.roomNumber}</span>
               </div>
               {noShowArrival.bookingRef && (
-                <div className="flex justify-between items-center border-t border-slate-100 pt-2">
-                  <span className="text-slate-500 uppercase">Booking Reference</span>
-                  <span className="font-bold text-slate-900 font-mono">{noShowArrival.bookingRef}</span>
+                <div className="flex justify-between items-center gap-4 border-t border-slate-100 pt-2.5">
+                  <span className="text-slate-500 uppercase shrink-0">Booking Reference</span>
+                  <span className="font-bold text-slate-900 font-mono whitespace-nowrap">{noShowArrival.bookingRef}</span>
                 </div>
               )}
-              <div className="flex justify-between items-center border-t border-slate-100 pt-2">
-                <span className="text-slate-500 uppercase">{noShowArrival.advancePercent || systemSettings?.depositRate || 30}% Advance Deposit</span>
-                <span className="font-bold text-slate-900 font-mono">
+              <div className="flex justify-between items-center gap-4 border-t border-slate-100 pt-2.5">
+                <span className="text-slate-500 uppercase shrink-0">
+                  {noShowArrival.advancePercent || systemSettings?.depositRate || 30}% Advance Deposit
+                </span>
+                <span className="font-bold text-slate-900 font-mono whitespace-nowrap">
                   PKR {Number(noShowArrival.advancePaid || 0).toLocaleString()}
                 </span>
               </div>
             </div>
 
             {/* Actions */}
-            <div className="flex items-center justify-end gap-3 pt-2 border-t border-stone-200/60">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-3 border-t border-stone-200/70">
               <button
                 type="button"
                 onClick={() => {
                   setIsNoShowModalOpen(false)
                   setNoShowArrival(null)
                 }}
-                className="px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-slate-600 hover:text-slate-900 hover:bg-stone-200/60 rounded-xs transition-colors cursor-pointer"
+                className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-white border border-stone-200 hover:bg-stone-100 text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-700 hover:text-slate-950 rounded-lg whitespace-nowrap transition-colors cursor-pointer"
               >
                 Keep Reservation
               </button>
               <button
                 type="button"
                 onClick={handleConfirmNoShow}
-                className="px-5 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] text-xs font-mono uppercase tracking-wider font-bold rounded-xs transition-colors cursor-pointer shadow-sm"
+                className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-[#0E1201] hover:bg-slate-900 text-[#FFF0CA] text-[11px] font-mono uppercase tracking-wider font-bold rounded-lg whitespace-nowrap inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm"
               >
-                Release Room to Available &rarr;
+                <span>Release to Available</span>
+                <span aria-hidden="true">&rarr;</span>
               </button>
             </div>
           </div>
