@@ -77,7 +77,11 @@ export default function CheckoutInvoiceModal({
     setIsSendingEmail(true)
     setEmailStatus(null)
     try {
-      const res = await sendStaffBookingReceipt(bookingRef, selectedRoom?.guestEmail || selectedRoom?.email)
+      const res = await sendStaffBookingReceipt(
+        bookingRef,
+        selectedRoom?.guestEmail || selectedRoom?.email,
+        'checkout'
+      )
       setEmailStatus({ success: true, message: res.message || 'Official receipt emailed to guest ✓' })
       setTimeout(() => setEmailStatus(null), 5000)
     } catch (err) {

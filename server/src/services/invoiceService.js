@@ -165,16 +165,34 @@ function buildPDFDocument(booking, payments = []) {
 
   // Left Section of Card: Audit & Payment Summary
   const leftX = 55
-  doc.fontSize(8).font('Helvetica-Bold').fillColor(mutedColor)
-    .text('PAYMENT VERIFICATION', leftX, currentY + 12, { characterSpacing: 0.5 })
   const advPct = booking.pricingSnapshot?.advancePercent ?? 30
   const balPct = Math.max(0, 100 - advPct)
-  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText)
-    .text(`${advPct}% Advance Deposit Verified via Safepay Online`, leftX, currentY + 26)
-  doc.fontSize(8).font('Helvetica').fillColor(mutedColor)
-    .text(`Online Receipt Ref: ${receiptNumber}`, leftX, currentY + 40)
-  doc.fontSize(7.5).font('Helvetica').fillColor(lightMuted)
-    .text(`Remaining ${balPct}% balance is payable upon check-in at the Front Desk via Cash or Card POS.`, leftX, currentY + 56, { width: 220, lineGap: 2 })
+  const checkoutPayment = (payments || []).find(
+    (p) => p.transactionType === 'BALANCE_70' && p.status === 'SUCCEEDED'
+  )
+
+  if (isFullySettled) {
+    doc.fontSize(8).font('Helvetica-Bold').fillColor(mutedColor)
+      .text('SETTLEMENT VERIFICATION', leftX, currentY + 12, { characterSpacing: 0.5 })
+    doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText)
+      .text('100% Account Settled & Checked Out', leftX, currentY + 26)
+    const refLine = checkoutPayment
+      ? `Desk Receipt: ${checkoutPayment.receiptNumber || invoiceNumber} (${checkoutPayment.paymentMethod === 'CARD_POS' ? 'Card POS' : 'Cash'})`
+      : `Online Receipt Ref: ${receiptNumber}`
+    doc.fontSize(8).font('Helvetica').fillColor(mutedColor)
+      .text(refLine, leftX, currentY + 40)
+    doc.fontSize(7.5).font('Helvetica').fillColor(lightMuted)
+      .text('All room charges, taxes, and delivered services have been settled in full at Check-Out.', leftX, currentY + 56, { width: 220, lineGap: 2 })
+  } else {
+    doc.fontSize(8).font('Helvetica-Bold').fillColor(mutedColor)
+      .text('PAYMENT VERIFICATION', leftX, currentY + 12, { characterSpacing: 0.5 })
+    doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText)
+      .text(`${advPct}% Advance Deposit Verified via Safepay Online`, leftX, currentY + 26)
+    doc.fontSize(8).font('Helvetica').fillColor(mutedColor)
+      .text(`Online Receipt Ref: ${receiptNumber}`, leftX, currentY + 40)
+    doc.fontSize(7.5).font('Helvetica').fillColor(lightMuted)
+      .text(`Remaining ${balPct}% balance is payable upon check-in at the Front Desk via Cash or Card POS.`, leftX, currentY + 56, { width: 220, lineGap: 2 })
+  }
 
   // Right Section of Card: Financial Calculations
   const sumLabelX = 295
@@ -188,6 +206,7 @@ function buildPDFDocument(booking, payments = []) {
     booking.pricingSnapshot?.advancePaid ??
     booking.pricingSnapshot?.advanceAmount ??
     Math.round((totalAmount * advPct) / 100)
+  const deskSettledAmount = isFullySettled ? Math.max(0, totalAmount - advanceAmount) : 0
   const balanceDue = isFullySettled
     ? 0
     : (booking.pricingSnapshot?.balanceDue ?? Math.max(0, totalAmount - advanceAmount))
@@ -202,33 +221,51 @@ function buildPDFDocument(booking, payments = []) {
   doc.fontSize(9.5).font('Helvetica-Bold').fillColor(primaryColor).text('Total Stay Amount:', sumLabelX, rightY)
   doc.fontSize(9.5).font('Helvetica-Bold').fillColor(primaryColor).text(`PKR ${totalAmount.toLocaleString()}`, sumValX, rightY, { align: 'right', width: sumValW })
 
-  // Advance Deposit Paid Row (Clean Emerald Pill)
+  // Paid Row (Clean Emerald Pill)
   rightY += 18
   doc.roundedRect(sumLabelX - 5, rightY - 3, 255, 18, 2).fillAndStroke(emeraldBg, emeraldBorder)
-  const paidLabel =
-    booking.pricingSnapshot?.advancePercent === 0
+  const paidLabel = isFullySettled
+    ? (deskSettledAmount > 0 ? 'Paid (Advance + Desk):' : 'Total Paid in Full:')
+    : booking.pricingSnapshot?.advancePercent === 0
       ? 'Paid at Check-In:'
       : advanceAmount > (booking.pricingSnapshot?.advanceAmount || 0)
         ? 'Advance + Check-In Paid:'
         : `${booking.pricingSnapshot?.advancePercent ?? 30}% Advance Deposit Paid:`
+  const displayedPaidAmount = isFullySettled ? totalAmount : advanceAmount
   doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText).text(paidLabel, sumLabelX, rightY + 2)
-  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText).text(`- PKR ${advanceAmount.toLocaleString()}`, sumValX, rightY + 2, { align: 'right', width: sumValW })
+  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText).text(`- PKR ${displayedPaidAmount.toLocaleString()}`, sumValX, rightY + 2, { align: 'right', width: sumValW })
 
-  // Balance Due Row (Clean Amber Pill)
+  // Balance Due Row (Emerald when settled, Amber when balance remains)
   rightY += 22
-  doc.roundedRect(sumLabelX - 5, rightY - 3, 255, 18, 2).fillAndStroke(amberBg, amberBorder)
-  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(amberText)
+  doc.roundedRect(sumLabelX - 5, rightY - 3, 255, 18, 2).fillAndStroke(
+    isFullySettled ? emeraldBg : amberBg,
+    isFullySettled ? emeraldBorder : amberBorder
+  )
+  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(isFullySettled ? emeraldText : amberText)
     .text(balanceDue === 0 ? 'Balance (Settled):' : 'Balance Due at Check-in:', sumLabelX, rightY + 2)
-  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(amberText)
+  doc.fontSize(8.5).font('Helvetica-Bold').fillColor(isFullySettled ? emeraldText : amberText)
     .text(`PKR ${balanceDue.toLocaleString()}`, sumValX, rightY + 2, { align: 'right', width: sumValW })
 
   // 5. Official Verification Stamp Box
   currentY += cardH + 14
   doc.roundedRect(40, currentY, 515, 48, 3).fillAndStroke('#FFFFFF', borderColor)
   doc.fontSize(8.5).font('Helvetica-Bold').fillColor(emeraldText)
-    .text(`[ CONFIRMED RESERVATION ] • ${advPct}% Advance Deposit Verified`, 55, currentY + 11)
+    .text(
+      isFullySettled
+        ? '[ OFFICIAL PAID INVOICE ] • Account Settled in Full'
+        : `[ CONFIRMED RESERVATION ] • ${advPct}% Advance Deposit Verified`,
+      55,
+      currentY + 11
+    )
   doc.fontSize(7.5).font('Helvetica').fillColor(mutedColor)
-    .text('Official Stayza Hospitality Reservation Folio. Please present this booking reference or valid CNIC/Passport upon arrival at the Front Desk.', 55, currentY + 24, { width: 485, lineGap: 1.5 })
+    .text(
+      isFullySettled
+        ? 'Thank you for staying with Stayza. This official tax invoice confirms full settlement of your suite folio and delivered services.'
+        : 'Official Stayza Hospitality Reservation Folio. Please present this booking reference or valid CNIC/Passport upon arrival at the Front Desk.',
+      55,
+      currentY + 24,
+      { width: 485, lineGap: 1.5 }
+    )
 
   // 6. Minimalist Luxury Footer
   doc.fontSize(7.5).font('Helvetica').fillColor(lightMuted)

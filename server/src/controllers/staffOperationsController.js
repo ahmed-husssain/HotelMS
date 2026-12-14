@@ -833,7 +833,7 @@ async function getShiftSummary(req, res) {
 async function sendBookingReceiptEmail(req, res) {
   try {
     const { bookingRef } = req.params
-    const { recipientEmail } = req.body
+    const { recipientEmail, mode } = req.body
 
     const cleanRef = String(bookingRef).split('?')[0].split('&')[0].trim()
     const booking = await Booking.findOne({ bookingReference: cleanRef }).populate('room')
@@ -861,8 +861,23 @@ async function sendBookingReceiptEmail(req, res) {
     }
 
     let result
-    if (booking.status === 'CHECKED_OUT') {
-      result = await sendCheckoutInvoiceEmail(booking, payments, {
+    if (booking.status === 'CHECKED_OUT' || mode === 'checkout') {
+      const bookingForInvoice =
+        booking.status === 'CHECKED_OUT'
+          ? booking
+          : {
+              ...booking.toObject(),
+              status: 'CHECKED_OUT',
+              checkedOutAt: booking.checkedOutAt || new Date(),
+              incidentals: Array.isArray(booking.incidentals)
+                ? booking.incidentals.filter((inc) => !inc.status || inc.status === 'DELIVERED')
+                : [],
+              pricingSnapshot: {
+                ...(booking.pricingSnapshot?.toObject ? booking.pricingSnapshot.toObject() : booking.pricingSnapshot),
+                balanceDue: 0,
+              },
+            }
+      result = await sendCheckoutInvoiceEmail(bookingForInvoice, payments, {
         ...mailMeta,
         emailLabel: 'Manual Checkout Invoice PDF',
       })
