@@ -420,3 +420,30 @@ select.appearance-none {
 select.appearance-none::-ms-expand {
   display: none !important;
 }
+
+/* Estate Coastal Creatures: subtle transform-only wing/flipper motion when section is visible */
+@keyframes coastalGullFlap {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.76); }
+}
+@keyframes coastalTurtleSwim {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg); }
+}
+.coastal-gull-wings,
+.coastal-turtle-flippers {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.creature-active .coastal-gull-wings {
+  animation: coastalGullFlap 2.6s ease-in-out infinite;
+}
+.creature-active .coastal-turtle-flippers {
+  animation: coastalTurtleSwim 3.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .creature-active .coastal-gull-wings,
+  .creature-active .coastal-turtle-flippers {
+    animation: none;
+  }
+}
