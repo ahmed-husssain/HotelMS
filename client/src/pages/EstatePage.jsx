@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -285,11 +285,26 @@ export default function EstatePage() {
     ScrollTrigger.refresh()
   }, [])
 
-  // Hero Expanding Photo Animation (Exact Casa Momo "Video/Image Grow" effect)
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) return
+  const isSaveData =
+    typeof navigator !== 'undefined' && Boolean(navigator?.connection?.saveData)
 
+  // Hero headline entrance: set initial yPercent before first paint (no opacity: 0 flash)
+  useLayoutEffect(() => {
+    if (!heroHeadlineRef.current) return
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.from(heroHeadlineRef.current, {
+        yPercent: 100,
+        duration: 0.8,
+        ease: 'power3.out',
+        clearProps: 'transform',
+      })
+    })
+    return () => mm.revert()
+  }, [])
+
+  // Hero Expanding Photo Animation & Scroll-Linked Coastal Creatures
+  useEffect(() => {
     const timer = setTimeout(() => {
       ScrollTrigger.refresh()
     }, 200)
@@ -297,19 +312,10 @@ export default function EstatePage() {
     const onWindowLoad = () => ScrollTrigger.refresh()
     window.addEventListener('load', onWindowLoad)
 
+    const mm = gsap.matchMedia()
     const ctx = gsap.context(() => {
-      const isSmallScreen = window.matchMedia('(max-width: 767px)').matches
-      const saveData = Boolean(navigator?.connection?.saveData)
-
-      // One-time orchestrated hero headline reveal (yPercent inside overflow-hidden, never opacity 0)
-      if (heroHeadlineRef.current) {
-        gsap.from(heroHeadlineRef.current, {
-          yPercent: 100,
-          duration: 0.8,
-          ease: 'power3.out',
-          clearProps: 'transform',
-        })
-      }
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (prefersReducedMotion) return
 
       // Awwwards-style chapter heading & media curtain reveals (zero heavy assets)
       gsap.utils.toArray('section h2').forEach((heading) => {
@@ -376,97 +382,103 @@ export default function EstatePage() {
           }
         )
       }
-
-      // Coastal creatures: scroll-linked transform only, skipped on <768px or Save-Data
-      if (!isSmallScreen && !saveData) {
-        if (gullRef.current && heroContainerRef.current) {
-          gsap.fromTo(
-            gullRef.current,
-            { x: 36, y: 8, rotation: -3 },
-            {
-              x: -96,
-              y: -24,
-              rotation: 4,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: heroContainerRef.current,
-                start: 'top top',
-                end: 'bottom top',
-                scrub: 1,
-                onToggle: (self) => {
-                  gullRef.current?.classList.toggle('creature-active', self.isActive)
-                },
-              },
-            }
-          )
-        }
-
-        if (turtleRef.current && beachSectionRef.current) {
-          gsap.fromTo(
-            turtleRef.current,
-            { x: -160, y: 12, rotation: -6 },
-            {
-              x: 140,
-              y: -14,
-              rotation: 5,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: beachSectionRef.current,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 1,
-                onToggle: (self) => {
-                  turtleRef.current?.classList.toggle('creature-active', self.isActive)
-                },
-              },
-            }
-          )
-        }
-
-        if (dolphinRef.current && dolphinTriggerRef.current) {
-          gsap
-            .timeline({
-              scrollTrigger: {
-                trigger: dolphinTriggerRef.current,
-                start: 'top 90%',
-                end: 'top 20%',
-                scrub: 1,
-              },
-            })
-            .fromTo(
-              dolphinRef.current,
-              { x: 140, y: 36, rotation: 18 },
-              { x: 10, y: -34, rotation: -4, ease: 'sine.out' }
-            )
-            .to(dolphinRef.current, { x: -120, y: 24, rotation: -22, ease: 'sine.in' })
-        }
-
-        if (crabRef.current && ctaSectionRef.current) {
-          gsap.fromTo(
-            crabRef.current,
-            { x: 140, y: 6, rotation: 4 },
-            {
-              x: -70,
-              y: 0,
-              rotation: -4,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: ctaSectionRef.current,
-                start: 'top bottom',
-                end: 'bottom bottom',
-                scrub: 1,
-              },
-            }
-          )
-        }
-      }
     }, pageRootRef)
+
+    // Reactive creature motion: re-evaluates on resize/orientation/reduced-motion changes
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      if (navigator?.connection?.saveData) return
+
+      if (gullRef.current && heroContainerRef.current) {
+        gsap.fromTo(
+          gullRef.current,
+          { x: 36, y: 8, rotation: -3 },
+          {
+            x: -96,
+            y: -24,
+            rotation: 4,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroContainerRef.current,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 1,
+              onToggle: (self) => {
+                gullRef.current?.classList.toggle('creature-active', self.isActive)
+              },
+            },
+          }
+        )
+      }
+
+      if (turtleRef.current && beachSectionRef.current) {
+        gsap.fromTo(
+          turtleRef.current,
+          { x: -160, y: 12, rotation: -6 },
+          {
+            x: 140,
+            y: -14,
+            rotation: 5,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: beachSectionRef.current,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+              onToggle: (self) => {
+                turtleRef.current?.classList.toggle('creature-active', self.isActive)
+              },
+            },
+          }
+        )
+      }
+
+      if (dolphinRef.current && dolphinTriggerRef.current) {
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: dolphinTriggerRef.current,
+              start: 'top 90%',
+              end: 'top 20%',
+              scrub: 1,
+            },
+          })
+          .fromTo(
+            dolphinRef.current,
+            { x: 140, y: 36, rotation: 18 },
+            { x: 10, y: -34, rotation: -4, ease: 'sine.out' }
+          )
+          .to(dolphinRef.current, { x: -120, y: 24, rotation: -22, ease: 'sine.in' })
+      }
+
+      if (crabRef.current && ctaSectionRef.current) {
+        gsap.fromTo(
+          crabRef.current,
+          { x: 140, y: 6, rotation: 4 },
+          {
+            x: -70,
+            y: 0,
+            rotation: -4,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: ctaSectionRef.current,
+              start: 'top bottom',
+              end: 'bottom bottom',
+              scrub: 1,
+            },
+          }
+        )
+      }
+
+      return () => {
+        gullRef.current?.classList.remove('creature-active')
+        turtleRef.current?.classList.remove('creature-active')
+      }
+    })
 
     return () => {
       clearTimeout(timer)
       window.removeEventListener('load', onWindowLoad)
-      gullRef.current?.classList.remove('creature-active')
-      turtleRef.current?.classList.remove('creature-active')
+      mm.revert()
       ctx.revert()
     }
   }, [])
@@ -483,11 +495,13 @@ export default function EstatePage() {
         ref={heroContainerRef}
         className="relative pt-32 sm:pt-36 pb-16 sm:pb-24 px-4 sm:px-8 lg:px-14 flex flex-col items-center justify-between min-h-[92vh] overflow-hidden"
       >
-        <CoastalGull ref={gullRef} className="hidden md:block absolute top-28 right-8 lg:right-20 z-0 text-[#064E3B]/35" />
+        {!isSaveData && (
+          <CoastalGull ref={gullRef} className="hidden md:block absolute top-28 right-8 lg:right-20 z-0 text-[#064E3B]/35" />
+        )}
 
         {/* Grand Editorial Headline */}
         <div className="relative z-10 max-w-5xl mx-auto text-center space-y-4 my-auto py-6">
-          <div className="overflow-hidden">
+          <div className="overflow-hidden pb-2 sm:pb-3">
             <h1 ref={heroHeadlineRef} className="font-serif-grand text-4xl sm:text-7xl lg:text-8xl font-light text-slate-900 tracking-tight leading-[1.12]">
               An Oceanfront Retreat Built into the Coast.
             </h1>
@@ -557,7 +571,9 @@ export default function EstatePage() {
       {/* CHAPTER 01: THE GROUNDS (WORD REVEAL + INSET PARALLAX)    */}
       {/* ========================================================= */}
       <section ref={beachSectionRef} className="relative overflow-hidden py-14 sm:py-20 px-5 sm:px-12 lg:px-20 border-t border-slate-200/80">
-        <CoastalTurtle ref={turtleRef} className="hidden md:block absolute bottom-8 left-6 lg:left-16 z-0 text-[#064E3B]/25" />
+        {!isSaveData && (
+          <CoastalTurtle ref={turtleRef} className="hidden md:block absolute bottom-8 left-6 lg:left-16 z-0 text-[#064E3B]/25" />
+        )}
         <div className="relative z-10 max-w-7xl mx-auto space-y-20">
           
           {/* Casa Momo Scroll-Scrubbed Text Manifesto */}
@@ -781,7 +797,9 @@ export default function EstatePage() {
 
       {/* Coastal Transition Seam: Dolphin arc between #dining and #wellness */}
       <div ref={dolphinTriggerRef} className="relative h-0 overflow-visible pointer-events-none select-none z-0" aria-hidden="true">
-        <CoastalDolphin ref={dolphinRef} className="hidden md:block absolute -top-9 right-8 lg:right-24 text-[#064E3B]/30" />
+        {!isSaveData && (
+          <CoastalDolphin ref={dolphinRef} className="hidden md:block absolute -top-9 right-8 lg:right-24 text-[#064E3B]/30" />
+        )}
       </div>
 
       {/* ========================================================= */}
@@ -885,7 +903,9 @@ export default function EstatePage() {
       {/* FINAL CALL TO ACTION (RESERVE A SUITE)                    */}
       {/* ========================================================= */}
       <section ref={ctaSectionRef} className="relative overflow-hidden py-24 sm:py-32 px-5 sm:px-12 lg:px-20 bg-[#0E1201] text-[#FAF8F5] text-center select-none border-t border-slate-800">
-        <CoastalCrab ref={crabRef} className="hidden md:block absolute bottom-8 right-8 lg:right-20 z-0 text-[#FFF0CA]/25" />
+        {!isSaveData && (
+          <CoastalCrab ref={crabRef} className="hidden md:block absolute bottom-8 right-8 lg:right-20 z-0 text-[#FFF0CA]/25" />
+        )}
         <div className="relative z-10 max-w-3xl mx-auto space-y-6">
           <span className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#FFF0CA] font-bold block">
             STAYZA RESIDENCES &bull; 18 PRIVATE SUITES

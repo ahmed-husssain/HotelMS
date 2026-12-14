@@ -14,7 +14,7 @@ export function CoastalGull({ ref, className = '' }) {
       height="56"
       fill="none"
       aria-hidden="true"
-      className={`pointer-events-none select-none ${className}`}
+      className={`estate-creature pointer-events-none select-none ${className}`}
     >
       <path
         d="M8 34C24 14 44 16 60 30C76 16 96 14 112 34"
@@ -44,7 +44,7 @@ export function CoastalTurtle({ ref, className = '' }) {
       height="84"
       fill="none"
       aria-hidden="true"
-      className={`pointer-events-none select-none ${className}`}
+      className={`estate-creature pointer-events-none select-none ${className}`}
     >
       <ellipse cx="52" cy="42" rx="22" ry="16" stroke="currentColor" strokeWidth="1.5" />
       <path
@@ -95,7 +95,7 @@ export function CoastalDolphin({ ref, className = '' }) {
       height="68"
       fill="none"
       aria-hidden="true"
-      className={`pointer-events-none select-none ${className}`}
+      className={`estate-creature pointer-events-none select-none ${className}`}
     >
       <path
         d="M16 46C34 18 74 14 108 38C115 43 121 44 126 42C119 49 109 50 98 46C74 36 44 38 22 50"
@@ -131,7 +131,7 @@ export function CoastalCrab({ ref, className = '' }) {
       height="64"
       fill="none"
       aria-hidden="true"
-      className={`pointer-events-none select-none ${className}`}
+      className={`estate-creature pointer-events-none select-none ${className}`}
     >
       <ellipse cx="44" cy="38" rx="16" ry="11" stroke="currentColor" strokeWidth="1.5" />
       <path

@@ -442,6 +442,9 @@ select.appearance-none::-ms-expand {
   animation: coastalTurtleSwim 3.4s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
+  .estate-creature {
+    display: none !important;
+  }
   .creature-active .coastal-gull-wings,
   .creature-active .coastal-turtle-flippers {
     animation: none;
