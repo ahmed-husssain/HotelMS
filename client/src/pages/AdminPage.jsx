@@ -66,6 +66,12 @@ export default function AdminPage() {
           >
             Reception &rarr;
           </Link>
+          <Link
+            to="/housekeeping"
+            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-mono uppercase font-bold tracking-wider rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-2xs"
+          >
+            Housekeeping &rarr;
+          </Link>
 
           <div className="flex items-center gap-2 pl-3 border-l border-slate-300 text-xs font-mono shrink-0">
             <span className="text-slate-500 hidden lg:inline">{currentUser?.name || 'Karim Mansoor'} (GM)</span>
@@ -103,6 +109,14 @@ export default function AdminPage() {
             className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-mono uppercase font-bold tracking-wider rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             Reception &rarr;
+          </Link>
+          <Link
+            to="/housekeeping"
+            className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-mono uppercase font-bold tracking-wider rounded-lg transition-colors whitespace-nowrap shrink-0"
+            title="Housekeeping Panel"
+          >
+            <span className="sm:hidden">HK &rarr;</span>
+            <span className="hidden sm:inline">Housekeeping &rarr;</span>
           </Link>
           <button
             type="button"
